@@ -62,6 +62,7 @@ class RetrievalConfig:
     max_characters: int = 8000
     candidate_limit: int = 50
     same_location_soft_limit: int = 2
+    use_annotations: bool = True
 
 
 @dataclass(frozen=True)
@@ -167,6 +168,7 @@ def load_config(path: Path) -> AppConfig:
             max_characters=int(retrieval.get("max_characters", 8000)),
             candidate_limit=int(retrieval.get("candidate_limit", 50)),
             same_location_soft_limit=int(retrieval.get("same_location_soft_limit", 2)),
+            use_annotations=bool(retrieval.get("use_annotations", True)),
         ),
     )
     _validate(config)

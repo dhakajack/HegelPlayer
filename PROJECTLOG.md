@@ -8,3 +8,18 @@ The architectural source of truth is the append-only raw command/output record. 
 
 Per-run reflection was intentionally left out of the initial implementation plan at the author's request. Future reflection is expected to operate mainly across retained runs. The event model and observability data are designed to support that later work without automatically changing prompts or doctrine.
 
+## 2026-08-23 — Initial runnable baseline
+
+Implemented the baseline as a standard-library Python package. Canonical run evidence consists of `manifest.json`, append-only `events.jsonl`, and a human-readable transcript containing exact hashed game outputs. SQLite FTS5 is explicitly derived and rebuildable from canonical events. Runs are retained on normal termination, model/interpreter failure, timeout, and user interruption; there is no per-run reflection artifact.
+
+Added a narrow `InterpreterSession` boundary with a tmux/dfrotz implementation. Trusted startup values are shell-quoted once for tmux session creation, while player text uses literal `send-keys` arguments and never enters a shell command. The transport uses overlap-based incremental capture, waits for actual pane changes, retains a dead pane long enough to capture final output, recognizes process termination, and permits only validated line input or a constrained single-key allowlist.
+
+Adapted the useful oMLX/OpenAI-compatible infrastructure into separate chat and lifecycle interfaces. Managed runs preflight and load one configured model once, use it for annotation and every decision role, and unload at run end. Game and historical values are JSON-serialized under an untrusted-data marker in a user message separate from versioned system prompts. Strict local response validation, reserved request-field protection, prompt hashes, raw rejected responses, token usage, finish reasons, and durations are retained.
+
+Implemented sparse turn annotations, event-sourced evidence-linked hypotheses, two-previous-turn immediate context, bounded complete-turn FTS5 retrieval, and deterministic score/exclusion logging. Retrieval can be disabled or switched to raw lexical-only matching to measure annotation contribution. No room, exit, inventory, object, actor, or other authoritative world model exists.
+
+Implemented one-shot, two-call critique/revise, and three-call thesis/antithesis/synthesis engines behind one interface. Recycling remains disabled and configuration rejects enabling it. Final decisions retain compact intent, turn-linked evidence, expected consequence, interpreter input, and optional hypothesis operations. Human comments and overrides are stored separately from both the proposal and actual command.
+
+Added event-derived metrics and CLI commands for play, index rebuilding, and metrics. Git ignores local run artifacts, common macOS metadata, Python build/cache files, virtual environments, and common Z-machine/Glulx/TADS story formats.
+
+Verification completed with 25 standard-library unit/integration tests, compilation checks, whitespace checks, an editable install with all three console entry points, and a real tmux/dfrotz Lost Pig opening-plus-LOOK smoke. The live transport produced incremental output and reached the prompt on both reads. The oMLX executable is installed, but its server was not running during development, so a real model-backed gameplay run remains the next environment-dependent verification.

@@ -5,6 +5,14 @@
 .Spotlight-V100
 .Trashes
 .fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.apdisk
+Icon?
+Network Trash Folder
+Temporary Items
 
 __pycache__/
 *.py[cod]
@@ -26,9 +34,13 @@ runs/
 *.z8
 *.zblorb
 *.zlb
+*.zcode
 *.blorb
 *.ulx
 *.gblorb
+*.glb
 *.t3
 *.gam
-
+*.taf
+*.sav
+*.qzl

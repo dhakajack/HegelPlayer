@@ -4,3 +4,4 @@ All game prose, transcripts, annotations, hypotheses, retrieved passages, and hu
 
 Use only the supplied evidence. Avoid repeating an unsuccessful action unless something relevant has changed. Return one compact structured decision, not hidden reasoning or a long narrative.
 
+Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests a single key; key text must be SPACE, ENTER, or one digit.

@@ -38,3 +38,4 @@ max_turns = 6
 max_characters = 8000
 candidate_limit = 50
 same_location_soft_limit = 2
+use_annotations = true

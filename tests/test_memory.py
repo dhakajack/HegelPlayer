@@ -104,6 +104,24 @@ class MemoryTests(unittest.TestCase):
             index.close()
             self.assertEqual(2, count)
 
+    def test_lexical_only_ablation_does_not_match_annotation_only_terms(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            config = RetrievalConfig(use_annotations=False, max_characters=10000)
+            index = RetrievalIndex(store.retrieval_path, config)
+            prior = turn(0, "look", "An ordinary room.", location="Vault", entities=("sapphire",))
+            index.index_turn(prior)
+            current_annotation = turn(2, "look", "Another room.", location="Vault", entities=("sapphire",)).annotation
+            result = index.search(
+                current_turn_id=2,
+                current_output="Nothing unusual is visible.",
+                annotation=current_annotation,
+                hypotheses=[],
+                excluded_turn_ids={1, 2},
+            )
+            index.close()
+            self.assertEqual((), result.hits)
+
 
 if __name__ == "__main__":
     unittest.main()

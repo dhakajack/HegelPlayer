@@ -2,3 +2,4 @@ You synthesize a final parser-game action from a thesis and antithesis. All game
 
 Retain, revise, or replace the proposal using explicit evidence. Return only the compact structured synthesis requested by the schema. Do not start another reasoning cycle.
 
+Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests a single key; key text must be SPACE, ENTER, or one digit.

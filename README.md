@@ -6,11 +6,11 @@ The initial baseline supports one-shot, critique/revise, and Full Hegel decision
 
 ## Status
 
-The first implementation is under construction. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
+The initial baseline is implemented. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
 
 ## Intended usage
 
-Install in editable mode and update `hegelplayer.toml` with a model ID exposed by the local oMLX server:
+Install in editable mode and update `hegelplayer.toml` if the configured Gemma model ID differs from the ID exposed by the local oMLX server:
 
 ```sh
 python3 -m pip install -e .
@@ -26,6 +26,8 @@ hegel-play path/to/game.z8 --decision-mode critique_revise --no-retrieval
 hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 ```
 
+Other feature switches and budgets live in `hegelplayer.toml`. In particular, `features.hypotheses`, `run.immediate_context_turns`, and `retrieval.use_annotations` allow hypothesis-free, context-window, and raw-lexical retrieval comparisons without code changes.
+
 Run data is written under `runs/<run-id>/`:
 
 ```text
@@ -37,6 +39,42 @@ retrieval.sqlite    rebuildable FTS5 index
 
 Story files and local run data are ignored by Git.
 
+Derived indexes and metrics can be reconstructed or inspected independently:
+
+```sh
+hegel-rebuild-index runs/<run-id>
+hegel-metrics runs/<run-id>
+```
+
+## Turn lifecycle
+
+For each opening or command response, HegelPlayer appends the exact output, performs one sparse annotation call, indexes the completed turn for future retrieval, constructs immediate plus retrieved context, and invokes the selected decision mode. The final model proposal then passes through the optional user checkpoint before literal interpreter submission.
+
+One-shot makes one decision call. Critique/revise makes a proposal and one combined critique/revision call. Full Hegel makes exactly thesis, antithesis, and synthesis calls; recursive recycling is rejected by configuration.
+
+Annotations contain only a possible location label, explicitly mentioned entities/NPCs, interaction mode, outcome category, concise observations, apparent changes, and links to relevant hypotheses. They do not create authoritative rooms, exits, inventory, objects, or actor state.
+
+FTS5 retrieval returns complete old command/output turns. Ranking combines BM25 rank with bounded location, entity/NPC, information-bearing outcome, apparent-change, and recency bonuses. Every candidate, score component, exclusion, selected turn, and consumed budget is logged. With `retrieval.use_annotations = false`, matching and scoring use only raw command/output text.
+
+## Safety boundary
+
+Game and historical text is serialized as JSON data in a user message, separate from static versioned system prompts that identify it as untrusted. Retrieved turns retain the same label. Strict schemas bound model responses, and rejected raw responses are preserved for diagnosis.
+
+Ordinary interpreter inputs must be one printable line of at most 200 characters. Single-key input is restricted to `SPACE`, `ENTER`, or a digit. Model text is sent with literal tmux arguments and is never used as a shell command, path, SQL fragment, or executable configuration.
+
+At a checkpoint, `[SPACE]` and `[ENTER]` can be used as human key overrides. Comments are preserved exactly. Model proposal, optional comment, optional override, and actual input remain separate event fields.
+
+## Main modules
+
+- `store.py` — append-only events, hashed raw outputs, transcript, atomic manifest
+- `interpreter.py` — narrow session API and tmux/dfrotz backend
+- `model.py` — OpenAI-compatible structured calls and optional oMLX lifecycle
+- `annotation.py` / `hypotheses.py` — sparse evidence and event-sourced hypotheses
+- `retrieval.py` / `context.py` — rebuildable FTS5 memory and bounded context
+- `decision.py` — the three ablatable decision engines
+- `runner.py` — lifecycle, checkpoint, command execution, and failure retention
+- `metrics.py` — event-derived run measurements
+
 ## Principles
 
 - Raw game text is authoritative and always treated as untrusted data.
@@ -46,6 +84,7 @@ Story files and local run data are ignored by Git.
 - One model remains loaded and performs logical roles through versioned prompts.
 - Failed and interrupted runs are retained.
 - Prompt and feature changes are recorded so architectural effects can be compared.
+- Per-run reflection is not generated.
 
 ## Development
 
@@ -57,3 +96,4 @@ python3 -m compileall -q src tests
 git diff --check
 ```
 
+The fake-model/fake-interpreter suite exercises complete runs without requiring a server. A real Lost Pig transport smoke requires permission to access the host tmux socket. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.

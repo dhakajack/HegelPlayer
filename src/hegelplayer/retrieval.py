@@ -124,11 +124,20 @@ class RetrievalIndex:
         hypotheses: Sequence[Mapping[str, Any]],
         excluded_turn_ids: Iterable[int],
     ) -> RetrievalResult:
-        query_terms = _query_terms(current_output, annotation, hypotheses)
+        query_terms = _query_terms(
+            current_output,
+            annotation if self.config.use_annotations else {},
+            hypotheses if self.config.use_annotations else (),
+        )
         excluded = set(excluded_turn_ids)
         if not query_terms or self.config.max_turns == 0 or self.config.max_characters == 0:
             return RetrievalResult(tuple(query_terms), (), (), (), 0)
-        match = " OR ".join(f'"{term.replace(chr(34), chr(34) * 2)}"' for term in query_terms)
+        quoted = [f'"{term.replace(chr(34), chr(34) * 2)}"' for term in query_terms]
+        match = (
+            " OR ".join(quoted)
+            if self.config.use_annotations
+            else " OR ".join(f"output:{term} OR command:{term}" for term in quoted)
+        )
         rows = self.connection.execute(
             """SELECT t.*, bm25(turn_fts) AS lexical_score
                FROM turn_fts JOIN turns t ON t.turn_id = turn_fts.rowid
@@ -150,9 +159,9 @@ class RetrievalIndex:
             prior_tokens = set(_tokens(" ".join([*_strings(prior_annotation.get("entities")), *_strings(prior_annotation.get("npcs"))])))
             overlap = len(current_entity_tokens & prior_tokens)
             reasons: dict[str, float] = {"bm25_reciprocal_rank": 4.0 / rank}
-            if current_location and row["location_label"] == current_location:
+            if self.config.use_annotations and current_location and row["location_label"] == current_location:
                 reasons["location_match"] = 1.5
-            if overlap:
+            if self.config.use_annotations and overlap:
                 reasons["entity_npc_overlap"] = min(2.0, 0.5 * overlap)
             outcome = row["outcome"]
             if outcome in {"success", "blocked", "parser_error", "no_effect", "terminal"}:
@@ -212,4 +221,3 @@ def _query_terms(output: str, annotation: Mapping[str, Any], hypotheses: Sequenc
         output,
     ]
     return list(dict.fromkeys(_tokens(" ".join(weighted))))[:32]
-
