@@ -231,6 +231,10 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             lines.extend([f"Error: {_inline(data.get('error_type'))}: {_inline(data.get('error'))}. "
                           f"Will retry: {_inline(data.get('will_retry'))}.", ""])
         lines.extend(_details("Exact model input/context", data.get("input")))
+        if "validation_feedback" in data:
+            lines.extend(_details("Trusted structured-retry feedback", data.get("validation_feedback")))
+        if "next_validation_feedback" in data:
+            lines.extend(_details("Feedback supplied to the next attempt", data.get("next_validation_feedback")))
         if "parsed_response" in data:
             lines.extend(_details("Parsed response", data.get("parsed_response")))
         if "raw_response" in data:

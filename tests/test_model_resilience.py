@@ -81,15 +81,22 @@ class ModelResilienceTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
-            roles = ModelRoleRunner(QueueClient([invalid, valid]), PromptRepository(ROOT / "prompts"), store)
+            client = QueueClient([invalid, valid])
+            roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             result = roles.call(
                 "one-shot", {}, DECISION_SCHEMA, GenerationConfig(max_attempts=2), turn_id=0
             )
             self.assertEqual(valid, result)
             events = list(store.events())
             self.assertEqual("model_call_failed", events[-2]["type"])
-            self.assertIn("null hypothesis_id", events[-2]["data"]["error"])
+            self.assertIn("hypothesis_id must have type null", events[-2]["data"]["error"])
+            feedback = events[-2]["data"]["next_validation_feedback"]
+            self.assertEqual("SchemaError", feedback["error_type"])
+            self.assertEqual(json.dumps(invalid), feedback["previous_response"])
             self.assertEqual(2, events[-1]["data"]["attempt"])
+            self.assertEqual(feedback, events[-1]["data"]["validation_feedback"])
+            self.assertIsNone(client.calls[0]["validation_feedback"])
+            self.assertEqual(feedback, client.calls[1]["validation_feedback"])
 
     def test_truncated_json_is_retained_with_metadata_then_retried(self) -> None:
         truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","entities":['

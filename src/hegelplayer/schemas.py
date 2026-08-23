@@ -38,17 +38,39 @@ INPUT_ITEM = _strict_object(
     {"kind": {"type": "string", "enum": ["line", "key"]}, "text": {"type": "string", "minLength": 1, "maxLength": 200}},
     ["kind", "text"],
 )
-HYPOTHESIS_OPERATION = _strict_object(
+HYPOTHESIS_REASON = {"type": "string", "minLength": 1, "maxLength": 300}
+HYPOTHESIS_EVIDENCE = {
+    "type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "maxItems": 5,
+}
+HYPOTHESIS_OPERATION_FIELDS = [
+    "operation", "hypothesis_id", "statement", "status", "reason", "evidence_turn_ids",
+]
+HYPOTHESIS_CREATE = _strict_object(
     {
-        "operation": {"type": "string", "enum": ["create", "set_status"]},
-        "hypothesis_id": NULLABLE_STRING,
-        "statement": NULLABLE_STRING,
-        "status": {"type": ["string", "null"], "enum": [*HYPOTHESIS_STATUSES, None]},
-        "reason": {"type": "string", "maxLength": 300},
-        "evidence_turn_ids": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "maxItems": 5},
+        "operation": {"type": "string", "const": "create"},
+        "hypothesis_id": {"type": "null", "description": "Must be null; HegelPlayer allocates the canonical ID."},
+        "statement": {"type": "string", "minLength": 5, "maxLength": 300},
+        "status": {"type": "null", "description": "Must be null; HegelPlayer assigns the initial status."},
+        "reason": HYPOTHESIS_REASON,
+        "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
     },
-    ["operation", "hypothesis_id", "statement", "status", "reason", "evidence_turn_ids"],
+    HYPOTHESIS_OPERATION_FIELDS,
 )
+HYPOTHESIS_SET_STATUS = _strict_object(
+    {
+        "operation": {"type": "string", "const": "set_status"},
+        "hypothesis_id": {"type": "string", "minLength": 1, "maxLength": 40},
+        "statement": {"type": "null", "description": "Must be null when changing canonical hypothesis status."},
+        "status": {"type": "string", "enum": HYPOTHESIS_STATUSES},
+        "reason": HYPOTHESIS_REASON,
+        "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
+    },
+    HYPOTHESIS_OPERATION_FIELDS,
+)
+HYPOTHESIS_OPERATION = {
+    "anyOf": [HYPOTHESIS_CREATE, HYPOTHESIS_SET_STATUS],
+    "description": "Either a canonical-ID-allocating creation or a status change to an existing hypothesis.",
+}
 
 DECISION_OBJECT = _strict_object(
     {
@@ -193,6 +215,30 @@ def _known_hypothesis_ids(value: Any) -> set[str]:
 
 
 def _validate(value: Any, schema: Mapping[str, Any], path: str) -> None:
+    alternatives = schema.get("anyOf")
+    if isinstance(alternatives, list):
+        discriminated = [
+            option for option in alternatives
+            if isinstance(value, Mapping)
+            and isinstance(option, Mapping)
+            and option.get("properties", {}).get("operation", {}).get("const") == value.get("operation")
+        ]
+        if len(discriminated) == 1:
+            _validate(value, discriminated[0], path)
+            return
+        matches = 0
+        errors: list[str] = []
+        for option in alternatives:
+            try:
+                _validate(value, option, path)
+            except SchemaError as error:
+                errors.append(str(error))
+            else:
+                matches += 1
+        if matches == 0:
+            detail = errors[0] if errors else "no alternatives were supplied"
+            raise SchemaError(f"{path} does not match any allowed shape: {detail}")
+        return
     expected = schema.get("type")
     allowed_types = expected if isinstance(expected, list) else [expected] if expected else []
     if allowed_types and not any(_matches_type(value, item) for item in allowed_types):

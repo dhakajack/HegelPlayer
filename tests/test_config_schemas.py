@@ -72,9 +72,9 @@ class ConfigSchemaTests(unittest.TestCase):
             "evidence": [],
             "recommended_change": "Remove it.",
         }
-        with self.assertRaisesRegex(SchemaError, "null statement"):
+        with self.assertRaisesRegex(SchemaError, "statement must have type null"):
             validate({"critique": critique, "final_decision": invalid}, REVISION_SCHEMA)
-        with self.assertRaisesRegex(SchemaError, "null statement"):
+        with self.assertRaisesRegex(SchemaError, "statement must have type null"):
             validate(
                 {"choice": "new", "rationale": "Repair it.", "final_decision": invalid},
                 SYNTHESIS_SCHEMA,
@@ -95,6 +95,15 @@ class ConfigSchemaTests(unittest.TestCase):
                 DECISION_SCHEMA,
                 context={"active_hypotheses": [{"id": "H0001"}]},
             )
+
+    def test_hypothesis_operation_schema_has_disjoint_create_and_status_shapes(self) -> None:
+        operation = DECISION_SCHEMA["schema"]["properties"]["hypothesis_operations"]["items"]
+        create, set_status = operation["anyOf"]
+        self.assertEqual("create", create["properties"]["operation"]["const"])
+        self.assertEqual("null", create["properties"]["hypothesis_id"]["type"])
+        self.assertEqual("null", create["properties"]["status"]["type"])
+        self.assertEqual("set_status", set_status["properties"]["operation"]["const"])
+        self.assertEqual("null", set_status["properties"]["statement"]["type"])
 
 
 if __name__ == "__main__":

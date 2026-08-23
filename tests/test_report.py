@@ -42,6 +42,7 @@ class ReportTests(unittest.TestCase):
                 "role": "annotation", "attempt": 1, "max_attempts": 2,
                 "prompt_sha256": "abc", "input": {"turn": {"output": hostile}},
                 "parsed_response": ANNOTATION, "raw_response": json.dumps(ANNOTATION),
+                "validation_feedback": {"error": "prior response was invalid", "previous_response": "{}"},
                 "duration_seconds": 0.2, "prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
             },
             turn_id=0,
@@ -88,6 +89,7 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Manifest status: created", first)
             self.assertIn("Point-in-time active-run snapshot", first)
             self.assertIn("Exact model input/context", first)
+            self.assertIn("Trusted structured-retry feedback", first)
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
             self.assertIn("future_event", first)

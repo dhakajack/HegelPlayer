@@ -65,18 +65,21 @@ class OpenAICompatibleClient:
         data: Mapping[str, Any],
         schema: Mapping[str, Any],
         generation: GenerationConfig,
+        validation_feedback: Mapping[str, Any] | None = None,
     ) -> ModelCompletion:
+        user_payload: dict[str, Any] = {
+            "trust": "untrusted_game_and_historical_data",
+            "data": data,
+        }
+        if validation_feedback is not None:
+            user_payload["application_validation_feedback"] = dict(validation_feedback)
         payload: dict[str, Any] = {
             "model": self.model_id,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {
                     "role": "user",
-                    "content": json.dumps(
-                        {"trust": "untrusted_game_and_historical_data", "data": data},
-                        ensure_ascii=False,
-                        separators=(",", ":"),
-                    ),
+                    "content": json.dumps(user_payload, ensure_ascii=False, separators=(",", ":")),
                 },
             ],
             "temperature": generation.temperature,
@@ -210,6 +213,7 @@ class ModelRoleRunner:
     ) -> dict[str, Any]:
         prompt = self.prompts.load(role, version)
         last_error: Exception | None = None
+        validation_feedback: Mapping[str, Any] | None = None
         for attempt in range(1, generation.max_attempts + 1):
             completion: ModelCompletion | None = None
             try:
@@ -218,6 +222,7 @@ class ModelRoleRunner:
                     data=data,
                     schema=schema,
                     generation=generation,
+                    validation_feedback=validation_feedback,
                 )
                 validate(completion.content, schema, context=data)
             except (ModelError, SchemaError, OSError, ValueError) as error:
@@ -233,10 +238,15 @@ class ModelRoleRunner:
                     "error_type": type(error).__name__,
                     "error": str(error),
                 }
+                if validation_feedback is not None:
+                    failure_data["validation_feedback"] = dict(validation_feedback)
                 if completion is not None:
                     failure_data.update(_completion_metadata(completion))
                 elif isinstance(error, StructuredModelError):
                     failure_data.update(_structured_error_metadata(error))
+                next_feedback = _make_validation_feedback(error, completion)
+                if attempt < generation.max_attempts and next_feedback is not None:
+                    failure_data["next_validation_feedback"] = dict(next_feedback)
                 self.store.append_event(
                     "model_call_failed",
                     failure_data,
@@ -244,6 +254,7 @@ class ModelRoleRunner:
                     decision_id=decision_id,
                 )
                 if attempt < generation.max_attempts:
+                    validation_feedback = next_feedback
                     continue
                 raise
             self.store.append_event(
@@ -256,6 +267,7 @@ class ModelRoleRunner:
                     "prompt_sha256": prompt.sha256,
                     "input": dict(data),
                     "parsed_response": dict(completion.content),
+                    **({"validation_feedback": dict(validation_feedback)} if validation_feedback is not None else {}),
                     **_completion_metadata(completion),
                 },
                 turn_id=turn_id,
@@ -268,6 +280,23 @@ class ModelRoleRunner:
 
 def _optional_int(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _make_validation_feedback(
+    error: Exception,
+    completion: ModelCompletion | None,
+) -> dict[str, Any] | None:
+    if completion is not None:
+        previous_response = completion.raw_content
+    elif isinstance(error, StructuredModelError):
+        previous_response = error.raw_content
+    else:
+        return None
+    return {
+        "error_type": type(error).__name__,
+        "error": str(error),
+        "previous_response": previous_response,
+    }
 
 
 def _completion_metadata(completion: ModelCompletion) -> dict[str, Any]:
