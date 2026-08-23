@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from hegelplayer.config import ConfigError, load_config
-from hegelplayer.schemas import DECISION_SCHEMA, SchemaError, validate
+from hegelplayer.schemas import DECISION_SCHEMA, REVISION_SCHEMA, SYNTHESIS_SCHEMA, SchemaError, validate
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +30,7 @@ class ConfigSchemaTests(unittest.TestCase):
             "intent": "Inspect the room.",
             "evidence": [],
             "expected_consequence": "Visible features may become clear.",
+            "repeat_justification": None,
             "input": {"kind": "line", "text": "look"},
             "hypothesis_operations": [],
         }
@@ -46,6 +47,54 @@ class ConfigSchemaTests(unittest.TestCase):
             path.write_text(source + '\n[model.annotation.extra_body]\nresponse_format = "text"\n', encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "response_format"):
                 load_config(path)
+
+    def test_nested_final_decisions_apply_hypothesis_semantics(self) -> None:
+        invalid = {
+            "intent": "Test a possibility.",
+            "evidence": [],
+            "expected_consequence": "The game may reveal whether it works.",
+            "repeat_justification": None,
+            "input": {"kind": "line", "text": "look"},
+            "hypothesis_operations": [
+                {
+                    "operation": "set_status",
+                    "hypothesis_id": "H0001",
+                    "statement": "must be null",
+                    "status": "confirmed",
+                    "reason": "New evidence.",
+                    "evidence_turn_ids": [0],
+                }
+            ],
+        }
+        critique = {
+            "verdict": "revise",
+            "identified_risk": "Invalid operation.",
+            "evidence": [],
+            "recommended_change": "Remove it.",
+        }
+        with self.assertRaisesRegex(SchemaError, "null statement"):
+            validate({"critique": critique, "final_decision": invalid}, REVISION_SCHEMA)
+        with self.assertRaisesRegex(SchemaError, "null statement"):
+            validate(
+                {"choice": "new", "rationale": "Repair it.", "final_decision": invalid},
+                SYNTHESIS_SCHEMA,
+            )
+        unknown = {
+            **invalid,
+            "hypothesis_operations": [
+                {
+                    **invalid["hypothesis_operations"][0],
+                    "hypothesis_id": "H9999",
+                    "statement": None,
+                }
+            ],
+        }
+        with self.assertRaisesRegex(SchemaError, "unsupplied hypothesis_id"):
+            validate(
+                unknown,
+                DECISION_SCHEMA,
+                context={"active_hypotheses": [{"id": "H0001"}]},
+            )
 
 
 if __name__ == "__main__":

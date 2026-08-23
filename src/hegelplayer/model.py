@@ -219,7 +219,7 @@ class ModelRoleRunner:
                     schema=schema,
                     generation=generation,
                 )
-                validate(completion.content, schema)
+                validate(completion.content, schema, context=data)
             except (ModelError, SchemaError, OSError, ValueError) as error:
                 last_error = error
                 failure_data = {

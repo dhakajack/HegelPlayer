@@ -21,7 +21,8 @@ ANNOTATION = {
     "apparent_state_changes": [], "hypothesis_relevance": [],
 }
 DECISION = {
-    "intent": "Inspect.", "evidence": [], "expected_consequence": "Learn more.",
+    "intent": "Inspect.", "evidence": [], "expected_consequence": "The game may describe nearby details.",
+    "repeat_justification": None,
     "input": {"kind": "line", "text": "look"}, "hypothesis_operations": [],
 }
 
@@ -79,6 +80,31 @@ class FakeRoles:
         raise AssertionError(role)
 
 
+class RepeatingRoles(FakeRoles):
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        self.calls.append(role)
+        if role == "annotation":
+            return dict(ANNOTATION)
+        if role == "one-shot":
+            return dict(DECISION)
+        raise AssertionError(role)
+
+
+class SequenceDecisionRoles(RepeatingRoles):
+    def __init__(self, commands):
+        super().__init__()
+        self.commands = iter(commands)
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "annotation":
+            self.calls.append(role)
+            return dict(ANNOTATION)
+        if role == "one-shot":
+            self.calls.append(role)
+            return {**DECISION, "input": {"kind": "line", "text": next(self.commands)}}
+        raise AssertionError(role)
+
+
 class RunnerTests(unittest.TestCase):
     def _config(self):
         return AppConfig(run=RunConfig(max_turns=5, human_checkpoint=False), model=ModelConfig(model_id="test", managed=False))
@@ -109,7 +135,7 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(any("You have won." in item for item in displayed))
             self.assertTrue(any("DECISION · D0000 · ONE SHOT" in item for item in displayed))
             self.assertTrue(any("Intent: Inspect." in item for item in displayed))
-            self.assertTrue(any("Expected consequence: Learn more." in item for item in displayed))
+            self.assertTrue(any("Expected consequence: The game may describe nearby details." in item for item in displayed))
 
     def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -149,6 +175,58 @@ class RunnerTests(unittest.TestCase):
             )
             self.assertEqual("interpreter_terminated", runner.run(story))
             self.assertEqual(2, len(store.turns()))
+
+    def test_exhausted_repeat_repair_warns_and_uses_normal_checkpoint_policy(self) -> None:
+        for checkpoint_enabled in (False, True):
+            with self.subTest(checkpoint_enabled=checkpoint_enabled), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                story = root / "story.z5"
+                story.write_text("fixture", encoding="utf-8")
+                store = make_store(root / "runs", f"repeat-{checkpoint_enabled}")
+                displayed = []
+                answers = iter(["", "", "", ""])
+                checkpoint = ConsoleCheckpoint(
+                    checkpoint_enabled,
+                    lambda prompt: next(answers),
+                )
+                runner = GameRunner(
+                    config=replace(
+                        self._config(),
+                        run=RunConfig(max_turns=2, human_checkpoint=checkpoint_enabled),
+                    ),
+                    store=store,
+                    session=FakeSession(),
+                    roles=RepeatingRoles(),
+                    checkpoint=checkpoint,
+                    runtime=None,
+                    output_function=displayed.append,
+                )
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual("max_turns", runner.run(story))
+                self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
+                self.assertTrue(any("repeat repair exhausted" in item for item in displayed))
+                self.assertIn("repeat_repair_exhausted", [event["type"] for event in store.events()])
+
+    def test_human_override_can_repeat_without_model_repeat_rejection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            answers = iter(["", "", "", "look"])
+            runner = GameRunner(
+                config=replace(self._config(), run=RunConfig(max_turns=2, human_checkpoint=True)),
+                store=store,
+                session=FakeSession(),
+                roles=SequenceDecisionRoles(["look", "north"]),
+                checkpoint=ConsoleCheckpoint(True, lambda prompt: next(answers)),
+                runtime=None,
+                output_function=lambda value: None,
+            )
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual("max_turns", runner.run(story))
+            self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
+            self.assertNotIn("repeat_proposal_detected", [event["type"] for event in store.events()])
 
     def test_create_run_manifest_hashes_game_and_prompts_and_disables_reflection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

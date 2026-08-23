@@ -11,6 +11,7 @@ from hegelplayer.config import GenerationConfig
 from hegelplayer.model import ModelRoleRunner, OpenAICompatibleClient
 from hegelplayer.prompts import PromptRepository
 from hegelplayer.schemas import ANNOTATION_SCHEMA
+from hegelplayer.schemas import DECISION_SCHEMA
 from hegelplayer.store import TurnRecord
 from tests.helpers import make_store
 
@@ -41,6 +42,55 @@ def response(content: str, *, completion_tokens: int) -> dict[str, object]:
 
 
 class ModelResilienceTests(unittest.TestCase):
+    def test_invalid_hypothesis_operation_is_retried_at_response_boundary(self) -> None:
+        base_decision = {
+            "intent": "Test the brass key.",
+            "evidence": [{"turn_id": 0, "fact": "A brass key was found."}],
+            "expected_consequence": "The game may report whether the key fits.",
+            "repeat_justification": None,
+            "input": {"kind": "line", "text": "unlock door with brass key"},
+            "hypothesis_operations": [],
+        }
+        invalid = {
+            **base_decision,
+            "hypothesis_operations": [
+                {
+                    "operation": "create",
+                    "hypothesis_id": "h1",
+                    "statement": "The brass key may open the door.",
+                    "status": "active",
+                    "reason": "The key and door were observed.",
+                    "evidence_turn_ids": [0],
+                }
+            ],
+        }
+        valid = {
+            **base_decision,
+            "hypothesis_operations": [
+                {
+                    "operation": "create",
+                    "hypothesis_id": None,
+                    "statement": "The brass key may open the door.",
+                    "status": None,
+                    "reason": "The key and door were observed.",
+                    "evidence_turn_ids": [0],
+                }
+            ],
+        }
+        from tests.helpers import QueueClient
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            roles = ModelRoleRunner(QueueClient([invalid, valid]), PromptRepository(ROOT / "prompts"), store)
+            result = roles.call(
+                "one-shot", {}, DECISION_SCHEMA, GenerationConfig(max_attempts=2), turn_id=0
+            )
+            self.assertEqual(valid, result)
+            events = list(store.events())
+            self.assertEqual("model_call_failed", events[-2]["type"])
+            self.assertIn("null hypothesis_id", events[-2]["data"]["error"])
+            self.assertEqual(2, events[-1]["data"]["attempt"])
+
     def test_truncated_json_is_retained_with_metadata_then_retried(self) -> None:
         truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","entities":['
         replies = iter(

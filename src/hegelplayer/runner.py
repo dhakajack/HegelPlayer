@@ -23,6 +23,7 @@ from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClien
 from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
 from .retrieval import RetrievalIndex, RetrievalResult
+from .repetition import RepeatGuard
 from .store import RunStore, TurnRecord, utc_now
 
 
@@ -53,12 +54,14 @@ class GameRunner:
         self.annotator = TurnAnnotator(roles, config.model.annotation, store)
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
         self.context = ContextBuilder(config.run.immediate_context_turns)
+        self.repeat_guard = RepeatGuard(store)
         self.engine: DecisionEngine = create_engine(
             config.run.decision_mode,
             roles,
             config.model.decision,
             store,
             self._show_decision_stage,
+            self.repeat_guard,
         )
 
     def run(self, game_path: Path) -> str:
@@ -143,6 +146,7 @@ class GameRunner:
                     retrieved=retrieval_result.hits,
                     hypotheses=selected_hypotheses,
                     previous_decision=previous_decision,
+                    recent_repeat_rejections=self.repeat_guard.recent_rejections(),
                 )
                 trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
                 final = dict(trace.final_decision)

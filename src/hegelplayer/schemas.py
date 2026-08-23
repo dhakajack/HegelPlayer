@@ -52,13 +52,28 @@ HYPOTHESIS_OPERATION = _strict_object(
 
 DECISION_OBJECT = _strict_object(
     {
-        "intent": {"type": "string", "minLength": 1, "maxLength": 200},
+        "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The goal served by the proposed input, not a narrative plan.",
+        },
         "evidence": {"type": "array", "items": EVIDENCE_ITEM, "maxItems": 4},
-        "expected_consequence": {"type": "string", "minLength": 1, "maxLength": 240},
+        "expected_consequence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "The immediate game response or observable change predicted from the exact proposed input.",
+        },
+        "repeat_justification": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "description": "Null for a new input; for an exact repeat, why newer evidence makes a different result plausible.",
+        },
         "input": INPUT_ITEM,
         "hypothesis_operations": {"type": "array", "items": HYPOTHESIS_OPERATION, "maxItems": 2},
     },
-    ["intent", "evidence", "expected_consequence", "input", "hypothesis_operations"],
+    ["intent", "evidence", "expected_consequence", "repeat_justification", "input", "hypothesis_operations"],
 )
 
 CRITIQUE_OBJECT = _strict_object(
@@ -119,9 +134,62 @@ SYNTHESIS_SCHEMA = strict_schema(
 )
 
 
-def validate(value: Any, schema_wrapper: Mapping[str, Any]) -> None:
+def validate(
+    value: Any,
+    schema_wrapper: Mapping[str, Any],
+    *,
+    context: Mapping[str, Any] | None = None,
+) -> None:
     schema = schema_wrapper.get("schema", schema_wrapper)
     _validate(value, schema, "$")
+    known_ids = _known_hypothesis_ids(context) if context is not None else None
+    name = schema_wrapper.get("name")
+    if name == "decision_v1":
+        _validate_decision_semantics(value, "$", known_ids)
+    elif name == "revision_v1":
+        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
+    elif name == "synthesis_v1":
+        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
+
+
+def _validate_decision_semantics(
+    decision: Mapping[str, Any],
+    path: str,
+    known_hypothesis_ids: set[str] | None,
+) -> None:
+    for index, operation in enumerate(decision.get("hypothesis_operations", [])):
+        operation_path = f"{path}.hypothesis_operations[{index}]"
+        kind = operation.get("operation")
+        if kind == "create":
+            if operation.get("hypothesis_id") is not None or operation.get("status") is not None:
+                raise SchemaError(f"{operation_path} create must use null hypothesis_id and status")
+            if not str(operation.get("statement") or "").strip():
+                raise SchemaError(f"{operation_path} create requires a statement")
+        elif kind == "set_status":
+            if operation.get("statement") is not None:
+                raise SchemaError(f"{operation_path} set_status must use a null statement")
+            if not str(operation.get("hypothesis_id") or "").strip() or operation.get("status") is None:
+                raise SchemaError(f"{operation_path} set_status requires hypothesis_id and status")
+            if known_hypothesis_ids is not None and str(operation["hypothesis_id"]) not in known_hypothesis_ids:
+                raise SchemaError(f"{operation_path} references an unsupplied hypothesis_id")
+
+
+def _known_hypothesis_ids(value: Any) -> set[str]:
+    result: set[str] = set()
+    if isinstance(value, Mapping):
+        hypotheses = value.get("active_hypotheses")
+        if isinstance(hypotheses, list):
+            result.update(
+                str(item["id"])
+                for item in hypotheses
+                if isinstance(item, Mapping) and isinstance(item.get("id"), str)
+            )
+        for item in value.values():
+            result.update(_known_hypothesis_ids(item))
+    elif isinstance(value, list):
+        for item in value:
+            result.update(_known_hypothesis_ids(item))
+    return result
 
 
 def _validate(value: Any, schema: Mapping[str, Any], path: str) -> None:
@@ -172,4 +240,3 @@ def _matches_type(value: Any, expected: str) -> bool:
         "number": isinstance(value, (int, float)) and not isinstance(value, bool),
         "boolean": isinstance(value, bool),
     }.get(expected, True)
-

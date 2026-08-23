@@ -18,6 +18,7 @@ VALID_DECISION = {
     "intent": "Inspect.",
     "evidence": [],
     "expected_consequence": "Learn what is nearby.",
+    "repeat_justification": None,
     "input": {"kind": "line", "text": "look"},
     "hypothesis_operations": [],
 }

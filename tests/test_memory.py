@@ -40,6 +40,14 @@ class MemoryTests(unittest.TestCase):
                 decision_id="D0001",
                 known_turn_ids=[0, 1],
             )
+            selected = manager.select(text="brass key", limit=10)
+            context = ContextBuilder(2).build(
+                turns=[turn(1, "unlock door", "The door opened.", location="Cellar")],
+                retrieved=[],
+                hypotheses=selected,
+                previous_decision=None,
+            )
+            self.assertEqual("H0001", context["active_hypotheses"][0]["id"])
             manager.apply_operations(
                 [{"operation": "set_status", "hypothesis_id": "H0001", "statement": None, "status": "confirmed", "reason": "The door opened.", "evidence_turn_ids": [1]}],
                 turn_id=1,

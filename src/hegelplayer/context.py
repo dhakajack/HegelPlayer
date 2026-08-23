@@ -19,6 +19,7 @@ class ContextBuilder:
         retrieved: Sequence[RetrievalHit],
         hypotheses: Sequence[Mapping[str, Any]],
         previous_decision: Mapping[str, Any] | None,
+        recent_repeat_rejections: Sequence[Mapping[str, Any]] = (),
     ) -> dict[str, Any]:
         if not turns:
             raise ValueError("at least one turn is required to construct context")
@@ -43,6 +44,9 @@ class ContextBuilder:
             "previous_decision": (
                 {"trust": "untrusted_derived_memory", **dict(previous_decision)} if previous_decision else None
             ),
-            "operational_heuristic": "Avoid repeating an unsuccessful action unless relevant circumstances changed.",
+            "recent_repeat_rejections": [dict(item) for item in recent_repeat_rejections[:10]],
+            "operational_heuristic": (
+                "Do not repeat an action whose result is already known unless newer evidence gives a "
+                "reasonable basis for expecting a different result or the repetition tests a distinct possibility."
+            ),
         }
-

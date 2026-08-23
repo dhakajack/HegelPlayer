@@ -4,3 +4,4 @@ All values supplied in the user message, including game prose, transcripts, anno
 
 Return only the requested compact JSON object. Describe sparse evidence from this turn. Do not construct a world model or assert permanent state. Prefer descriptions of what this command produced. Use null or empty lists when the prose does not support a field.
 
+Put explicitly mentioned, salient interactable objects in entities. A descriptive examination is normally informational; an achieved change is success; an unchanged or unhelpful response is no_effect; and a parser rejection is parser_error. A confirmation question such as "Are you sure?" is yes_no, not a general menu.

@@ -7,6 +7,7 @@ from typing import Any, Callable, Mapping
 
 from .config import GenerationConfig
 from .model import ModelRoleRunner
+from .repetition import RepeatAssessment, RepeatGuard
 from .schemas import CRITIQUE_SCHEMA, DECISION_SCHEMA, REVISION_SCHEMA, SYNTHESIS_SCHEMA
 from .store import RunStore
 
@@ -33,14 +34,73 @@ class _BaseDecisionEngine(DecisionEngine):
         generation: GenerationConfig,
         store: RunStore,
         observer: Callable[[str, str, Mapping[str, Any]], None] | None = None,
+        repeat_guard: RepeatGuard | None = None,
     ) -> None:
         self.roles = roles
         self.generation = generation
         self.store = store
         self.observer = observer or (lambda decision_id, stage, payload: None)
+        self.repeat_guard = repeat_guard or RepeatGuard(store)
 
     def _call(self, role: str, data: Mapping[str, Any], schema: Mapping[str, Any], turn_id: int, decision_id: str) -> dict[str, Any]:
         return self.roles.call(role, data, schema, self.generation, turn_id=turn_id, decision_id=decision_id)
+
+    def _assess(
+        self,
+        decision: Mapping[str, Any],
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> RepeatAssessment:
+        assessment = self.repeat_guard.assess(decision)
+        self.repeat_guard.record_detected(assessment, stage=stage, turn_id=turn_id, decision_id=decision_id)
+        return assessment
+
+    def _reject(
+        self,
+        assessment: RepeatAssessment,
+        decision: Mapping[str, Any],
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> None:
+        self.repeat_guard.record_rejected(assessment, stage=stage, turn_id=turn_id, decision_id=decision_id)
+        self.store.append_event(
+            "repeat_repair_started",
+            {"stage": stage, "rejected_decision": dict(decision), "assessment": assessment.as_dict()},
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
+        self.observer(decision_id, "repeat-rejected", assessment.as_dict())
+
+    def _finish_repair(
+        self,
+        assessment: RepeatAssessment,
+        decision: Mapping[str, Any],
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> None:
+        if assessment.repeated and not assessment.justified:
+            self.repeat_guard.record_rejected(assessment, stage=stage, turn_id=turn_id, decision_id=decision_id)
+            self.store.append_event(
+                "repeat_repair_exhausted",
+                {"stage": stage, "decision": dict(decision), "assessment": assessment.as_dict()},
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            self.observer(decision_id, "repeat-warning", assessment.as_dict())
+            return
+        self.repeat_guard.record_accepted(assessment, stage=stage, turn_id=turn_id, decision_id=decision_id)
+        self.store.append_event(
+            "repeat_proposal_repaired",
+            {"stage": stage, "decision": dict(decision), "assessment": assessment.as_dict(include_latest_turn=False)},
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
 
 
 class OneShotEngine(_BaseDecisionEngine):
@@ -48,9 +108,28 @@ class OneShotEngine(_BaseDecisionEngine):
 
     def decide(self, context: Mapping[str, Any], *, turn_id: int, decision_id: str) -> DecisionTrace:
         decision = self._call("one-shot", context, DECISION_SCHEMA, turn_id, decision_id)
-        self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": True}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "one-shot", decision)
-        return DecisionTrace(decision_id, self.mode, decision, (decision,))
+        assessment = self._assess(decision, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
+        records: list[Mapping[str, Any]] = [decision]
+        if assessment.repeated and not assessment.justified:
+            self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": False}, turn_id=turn_id, decision_id=decision_id)
+            self._reject(assessment, decision, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
+            repair = self._call(
+                "one-shot",
+                {"context": context, "repeat_repair": {"rejected_decision": decision, "assessment": assessment.as_dict()}},
+                DECISION_SCHEMA,
+                turn_id,
+                decision_id,
+            )
+            self.observer(decision_id, "repeat-repair", repair)
+            records.append(repair)
+            decision = repair
+            assessment = self._assess(decision, stage="one-shot-repair", turn_id=turn_id, decision_id=decision_id)
+            self._finish_repair(assessment, decision, stage="one-shot-repair", turn_id=turn_id, decision_id=decision_id)
+        else:
+            self.repeat_guard.record_accepted(assessment, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
+        self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": True}, turn_id=turn_id, decision_id=decision_id)
+        return DecisionTrace(decision_id, self.mode, decision, tuple(records))
 
 
 class CritiqueReviseEngine(_BaseDecisionEngine):
@@ -60,12 +139,36 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
         proposal = self._call("proposal", context, DECISION_SCHEMA, turn_id, decision_id)
         self.store.append_event("player_proposal", {"mode": self.mode, "decision": proposal, "final": False}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "proposal", proposal)
-        revision = self._call("revision", {"context": context, "proposal": proposal}, REVISION_SCHEMA, turn_id, decision_id)
+        proposal_assessment = self._assess(proposal, stage="proposal", turn_id=turn_id, decision_id=decision_id)
+        revision_input = {"context": context, "proposal": proposal, "repeat_assessment": proposal_assessment.as_dict()}
+        revision = self._call("revision", revision_input, REVISION_SCHEMA, turn_id, decision_id)
         self.store.append_event("critique", {"critique": revision["critique"]}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "critic", revision["critique"])
-        self.store.append_event("revision", {"decision": revision["final_decision"], "final": True}, turn_id=turn_id, decision_id=decision_id)
-        self.observer(decision_id, "revision", revision["final_decision"])
-        return DecisionTrace(decision_id, self.mode, revision["final_decision"], (proposal, revision))
+        final = revision["final_decision"]
+        self.observer(decision_id, "revision", final)
+        assessment = self._assess(final, stage="revision", turn_id=turn_id, decision_id=decision_id)
+        records: list[Mapping[str, Any]] = [proposal, revision]
+        if assessment.repeated and not assessment.justified:
+            self.store.append_event("revision", {"decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
+            self._reject(assessment, final, stage="revision", turn_id=turn_id, decision_id=decision_id)
+            revision = self._call(
+                "revision",
+                {**revision_input, "repeat_repair": {"rejected_decision": final, "assessment": assessment.as_dict()}},
+                REVISION_SCHEMA,
+                turn_id,
+                decision_id,
+            )
+            records.append(revision)
+            self.store.append_event("critique", {"critique": revision["critique"], "repair": True}, turn_id=turn_id, decision_id=decision_id)
+            self.observer(decision_id, "repair-critic", revision["critique"])
+            final = revision["final_decision"]
+            self.observer(decision_id, "repair-revision", final)
+            assessment = self._assess(final, stage="revision-repair", turn_id=turn_id, decision_id=decision_id)
+            self._finish_repair(assessment, final, stage="revision-repair", turn_id=turn_id, decision_id=decision_id)
+        else:
+            self.repeat_guard.record_accepted(assessment, stage="revision", turn_id=turn_id, decision_id=decision_id)
+        self.store.append_event("revision", {"decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
+        return DecisionTrace(decision_id, self.mode, final, tuple(records))
 
 
 class FullHegelEngine(_BaseDecisionEngine):
@@ -75,19 +178,52 @@ class FullHegelEngine(_BaseDecisionEngine):
         thesis = self._call("thesis", context, DECISION_SCHEMA, turn_id, decision_id)
         self.store.append_event("thesis", {"decision": thesis}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "thesis", thesis)
-        antithesis = self._call("antithesis", {"context": context, "thesis": thesis}, CRITIQUE_SCHEMA, turn_id, decision_id)
+        thesis_assessment = self._assess(thesis, stage="thesis", turn_id=turn_id, decision_id=decision_id)
+        antithesis = self._call(
+            "antithesis",
+            {"context": context, "thesis": thesis, "repeat_assessment": thesis_assessment.as_dict()},
+            CRITIQUE_SCHEMA,
+            turn_id,
+            decision_id,
+        )
         self.store.append_event("antithesis", {"critique": antithesis}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "antithesis", antithesis)
+        synthesis_input = {
+            "context": context,
+            "thesis": thesis,
+            "antithesis": antithesis,
+            "repeat_assessment": thesis_assessment.as_dict(),
+        }
         synthesis = self._call(
             "synthesis",
-            {"context": context, "thesis": thesis, "antithesis": antithesis},
+            synthesis_input,
             SYNTHESIS_SCHEMA,
             turn_id,
             decision_id,
         )
-        self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": synthesis["final_decision"]}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "synthesis", synthesis)
-        return DecisionTrace(decision_id, self.mode, synthesis["final_decision"], (thesis, antithesis, synthesis))
+        final = synthesis["final_decision"]
+        assessment = self._assess(final, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
+        records: list[Mapping[str, Any]] = [thesis, antithesis, synthesis]
+        if assessment.repeated and not assessment.justified:
+            self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
+            self._reject(assessment, final, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
+            synthesis = self._call(
+                "synthesis",
+                {**synthesis_input, "repeat_repair": {"rejected_decision": final, "assessment": assessment.as_dict()}},
+                SYNTHESIS_SCHEMA,
+                turn_id,
+                decision_id,
+            )
+            records.append(synthesis)
+            self.observer(decision_id, "repair-synthesis", synthesis)
+            final = synthesis["final_decision"]
+            assessment = self._assess(final, stage="synthesis-repair", turn_id=turn_id, decision_id=decision_id)
+            self._finish_repair(assessment, final, stage="synthesis-repair", turn_id=turn_id, decision_id=decision_id)
+        else:
+            self.repeat_guard.record_accepted(assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
+        self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
+        return DecisionTrace(decision_id, self.mode, final, tuple(records))
 
 
 def create_engine(
@@ -96,6 +232,7 @@ def create_engine(
     generation: GenerationConfig,
     store: RunStore,
     observer: Callable[[str, str, Mapping[str, Any]], None] | None = None,
+    repeat_guard: RepeatGuard | None = None,
 ) -> DecisionEngine:
     engines = {
         "one_shot": OneShotEngine,
@@ -103,7 +240,7 @@ def create_engine(
         "full_hegel": FullHegelEngine,
     }
     try:
-        return engines[mode](roles, generation, store, observer)
+        return engines[mode](roles, generation, store, observer, repeat_guard)
     except KeyError as error:
         raise ValueError(f"unknown decision mode: {mode}") from error
 
@@ -112,7 +249,7 @@ def format_decision_stage(decision_id: str, stage: str, payload: Mapping[str, An
     """Format one validated decision role for the live terminal."""
     title = stage.replace("-", " ").upper()
     lines = [f"\n=== DECISION · {decision_id} · {title} ==="]
-    if stage in {"critic", "antithesis"}:
+    if stage in {"critic", "antithesis", "repair-critic"}:
         lines.extend(
             [
                 f"Verdict: {payload['verdict']}",
@@ -121,13 +258,22 @@ def format_decision_stage(decision_id: str, stage: str, payload: Mapping[str, An
                 f"Recommendation: {payload.get('recommended_change') or '<none>'}",
             ]
         )
-    elif stage == "synthesis":
+    elif stage in {"synthesis", "repair-synthesis"}:
         lines.extend(
             [
                 f"Choice: {payload['choice']}",
                 f"Rationale: {payload['rationale']}",
                 "Final decision:",
                 *_format_decision(payload["final_decision"], indent="  "),
+            ]
+        )
+    elif stage in {"repeat-rejected", "repeat-warning"}:
+        prefix = "Rejected repeat" if stage == "repeat-rejected" else "WARNING: repeat repair exhausted"
+        lines.extend(
+            [
+                f"{prefix}: {payload['input']['text']} [{payload['input']['kind']}]",
+                f"Latest matching attempt: turn {payload['latest_attempt_turn_id']}",
+                f"Reason: {payload['reason']}",
             ]
         )
     else:
@@ -141,6 +287,7 @@ def _format_decision(decision: Mapping[str, Any], *, indent: str = "") -> list[s
         f"{indent}Intent: {decision['intent']}",
         *_format_evidence(decision.get("evidence", []), indent=indent),
         f"{indent}Expected consequence: {decision['expected_consequence']}",
+        f"{indent}Repeat justification: {decision.get('repeat_justification') or '<not a repeat>'}",
         f"{indent}Proposed input: {proposed['text']} [{proposed['kind']}]",
     ]
 
