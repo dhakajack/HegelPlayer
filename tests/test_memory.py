@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+import tempfile
+import unittest
+
+from hegelplayer.config import RetrievalConfig
+from hegelplayer.context import ContextBuilder
+from hegelplayer.hypotheses import HypothesisManager
+from hegelplayer.retrieval import RetrievalIndex
+from hegelplayer.store import TurnRecord, sha256_text
+from tests.helpers import make_store
+
+
+def turn(index: int, command: str | None, output: str, *, location: str, entities=(), outcome="informational") -> TurnRecord:
+    annotation = {
+        "location_label": location,
+        "entities": list(entities),
+        "npcs": [],
+        "interaction_mode": "normal",
+        "outcome": outcome,
+        "observations": [],
+        "apparent_state_changes": [],
+        "hypothesis_relevance": [],
+    }
+    return TurnRecord(index, command, "line" if command else None, output, sha256_text(output), f"t{index}", annotation)
+
+
+class MemoryTests(unittest.TestCase):
+    def test_hypotheses_replay_with_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            for index in range(2):
+                store.record_game_output(turn_id=index, command=None, command_kind=None, output=f"turn {index}")
+            manager = HypothesisManager(store)
+            manager.apply_operations(
+                [{"operation": "create", "hypothesis_id": None, "statement": "The brass key may open the cellar door.", "status": None, "reason": "Both were observed.", "evidence_turn_ids": [0, 1]}],
+                turn_id=1,
+                decision_id="D0001",
+                known_turn_ids=[0, 1],
+            )
+            manager.apply_operations(
+                [{"operation": "set_status", "hypothesis_id": "H0001", "statement": None, "status": "confirmed", "reason": "The door opened.", "evidence_turn_ids": [1]}],
+                turn_id=1,
+                decision_id="D0001",
+                known_turn_ids=[0, 1],
+            )
+            replayed = HypothesisManager(store).all()[0]
+            self.assertEqual("confirmed", replayed.status)
+            self.assertEqual([0, 1], replayed.evidence_turn_ids)
+            self.assertEqual(2, len(replayed.history))
+
+    def test_fts_retrieves_complete_old_turn_and_respects_immediate_exclusion(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            index = RetrievalIndex(store.retrieval_path, RetrievalConfig(max_turns=3, max_characters=10000))
+            old = turn(0, "unlock cellar door", "The brass key turns but the cellar door sticks.", location="Cellar", entities=("brass key", "cellar door"), outcome="blocked")
+            immediate = turn(1, "look", "The cellar door is here.", location="Cellar", entities=("cellar door",))
+            current = turn(2, "take key", "Taken.", location="Cellar", entities=("brass key",), outcome="success")
+            for item in (old, immediate, current):
+                index.index_turn(item)
+            result = index.search(
+                current_turn_id=2,
+                current_output="The brass key is now held near the cellar door.",
+                annotation=current.annotation,
+                hypotheses=[],
+                excluded_turn_ids={1, 2},
+            )
+            index.close()
+            self.assertEqual([0], [hit.turn.turn_id for hit in result.hits])
+            self.assertEqual("unlock cellar door", result.hits[0].turn.command)
+            self.assertIn("sticks", result.hits[0].turn.output)
+            self.assertIn("entity_npc_overlap", result.hits[0].reasons)
+
+    def test_context_has_current_plus_two_previous_and_retrieval_separate(self) -> None:
+        turns = [turn(index, "look", f"output {index}", location="Room") for index in range(4)]
+        context = ContextBuilder(2).build(turns=turns, retrieved=[], hypotheses=[], previous_decision={"intent": "continue"})
+        self.assertEqual(3, context["current_turn"]["turn_id"])
+        self.assertEqual([1, 2], [item["turn_id"] for item in context["immediate_history"]])
+        self.assertEqual("untrusted_game_data", context["current_turn"]["trust"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+

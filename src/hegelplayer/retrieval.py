@@ -1,0 +1,215 @@
+"""Rebuildable FTS5/BM25 retrieval over complete prior turns."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+import sqlite3
+from typing import Any, Iterable, Mapping, Sequence
+
+from .config import RetrievalConfig
+from .store import RunStore, TurnRecord
+
+
+STOPWORDS = {
+    "the", "and", "you", "your", "that", "this", "with", "from", "for", "are", "was", "were", "have",
+    "has", "but", "not", "into", "out", "game", "turn", "then", "there", "here", "about", "what", "when",
+}
+
+
+@dataclass(frozen=True)
+class RetrievalHit:
+    turn: TurnRecord
+    score: float
+    reasons: Mapping[str, float]
+    lexical_rank: int
+    character_cost: int
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "turn_id": self.turn.turn_id,
+            "score": self.score,
+            "reasons": dict(self.reasons),
+            "lexical_rank": self.lexical_rank,
+            "character_cost": self.character_cost,
+        }
+
+
+@dataclass(frozen=True)
+class RetrievalResult:
+    query_terms: tuple[str, ...]
+    hits: tuple[RetrievalHit, ...]
+    candidates: tuple[Mapping[str, Any], ...]
+    exclusions: tuple[Mapping[str, Any], ...]
+    characters_used: int
+
+
+class RetrievalIndex:
+    def __init__(self, path: Path, config: RetrievalConfig) -> None:
+        self.path = path
+        self.config = config
+        self.connection = sqlite3.connect(path)
+        self.connection.row_factory = sqlite3.Row
+        self._create_schema()
+
+    def close(self) -> None:
+        self.connection.close()
+
+    def _create_schema(self) -> None:
+        self.connection.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS turns (
+                turn_id INTEGER PRIMARY KEY,
+                command TEXT,
+                command_kind TEXT,
+                output TEXT NOT NULL,
+                output_sha256 TEXT NOT NULL,
+                timestamp_utc TEXT NOT NULL,
+                location_label TEXT,
+                interaction_mode TEXT,
+                outcome TEXT,
+                annotation_json TEXT
+            );
+            CREATE VIRTUAL TABLE IF NOT EXISTS turn_fts USING fts5(
+                command, output, entities, npcs, observations, state_changes,
+                tokenize='unicode61 remove_diacritics 2'
+            );
+            """
+        )
+        self.connection.commit()
+
+    def index_turn(self, turn: TurnRecord) -> None:
+        annotation = dict(turn.annotation or {})
+        fields = {
+            "entities": " ".join(_strings(annotation.get("entities"))),
+            "npcs": " ".join(_strings(annotation.get("npcs"))),
+            "observations": " ".join(_strings(annotation.get("observations"))),
+            "state_changes": " ".join(_strings(annotation.get("apparent_state_changes"))),
+        }
+        with self.connection:
+            self.connection.execute(
+                """INSERT OR REPLACE INTO turns
+                   (turn_id, command, command_kind, output, output_sha256, timestamp_utc,
+                    location_label, interaction_mode, outcome, annotation_json)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    turn.turn_id, turn.command, turn.command_kind, turn.output, turn.output_sha256, turn.timestamp_utc,
+                    annotation.get("location_label"), annotation.get("interaction_mode"), annotation.get("outcome"),
+                    json.dumps(annotation, ensure_ascii=False, sort_keys=True),
+                ),
+            )
+            self.connection.execute("DELETE FROM turn_fts WHERE rowid = ?", (turn.turn_id,))
+            self.connection.execute(
+                "INSERT INTO turn_fts(rowid, command, output, entities, npcs, observations, state_changes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (turn.turn_id, turn.command or "", turn.output, fields["entities"], fields["npcs"], fields["observations"], fields["state_changes"]),
+            )
+
+    def rebuild(self, store: RunStore) -> int:
+        with self.connection:
+            self.connection.execute("DELETE FROM turn_fts")
+            self.connection.execute("DELETE FROM turns")
+        turns = store.turns()
+        for turn in turns:
+            self.index_turn(turn)
+        return len(turns)
+
+    def search(
+        self,
+        *,
+        current_turn_id: int,
+        current_output: str,
+        annotation: Mapping[str, Any],
+        hypotheses: Sequence[Mapping[str, Any]],
+        excluded_turn_ids: Iterable[int],
+    ) -> RetrievalResult:
+        query_terms = _query_terms(current_output, annotation, hypotheses)
+        excluded = set(excluded_turn_ids)
+        if not query_terms or self.config.max_turns == 0 or self.config.max_characters == 0:
+            return RetrievalResult(tuple(query_terms), (), (), (), 0)
+        match = " OR ".join(f'"{term.replace(chr(34), chr(34) * 2)}"' for term in query_terms)
+        rows = self.connection.execute(
+            """SELECT t.*, bm25(turn_fts) AS lexical_score
+               FROM turn_fts JOIN turns t ON t.turn_id = turn_fts.rowid
+               WHERE turn_fts MATCH ? AND t.turn_id < ?
+               ORDER BY lexical_score ASC, t.turn_id DESC LIMIT ?""",
+            (match, current_turn_id, self.config.candidate_limit),
+        ).fetchall()
+        current_location = annotation.get("location_label")
+        current_entity_tokens = set(_tokens(" ".join([*_strings(annotation.get("entities")), *_strings(annotation.get("npcs"))])))
+        ranked: list[tuple[float, RetrievalHit]] = []
+        candidate_records: list[Mapping[str, Any]] = []
+        exclusions: list[Mapping[str, Any]] = []
+        for rank, row in enumerate(rows, 1):
+            turn_id = int(row["turn_id"])
+            if turn_id in excluded:
+                exclusions.append({"turn_id": turn_id, "reason": "immediate_context"})
+                continue
+            prior_annotation = json.loads(row["annotation_json"] or "{}")
+            prior_tokens = set(_tokens(" ".join([*_strings(prior_annotation.get("entities")), *_strings(prior_annotation.get("npcs"))])))
+            overlap = len(current_entity_tokens & prior_tokens)
+            reasons: dict[str, float] = {"bm25_reciprocal_rank": 4.0 / rank}
+            if current_location and row["location_label"] == current_location:
+                reasons["location_match"] = 1.5
+            if overlap:
+                reasons["entity_npc_overlap"] = min(2.0, 0.5 * overlap)
+            outcome = row["outcome"]
+            if outcome in {"success", "blocked", "parser_error", "no_effect", "terminal"}:
+                reasons["information_bearing_outcome"] = 0.75
+            if prior_annotation.get("apparent_state_changes"):
+                reasons["apparent_state_change"] = 0.75
+            reasons["recency"] = 0.5 / (1 + max(0, current_turn_id - turn_id))
+            score = sum(reasons.values())
+            turn = TurnRecord(
+                turn_id=turn_id,
+                command=row["command"],
+                command_kind=row["command_kind"],
+                output=row["output"],
+                output_sha256=row["output_sha256"],
+                timestamp_utc=row["timestamp_utc"],
+                annotation=prior_annotation,
+            )
+            cost = len(turn.output) + len(turn.command or "") + len(row["annotation_json"] or "")
+            hit = RetrievalHit(turn, score, reasons, rank, cost)
+            ranked.append((-score, hit))
+            candidate_records.append({"turn_id": turn_id, "lexical_rank": rank, "lexical_score": row["lexical_score"], "score": score, "reasons": reasons})
+        selected: list[RetrievalHit] = []
+        characters = 0
+        location_counts: dict[str, int] = {}
+        for _, hit in sorted(ranked, key=lambda item: (item[0], -item[1].turn.turn_id)):
+            if len(selected) >= self.config.max_turns:
+                exclusions.append({"turn_id": hit.turn.turn_id, "reason": "turn_budget"})
+                continue
+            location = str((hit.turn.annotation or {}).get("location_label") or "")
+            if location and location_counts.get(location, 0) >= self.config.same_location_soft_limit and "entity_npc_overlap" not in hit.reasons:
+                exclusions.append({"turn_id": hit.turn.turn_id, "reason": "same_location_soft_limit"})
+                continue
+            if characters + hit.character_cost > self.config.max_characters:
+                exclusions.append({"turn_id": hit.turn.turn_id, "reason": "character_budget"})
+                continue
+            selected.append(hit)
+            characters += hit.character_cost
+            if location:
+                location_counts[location] = location_counts.get(location, 0) + 1
+        return RetrievalResult(tuple(query_terms), tuple(selected), tuple(candidate_records), tuple(exclusions), characters)
+
+
+def _strings(value: object) -> list[str]:
+    return [str(item) for item in value] if isinstance(value, list) else []
+
+
+def _tokens(value: str) -> list[str]:
+    return [token for token in re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]+", value.casefold()) if len(token) > 2 and token not in STOPWORDS]
+
+
+def _query_terms(output: str, annotation: Mapping[str, Any], hypotheses: Sequence[Mapping[str, Any]]) -> list[str]:
+    weighted = [
+        *_strings(annotation.get("entities")),
+        *_strings(annotation.get("npcs")),
+        str(annotation.get("location_label") or ""),
+        *[str(item.get("statement", "")) for item in hypotheses],
+        output,
+    ]
+    return list(dict.fromkeys(_tokens(" ".join(weighted))))[:32]
+

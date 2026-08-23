@@ -1,0 +1,55 @@
+"""Human comment and command-override checkpoint."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Mapping
+
+from .interpreter import InterpreterInput
+
+
+@dataclass(frozen=True)
+class CheckpointResult:
+    model_proposed_input: InterpreterInput
+    comment: str | None
+    override_input: InterpreterInput | None
+    actual_input: InterpreterInput
+    enabled: bool
+
+    def as_dict(self) -> dict[str, object]:
+        def value(item: InterpreterInput | None) -> dict[str, str] | None:
+            return {"kind": item.kind, "text": item.text} if item else None
+        return {
+            "model_proposed_input": value(self.model_proposed_input),
+            "comment": self.comment,
+            "override_input": value(self.override_input),
+            "actual_input": value(self.actual_input),
+            "enabled": self.enabled,
+        }
+
+
+class ConsoleCheckpoint:
+    def __init__(self, enabled: bool = True, input_function: Callable[[str], str] = input) -> None:
+        self.enabled = enabled
+        self.input_function = input_function
+
+    def review(self, proposed: InterpreterInput) -> CheckpointResult:
+        proposed.validate()
+        if not self.enabled:
+            return CheckpointResult(proposed, None, None, proposed, False)
+        print(f"\nModel proposes: {proposed.text}")
+        comment_raw = self.input_function("Comment [optional]: ")
+        override_raw = self.input_function("Command [Enter = use model command]: ")
+        comment = comment_raw if comment_raw else None
+        override = self._parse_override(override_raw) if override_raw else None
+        actual = override or proposed
+        actual.validate()
+        return CheckpointResult(proposed, comment, override, actual, True)
+
+    @staticmethod
+    def _parse_override(value: str) -> InterpreterInput:
+        key = value.strip().upper()
+        if key in {"[SPACE]", "[ENTER]"}:
+            return InterpreterInput(key[1:-1], "key")
+        return InterpreterInput(value, "line")
+

@@ -1,0 +1,48 @@
+"""Bounded decision context assembly."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+
+from .retrieval import RetrievalHit
+from .store import TurnRecord
+
+
+class ContextBuilder:
+    def __init__(self, immediate_previous_turns: int = 2) -> None:
+        self.immediate_previous_turns = immediate_previous_turns
+
+    def build(
+        self,
+        *,
+        turns: Sequence[TurnRecord],
+        retrieved: Sequence[RetrievalHit],
+        hypotheses: Sequence[Mapping[str, Any]],
+        previous_decision: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        if not turns:
+            raise ValueError("at least one turn is required to construct context")
+        current = turns[-1]
+        previous = list(turns[max(0, len(turns) - self.immediate_previous_turns - 1) : -1])
+        return {
+            "current_turn": {"trust": "untrusted_game_data", **current.as_context()},
+            "immediate_history": [
+                {"trust": "untrusted_historical_game_data", **turn.as_context()} for turn in previous
+            ],
+            "retrieved_history": [
+                {
+                    "trust": "untrusted_historical_game_data",
+                    **hit.turn.as_context(),
+                    "retrieval": {"score": hit.score, "reasons": dict(hit.reasons)},
+                }
+                for hit in retrieved
+            ],
+            "active_hypotheses": [
+                {"trust": "untrusted_derived_memory", **dict(item)} for item in hypotheses[:10]
+            ],
+            "previous_decision": (
+                {"trust": "untrusted_derived_memory", **dict(previous_decision)} if previous_decision else None
+            ),
+            "operational_heuristic": "Avoid repeating an unsuccessful action unless relevant circumstances changed.",
+        }
+
