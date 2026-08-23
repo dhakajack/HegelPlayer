@@ -106,10 +106,14 @@ def _table(value: object, name: str) -> dict[str, Any]:
 
 def _generation(value: object, default: GenerationConfig) -> GenerationConfig:
     table = _table(value, "model generation")
+    extra_body = _table(table.get("extra_body"), "extra_body")
+    reserved = {"model", "messages", "temperature", "max_tokens", "response_format"} & set(extra_body)
+    if reserved:
+        raise ConfigError(f"model generation extra_body cannot override: {', '.join(sorted(reserved))}")
     return GenerationConfig(
         temperature=float(table.get("temperature", default.temperature)),
         max_tokens=int(table.get("max_tokens", default.max_tokens)),
-        extra_body=_table(table.get("extra_body"), "extra_body"),
+        extra_body=extra_body,
     )
 
 
@@ -193,4 +197,3 @@ def _validate(config: AppConfig) -> None:
         raise ConfigError("retrieval budgets must not be negative")
     if config.retrieval.candidate_limit < 1:
         raise ConfigError("retrieval.candidate_limit must be positive")
-

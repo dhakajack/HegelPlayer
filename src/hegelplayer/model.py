@@ -20,6 +20,12 @@ class ModelError(RuntimeError):
     """A model request or lifecycle operation failed."""
 
 
+class StructuredModelError(ModelError):
+    def __init__(self, message: str, raw_content: str) -> None:
+        super().__init__(message)
+        self.raw_content = raw_content
+
+
 @dataclass(frozen=True)
 class ModelCompletion:
     content: Mapping[str, Any]
@@ -76,9 +82,9 @@ class OpenAICompatibleClient:
         try:
             content = json.loads(raw)
         except json.JSONDecodeError as error:
-            raise ModelError(f"structured completion was not valid JSON: {error.msg}") from error
+            raise StructuredModelError(f"structured completion was not valid JSON: {error.msg}", raw) from error
         if not isinstance(content, dict):
-            raise ModelError("structured completion must be a JSON object")
+            raise StructuredModelError("structured completion must be a JSON object", raw)
         usage = response.get("usage", {}) if isinstance(response, dict) else {}
         return ModelCompletion(
             content=content,
@@ -182,6 +188,7 @@ class ModelRoleRunner:
         version: str = "v1",
     ) -> dict[str, Any]:
         prompt = self.prompts.load(role, version)
+        completion: ModelCompletion | None = None
         try:
             completion = self.client.complete_structured(
                 system_prompt=prompt.text,
@@ -191,16 +198,21 @@ class ModelRoleRunner:
             )
             validate(completion.content, schema)
         except (ModelError, SchemaError, OSError, ValueError) as error:
+            failure_data = {
+                "role": role,
+                "prompt_version": version,
+                "prompt_sha256": prompt.sha256,
+                "input": dict(data),
+                "error_type": type(error).__name__,
+                "error": str(error),
+            }
+            if completion is not None:
+                failure_data["raw_response"] = completion.raw_content
+            elif isinstance(error, StructuredModelError):
+                failure_data["raw_response"] = error.raw_content
             self.store.append_event(
                 "model_call_failed",
-                {
-                    "role": role,
-                    "prompt_version": version,
-                    "prompt_sha256": prompt.sha256,
-                    "input": dict(data),
-                    "error_type": type(error).__name__,
-                    "error": str(error),
-                },
+                failure_data,
                 turn_id=turn_id,
                 decision_id=decision_id,
             )

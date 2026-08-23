@@ -60,7 +60,17 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertEqual("untrusted_game_and_historical_data", parsed["trust"])
         self.assertIn('"}],', parsed["data"]["output"])
 
+    def test_rejected_structured_response_is_retained_for_diagnostics(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            client = QueueClient([{**VALID_DECISION, "unexpected": "value"}])
+            roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
+            with self.assertRaises(Exception):
+                roles.call("one-shot", {}, DECISION_SCHEMA, GenerationConfig(), turn_id=0)
+            failure = list(store.events())[-1]
+            self.assertEqual("model_call_failed", failure["type"])
+            self.assertIn("unexpected", failure["data"]["raw_response"])
+
 
 if __name__ == "__main__":
     unittest.main()
-

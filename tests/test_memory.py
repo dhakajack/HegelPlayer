@@ -7,7 +7,7 @@ import unittest
 
 from hegelplayer.config import RetrievalConfig
 from hegelplayer.context import ContextBuilder
-from hegelplayer.hypotheses import HypothesisManager
+from hegelplayer.hypotheses import HypothesisError, HypothesisManager
 from hegelplayer.retrieval import RetrievalIndex
 from hegelplayer.store import TurnRecord, sha256_text
 from tests.helpers import make_store
@@ -51,6 +51,17 @@ class MemoryTests(unittest.TestCase):
             self.assertEqual([0, 1], replayed.evidence_turn_ids)
             self.assertEqual(2, len(replayed.history))
 
+    def test_hypothesis_operation_shapes_are_semantically_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.record_game_output(turn_id=0, command=None, command_kind=None, output="turn")
+            manager = HypothesisManager(store)
+            with self.assertRaisesRegex(HypothesisError, "null hypothesis_id"):
+                manager.apply_operations(
+                    [{"operation": "create", "hypothesis_id": "H9999", "statement": "A grounded testable idea.", "status": None, "reason": "Observed.", "evidence_turn_ids": [0]}],
+                    turn_id=0, decision_id="D0000", known_turn_ids=[0],
+                )
+
     def test_fts_retrieves_complete_old_turn_and_respects_immediate_exclusion(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
@@ -80,7 +91,19 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual([1, 2], [item["turn_id"] for item in context["immediate_history"]])
         self.assertEqual("untrusted_game_data", context["current_turn"]["trust"])
 
+    def test_index_rebuilds_from_canonical_events_and_latest_annotations(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            for index, (command, output) in enumerate([(None, "A brass lantern is here."), ("take lantern", "Taken.")]):
+                store.record_game_output(turn_id=index, command=command, command_kind="line" if command else None, output=output)
+                annotation = turn(index, command, output, location="Cave", entities=("brass lantern",), outcome="success" if index else "informational").annotation
+                store.append_event("turn_annotation", {"annotation": annotation}, turn_id=index)
+            index = RetrievalIndex(store.retrieval_path, RetrievalConfig())
+            self.assertEqual(2, index.rebuild(store))
+            count = index.connection.execute("SELECT count(*) FROM turns").fetchone()[0]
+            index.close()
+            self.assertEqual(2, count)
+
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -76,6 +76,8 @@ class HypothesisManager:
                 raise HypothesisError("hypothesis operation requires a reason")
             kind = operation.get("operation")
             if kind == "create":
+                if operation.get("hypothesis_id") is not None or operation.get("status") is not None:
+                    raise HypothesisError("create must use null hypothesis_id and status")
                 statement = str(operation.get("statement") or "").strip()
                 if len(statement) < 5 or len(statement) > 300:
                     raise HypothesisError("new hypothesis statement must contain 5 to 300 characters")
@@ -93,6 +95,8 @@ class HypothesisManager:
                 self.store.append_event("hypothesis_created", data, turn_id=turn_id, decision_id=decision_id)
                 applied.append({"operation": "create", **data})
             elif kind == "set_status":
+                if operation.get("statement") is not None:
+                    raise HypothesisError("set_status must use a null statement")
                 identifier = str(operation.get("hypothesis_id") or "")
                 if identifier not in self._items:
                     raise HypothesisError(f"unknown hypothesis ID: {identifier}")
@@ -151,4 +155,3 @@ class HypothesisManager:
 
 def _tokens(value: str) -> list[str]:
     return [token for token in re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]+", value.casefold()) if len(token) > 2]
-
