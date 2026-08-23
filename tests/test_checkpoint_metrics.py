@@ -36,6 +36,9 @@ class CheckpointMetricsTests(unittest.TestCase):
             store.append_event("human_checkpoint", checkpoint)
             for _ in range(2):
                 store.append_event("command_executed", {"input": {"kind": "line", "text": "look"}})
+            store.append_event("repeat_proposal_detected", {})
+            store.append_event("repeat_proposal_rejected", {})
+            store.append_event("repeat_proposal_repaired", {})
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["human_overrides"])
             self.assertEqual(1, metrics["consecutive_exact_command_repeats"])
@@ -43,6 +46,12 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(2, metrics["model_attempts"])
             self.assertEqual(1, metrics["model_retries"])
             self.assertEqual(1, metrics["degraded_annotations"])
+            self.assertEqual(1, metrics["executed_command_recurrences"])
+            self.assertEqual(1, metrics["distinct_repeated_commands"])
+            self.assertEqual(2, metrics["maximum_command_frequency"])
+            self.assertEqual(1, metrics["repeat_proposals_detected"])
+            self.assertEqual(1, metrics["repeat_proposals_rejected"])
+            self.assertEqual(1, metrics["repeat_proposals_repaired"])
 
 
 if __name__ == "__main__":

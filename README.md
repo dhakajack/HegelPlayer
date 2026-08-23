@@ -47,6 +47,7 @@ hegel-metrics runs/<run-id>
 ```
 
 Metrics include retry and degraded-annotation counts, making transient structured-output failures visible across runs.
+They also distinguish adjacent repeats from recurrence anywhere in the run and report repeat proposals detected, justified, rejected, repaired, or left unresolved after the bounded repair.
 
 ## Turn lifecycle
 
@@ -55,6 +56,12 @@ For each opening or command response, HegelPlayer appends the exact output, perf
 Structured model calls are attempted up to `max_attempts` times (two by default for both annotation and decision roles). Every failed attempt retains the raw response, parse/schema error, finish reason, token usage, and duration when the server supplied them. If all annotation attempts fail, the run records an explicit degraded annotation with empty derived fields and continues from the authoritative raw game text. Exhausted decision failures still stop the run because there is no validated command that is safe to submit.
 
 Each validated decision stage is also printed as soon as it completes. One-shot and proposal/thesis stages show intent, evidence, expected consequence, and proposed interpreter input. Critic/antithesis stages show verdict, identified risk, evidence, and recommendation. Synthesis shows its choice and rationale followed by the complete final decision. This live trace appears before the comment/override checkpoint so the user can respond to the model's current understanding.
+
+Intent names the goal served by the exact proposed input. Expected consequence predicts the immediate game response or observable change, rather than restating the action or describing a later plan. Every decision also has a nullable repeat justification. Exact command matching is deliberately conservative: input kind and text are compared after case-folding, trimming, and whitespace collapse, without treating parser aliases as equivalent.
+
+When a model proposal exactly repeats an input already submitted to the interpreter, it must cite evidence newer than the latest matching attempt and explain why the result may now differ. Critics receive the provisional repeat assessment. An unjustified final repeat causes one bounded repair call to the final role only: one-shot, revision, or synthesis. If that repair remains unjustified, HegelPlayer warns visibly and continues to the configured human checkpoint; a checkpoint-disabled run submits it after retaining the warning. Human overrides are never rejected by this model-proposal guard.
+
+There is no general action ledger. The decision context contains at most the ten most recent distinct commands rejected as unjustified repeats. This small risk view is replayed from canonical events and resolves the latest actual outcome from canonical turns each time. An accepted justified repeat supersedes its prior rejection. The ordinary immediate context remains the current turn plus two previous exchanges.
 
 The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
 
@@ -68,9 +75,11 @@ If a read-only client is nevertheless attached when HegelPlayer dispatches a com
 
 Controller subprocesses also discard inherited `TMUX` and `TMUX_PANE` client identities while preserving `TMUX_TMPDIR`. This handles the separate case where HegelPlayer itself was launched from tmux.
 
-One-shot makes one decision call. Critique/revise makes a proposal and one combined critique/revision call. Full Hegel makes exactly thesis, antithesis, and synthesis calls; recursive recycling is rejected by configuration.
+One-shot normally makes one decision call. Critique/revise normally makes a proposal and one combined critique/revision call. Full Hegel normally makes thesis, antithesis, and synthesis calls. An unjustified final exact repeat adds at most one retry of that mode's final role; it never restarts a full reasoning cycle. Recursive recycling remains rejected by configuration.
 
 Annotations contain only a possible location label, explicitly mentioned entities/NPCs, interaction mode, outcome category, concise observations, apparent changes, and links to relevant hypotheses. They do not create authoritative rooms, exits, inventory, objects, or actor state.
+
+The annotation contract treats descriptive examinations as informational, achieved changes as success, unchanged responses as no-effect, parser rejections as parser errors, and confirmation questions as yes/no interactions. Hypothesis operations are checked at the structured-response boundary: creation leaves ID and status null for canonical allocation, status changes may reference only supplied hypotheses, and weak player-task recommendations should be omitted rather than stored as hypotheses.
 
 FTS5 retrieval returns complete old command/output turns. Ranking combines BM25 rank with bounded location, entity/NPC, information-bearing outcome, apparent-change, and recency bonuses. Every candidate, score component, exclusion, selected turn, and consumed budget is logged. With `retrieval.use_annotations = false`, matching and scoring use only raw command/output text.
 
@@ -90,6 +99,7 @@ At a checkpoint, `[SPACE]` and `[ENTER]` can be used as human key overrides. Com
 - `annotation.py` / `hypotheses.py` — sparse evidence and event-sourced hypotheses
 - `retrieval.py` / `context.py` — rebuildable FTS5 memory and bounded context
 - `decision.py` — the three ablatable decision engines
+- `repetition.py` — exact repeat assessment and event-replayed loop-risk context
 - `runner.py` — lifecycle, checkpoint, command execution, and failure retention
 - `metrics.py` — event-derived run measurements
 

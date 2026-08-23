@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
+from .repetition import normalize_input
 from .store import RunStore
 
 
@@ -16,8 +17,16 @@ def derive_metrics(store: RunStore) -> dict[str, Any]:
     attempts = [*calls, *failed_calls]
     checkpoints = [event for event in events if event.get("type") == "human_checkpoint"]
     executed = [event for event in events if event.get("type") == "command_executed"]
-    commands = [str(event.get("data", {}).get("input", {}).get("text", "")).casefold().strip() for event in executed]
-    repeats = sum(left == right and bool(left) for left, right in zip(commands, commands[1:]))
+    commands = [
+        normalize_input(
+            str(event.get("data", {}).get("input", {}).get("kind", "line")),
+            str(event.get("data", {}).get("input", {}).get("text", "")),
+        )
+        for event in executed
+    ]
+    repeats = sum(left == right and bool(left[1]) for left, right in zip(commands, commands[1:]))
+    command_counts = Counter(command for command in commands if command[1])
+    recurrence_count = sum(count - 1 for count in command_counts.values() if count > 1)
     role_counts = Counter(str(event.get("data", {}).get("role")) for event in calls)
     tokens = sum(int(event.get("data", {}).get("total_tokens") or 0) for event in attempts)
     latency = sum(float(event.get("data", {}).get("duration_seconds") or 0.0) for event in attempts)
@@ -40,6 +49,14 @@ def derive_metrics(store: RunStore) -> dict[str, Any]:
         "human_comments": sum(event.get("data", {}).get("comment") is not None for event in checkpoints),
         "human_overrides": sum(event.get("data", {}).get("override_input") is not None for event in checkpoints),
         "consecutive_exact_command_repeats": repeats,
+        "executed_command_recurrences": recurrence_count,
+        "distinct_repeated_commands": sum(count > 1 for count in command_counts.values()),
+        "maximum_command_frequency": max(command_counts.values(), default=0),
+        "repeat_proposals_detected": sum(event.get("type") == "repeat_proposal_detected" for event in events),
+        "repeat_proposals_justified": sum(event.get("type") == "repeat_proposal_accepted" for event in events),
+        "repeat_proposals_rejected": sum(event.get("type") == "repeat_proposal_rejected" for event in events),
+        "repeat_proposals_repaired": sum(event.get("type") == "repeat_proposal_repaired" for event in events),
+        "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
         "hypotheses_created": hypotheses_created,
         "hypothesis_status_changes": hypotheses_changed,
         "retrieval_decisions": len(retrieved),
