@@ -50,6 +50,12 @@ hegel-metrics runs/<run-id>
 
 For each opening or command response, HegelPlayer appends the exact output, performs one sparse annotation call, indexes the completed turn for future retrieval, constructs immediate plus retrieved context, and invokes the selected decision mode. The final model proposal then passes through the optional user checkpoint before literal interpreter submission.
 
+The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
+
+```sh
+tmux attach -r -t <printed-session-name>
+```
+
 One-shot makes one decision call. Critique/revise makes a proposal and one combined critique/revision call. Full Hegel makes exactly thesis, antithesis, and synthesis calls; recursive recycling is rejected by configuration.
 
 Annotations contain only a possible location label, explicitly mentioned entities/NPCs, interaction mode, outcome category, concise observations, apparent changes, and links to relevant hypotheses. They do not create authoritative rooms, exits, inventory, objects, or actor state.

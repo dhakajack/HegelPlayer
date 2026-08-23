@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from . import __version__
 from .annotation import TurnAnnotator
@@ -40,6 +40,7 @@ class GameRunner:
         roles: ModelRoleRunner,
         checkpoint: ConsoleCheckpoint,
         runtime: OMLXRuntime | None = None,
+        output_function: Callable[[str], None] = print,
     ) -> None:
         self.config = config
         self.store = store
@@ -47,6 +48,7 @@ class GameRunner:
         self.roles = roles
         self.checkpoint = checkpoint
         self.runtime = runtime
+        self.output_function = output_function
         self.hypotheses = HypothesisManager(store, config.features.hypotheses)
         self.annotator = TurnAnnotator(roles, config.model.annotation, store)
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
@@ -70,7 +72,16 @@ class GameRunner:
                 self.store.append_event("model_loaded", {"model_id": self.config.model.model_id})
             opening = self.session.start(game_path)
             session_started = True
-            self.store.append_event("interpreter_started", {"ready_reason": opening.ready_reason})
+            session_name = getattr(self.session, "session_name", None)
+            self.store.append_event(
+                "interpreter_started",
+                {"ready_reason": opening.ready_reason, "session_name": session_name},
+            )
+            if isinstance(session_name, str) and session_name:
+                self.output_function(
+                    f"Interpreter tmux session: {session_name}\n"
+                    f"Attach read-only from another terminal: tmux attach -r -t {session_name}"
+                )
             pending_command: InterpreterInput | None = None
             pending_output = opening.text
             pending_ready_reason = opening.ready_reason
@@ -79,6 +90,11 @@ class GameRunner:
             decisions = 0
             while True:
                 turn_id = len(turns)
+                source = "opening" if pending_command is None else f"after {pending_command.kind} input: {pending_command.text}"
+                self.output_function(
+                    f"\n=== GAME OUTPUT · TURN {turn_id} · {source} ===\n"
+                    f"{pending_output or '<no game output>'}"
+                )
                 event = self.store.record_game_output(
                     turn_id=turn_id,
                     command=pending_command.text if pending_command else None,

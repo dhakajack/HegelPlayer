@@ -23,3 +23,7 @@ Implemented one-shot, two-call critique/revise, and three-call thesis/antithesis
 Added event-derived metrics and CLI commands for play, index rebuilding, and metrics. Git ignores local run artifacts, common macOS metadata, Python build/cache files, virtual environments, and common Z-machine/Glulx/TADS story formats.
 
 Verification completed with 25 standard-library unit/integration tests, compilation checks, whitespace checks, an editable install with all three console entry points, and a real tmux/dfrotz Lost Pig opening-plus-LOOK smoke. The live transport produced incremental output and reached the prompt on both reads. The oMLX executable is installed, but its server was not running during development, so a real model-backed gameplay run remains the next environment-dependent verification.
+
+## 2026-08-23 — Visible live play surface
+
+The first user-run turn exposed an observability gap: interpreter output was persisted but not shown before model work, and the tmux session name was not exposed. The runner now echoes every opening/response immediately with its turn and producing input, then continues annotation and decision processing. On interpreter startup it also prints the tmux session name and a ready-to-copy attach command. The session name is retained in the `interpreter_started` event for later diagnosis.

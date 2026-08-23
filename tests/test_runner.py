@@ -25,6 +25,8 @@ DECISION = {
 
 
 class FakeSession:
+    session_name = "fake-game-session"
+
     def __init__(self, response_reason="prompt"):
         self.closed = False
         self.inputs = []
@@ -74,9 +76,10 @@ class RunnerTests(unittest.TestCase):
             story.write_text("fixture", encoding="utf-8")
             store = make_store(root / "runs")
             session = FakeSession()
+            displayed = []
             runner = GameRunner(
                 config=self._config(), store=store, session=session, roles=FakeRoles(),
-                checkpoint=ConsoleCheckpoint(False), runtime=None,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=displayed.append,
             )
             status = runner.run(story)
             self.assertEqual("terminal", status)
@@ -86,6 +89,9 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse((store.directory / "reflection.md").exists())
             self.assertEqual("terminal", store.read_manifest()["status"])
             self.assertEqual([], store.verify())
+            self.assertIn("tmux attach -r -t fake-game-session", displayed[0])
+            self.assertTrue(any("Opening text." in item for item in displayed))
+            self.assertTrue(any("You have won." in item for item in displayed))
 
     def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -95,7 +101,7 @@ class RunnerTests(unittest.TestCase):
             store = make_store(root / "runs")
             runner = GameRunner(
                 config=self._config(), store=store, session=FakeSession(), roles=FakeRoles(fail=True),
-                checkpoint=ConsoleCheckpoint(False), runtime=None,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
             )
             with self.assertRaisesRegex(RuntimeError, "model failed"):
                 runner.run(story)
@@ -121,7 +127,7 @@ class RunnerTests(unittest.TestCase):
             roles.call = nonterminal
             runner = GameRunner(
                 config=self._config(), store=store, session=FakeSession("terminated"), roles=roles,
-                checkpoint=ConsoleCheckpoint(False), runtime=None,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
             )
             self.assertEqual("interpreter_terminated", runner.run(story))
             self.assertEqual(2, len(store.turns()))
