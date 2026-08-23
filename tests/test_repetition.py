@@ -8,6 +8,7 @@ from hegelplayer.config import GenerationConfig
 from hegelplayer.context import ContextBuilder
 from hegelplayer.decision import create_engine
 from hegelplayer.repetition import RepeatGuard, normalize_input
+from hegelplayer.schemas import SchemaError
 from tests.helpers import make_store
 
 
@@ -63,7 +64,10 @@ class ScriptedRoles:
 
     def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
         self.calls.append((role, data))
-        return self.responses[role].pop(0)
+        response = self.responses[role].pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
 
 class RepetitionTests(unittest.TestCase):
@@ -175,6 +179,60 @@ class RepetitionTests(unittest.TestCase):
             self.assertEqual("look", trace.final_decision["input"]["text"])
             self.assertIn("repeat-warning", stages)
             self.assertIn("repeat_repair_exhausted", [event["type"] for event in store.events()])
+
+    def test_structurally_failed_repair_falls_back_in_all_modes(self) -> None:
+        repeated = decision("look")
+        scenarios = {
+            "one_shot": {"one-shot": [repeated, SchemaError("invalid repair")]},
+            "critique_revise": {
+                "proposal": [repeated],
+                "revision": [
+                    {"critique": CRITIQUE, "final_decision": repeated},
+                    SchemaError("invalid repair"),
+                ],
+            },
+            "full_hegel": {
+                "thesis": [repeated],
+                "antithesis": [CRITIQUE],
+                "synthesis": [
+                    {"choice": "retain", "rationale": "Try it.", "final_decision": repeated},
+                    SchemaError("invalid repair"),
+                ],
+            },
+        }
+        for mode, responses in scenarios.items():
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+                store = make_store(Path(temporary), f"failed-{mode}")
+                add_turn(store, 0, "look", "A plain room.")
+                stages = []
+                trace = create_engine(
+                    mode,
+                    ScriptedRoles(responses),
+                    GenerationConfig(),
+                    store,
+                    lambda decision_id, stage, payload: stages.append(stage),
+                ).decide({}, turn_id=0, decision_id="D0000")
+                self.assertEqual("look", trace.final_decision["input"]["text"])
+                event_types = [event["type"] for event in store.events()]
+                self.assertIn("repeat_repair_failed", event_types)
+                self.assertNotIn("run_failed", event_types)
+                self.assertIn("repeat-repair-failed", stages)
+
+    def test_repeat_repair_references_latest_turn_already_in_context(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, "look", "A plain room.")
+            repeated = decision("look")
+            roles = ScriptedRoles({"one-shot": [repeated, decision("north")]})
+            current = store.turns()[0].as_context()
+            create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                {"current_turn": current}, turn_id=0, decision_id="D0000"
+            )
+            repair_input = roles.calls[1][1]
+            assessment = repair_input["repeat_repair"]["assessment"]
+            self.assertEqual("context.current_turn", assessment["latest_attempt_reference"])
+            self.assertNotIn("latest_attempt", assessment)
+            self.assertEqual("A plain room.", repair_input["context"]["current_turn"]["output"])
 
     def test_justified_repeat_is_accepted_without_repair(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

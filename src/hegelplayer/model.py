@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import time
 from typing import Any, Mapping
@@ -214,14 +214,16 @@ class ModelRoleRunner:
         prompt = self.prompts.load(role, version)
         last_error: Exception | None = None
         validation_feedback: Mapping[str, Any] | None = None
+        effective_max_tokens = generation.max_tokens
         for attempt in range(1, generation.max_attempts + 1):
             completion: ModelCompletion | None = None
+            effective_generation = replace(generation, max_tokens=effective_max_tokens)
             try:
                 completion = self.client.complete_structured(
                     system_prompt=prompt.text,
                     data=data,
                     schema=schema,
-                    generation=generation,
+                    generation=effective_generation,
                     validation_feedback=validation_feedback,
                 )
                 validate(completion.content, schema, context=data)
@@ -235,6 +237,8 @@ class ModelRoleRunner:
                     "prompt_version": version,
                     "prompt_sha256": prompt.sha256,
                     "input": dict(data),
+                    "configured_max_tokens": generation.max_tokens,
+                    "effective_max_tokens": effective_max_tokens,
                     "error_type": type(error).__name__,
                     "error": str(error),
                 }
@@ -245,8 +249,15 @@ class ModelRoleRunner:
                 elif isinstance(error, StructuredModelError):
                     failure_data.update(_structured_error_metadata(error))
                 next_feedback = _make_validation_feedback(error, completion)
+                next_max_tokens = (
+                    generation.max_tokens * 2
+                    if _finish_reason(error, completion) == "length"
+                    else generation.max_tokens
+                )
                 if attempt < generation.max_attempts and next_feedback is not None:
                     failure_data["next_validation_feedback"] = dict(next_feedback)
+                if attempt < generation.max_attempts:
+                    failure_data["next_attempt_max_tokens"] = next_max_tokens
                 self.store.append_event(
                     "model_call_failed",
                     failure_data,
@@ -255,6 +266,7 @@ class ModelRoleRunner:
                 )
                 if attempt < generation.max_attempts:
                     validation_feedback = next_feedback
+                    effective_max_tokens = next_max_tokens
                     continue
                 raise
             self.store.append_event(
@@ -266,6 +278,8 @@ class ModelRoleRunner:
                     "prompt_version": version,
                     "prompt_sha256": prompt.sha256,
                     "input": dict(data),
+                    "configured_max_tokens": generation.max_tokens,
+                    "effective_max_tokens": effective_max_tokens,
                     "parsed_response": dict(completion.content),
                     **({"validation_feedback": dict(validation_feedback)} if validation_feedback is not None else {}),
                     **_completion_metadata(completion),
@@ -297,6 +311,14 @@ def _make_validation_feedback(
         "error": str(error),
         "previous_response": previous_response,
     }
+
+
+def _finish_reason(error: Exception, completion: ModelCompletion | None) -> str | None:
+    if completion is not None:
+        return completion.finish_reason
+    if isinstance(error, StructuredModelError):
+        return error.finish_reason
+    return None
 
 
 def _completion_metadata(completion: ModelCompletion) -> dict[str, Any]:

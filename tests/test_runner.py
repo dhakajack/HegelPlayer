@@ -11,6 +11,7 @@ from unittest.mock import patch
 from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import AppConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
+from hegelplayer.model import StructuredModelError
 from hegelplayer.runner import GameRunner
 from hegelplayer.runner import create_run
 from tests.helpers import make_store
@@ -103,6 +104,24 @@ class SequenceDecisionRoles(RepeatingRoles):
         if role == "one-shot":
             self.calls.append(role)
             return {**DECISION, "input": {"kind": "line", "text": next(self.commands)}}
+        raise AssertionError(role)
+
+
+class FailingRepeatRepairRoles(RepeatingRoles):
+    def __init__(self):
+        super().__init__()
+        self.decision_calls = 0
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "annotation":
+            self.calls.append(role)
+            return dict(ANNOTATION)
+        if role == "one-shot":
+            self.calls.append(role)
+            self.decision_calls += 1
+            if self.decision_calls == 3:
+                raise StructuredModelError("structured completion must be a JSON object", "[]", finish_reason="length")
+            return dict(DECISION)
         raise AssertionError(role)
 
 
@@ -329,6 +348,30 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual("interrupted", runner.run(story))
             self.assertTrue(store.mechanics_path.is_file())
             self.assertIn("Manifest status: interrupted", store.mechanics_path.read_text(encoding="utf-8"))
+
+    def test_structurally_failed_repeat_repair_continues_to_checkpoint(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            displayed = []
+            runner = GameRunner(
+                config=replace(self._config(), run=RunConfig(max_turns=2, human_checkpoint=False)),
+                store=store,
+                session=FakeSession(),
+                roles=FailingRepeatRepairRoles(),
+                checkpoint=ConsoleCheckpoint(False),
+                runtime=None,
+                output_function=displayed.append,
+            )
+            self.assertEqual("max_turns", runner.run(story))
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("repeat_repair_failed", event_types)
+            self.assertNotIn("run_failed", event_types)
+            self.assertEqual(2, event_types.count("human_checkpoint"))
+            self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
+            self.assertTrue(any("repeat repair failed" in value for value in displayed))
 
 
 if __name__ == "__main__":

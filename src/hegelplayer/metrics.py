@@ -18,6 +18,13 @@ def derive_metrics(
     calls = [event for event in events if event.get("type") == "model_call_completed"]
     failed_calls = [event for event in events if event.get("type") == "model_call_failed"]
     attempts = [*calls, *failed_calls]
+    initial_attempts = [event for event in attempts if event.get("data", {}).get("attempt") == 1]
+    initial_length_failures = [
+        event for event in failed_calls
+        if event.get("data", {}).get("attempt") == 1
+        and event.get("data", {}).get("finish_reason") == "length"
+    ]
+    initial_length_by_role = Counter(str(event.get("data", {}).get("role")) for event in initial_length_failures)
     checkpoints = [event for event in events if event.get("type") == "human_checkpoint"]
     executed = [event for event in events if event.get("type") == "command_executed"]
     commands = [
@@ -45,6 +52,22 @@ def derive_metrics(
         "model_attempts": len(attempts),
         "model_calls_by_role": dict(sorted(role_counts.items())),
         "model_retries": sum(bool(event.get("data", {}).get("will_retry")) for event in failed_calls),
+        "initial_model_attempts": len(initial_attempts),
+        "initial_attempt_length_failures": len(initial_length_failures),
+        "initial_attempt_length_failure_rate": round(
+            len(initial_length_failures) / len(initial_attempts), 6
+        ) if initial_attempts else 0.0,
+        "initial_attempt_length_failures_by_role": dict(sorted(initial_length_by_role.items())),
+        "retry_attempt_length_failures": sum(
+            event.get("data", {}).get("attempt", 1) > 1
+            and event.get("data", {}).get("finish_reason") == "length"
+            for event in failed_calls
+        ),
+        "length_escalated_attempts": sum(
+            int(event.get("data", {}).get("effective_max_tokens") or 0)
+            > int(event.get("data", {}).get("configured_max_tokens") or 0)
+            for event in attempts
+        ),
         "degraded_annotations": sum(event.get("type") == "annotation_degraded" for event in events),
         "reported_total_tokens": tokens,
         "model_latency_seconds": round(latency, 6),
@@ -59,7 +82,10 @@ def derive_metrics(
         "repeat_proposals_justified": sum(event.get("type") == "repeat_proposal_accepted" for event in events),
         "repeat_proposals_rejected": sum(event.get("type") == "repeat_proposal_rejected" for event in events),
         "repeat_proposals_repaired": sum(event.get("type") == "repeat_proposal_repaired" for event in events),
-        "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
+        "repeat_repairs_exhausted": sum(
+            event.get("type") in {"repeat_repair_exhausted", "repeat_repair_failed"} for event in events
+        ),
+        "repeat_repairs_failed": sum(event.get("type") == "repeat_repair_failed" for event in events),
         "hypotheses_created": hypotheses_created,
         "hypothesis_status_changes": hypotheses_changed,
         "retrieval_decisions": len(retrieved),

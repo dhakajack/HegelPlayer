@@ -42,6 +42,35 @@ def response(content: str, *, completion_tokens: int) -> dict[str, object]:
 
 
 class ModelResilienceTests(unittest.TestCase):
+    def test_length_failure_doubles_only_the_retry_output_allowance(self) -> None:
+        bodies = []
+        replies = iter(
+            [
+                response("[]", completion_tokens=400) | {"choices": [{"message": {"content": "[]"}, "finish_reason": "length"}]},
+                response(json.dumps({
+                    "intent": "Inspect.", "evidence": [], "expected_consequence": "The game describes the room.",
+                    "repeat_justification": None, "input": {"kind": "line", "text": "look"},
+                    "hypothesis_operations": [],
+                }), completion_tokens=80),
+            ]
+        )
+
+        def fake_request(method, url, *, body, timeout):
+            bodies.append(body)
+            return next(replies)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            client = OpenAICompatibleClient("http://127.0.0.1:1/v1", "test")
+            roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
+            with patch.object(client, "_request", side_effect=fake_request):
+                roles.call("one-shot", {}, DECISION_SCHEMA, GenerationConfig(max_tokens=400), turn_id=0)
+            self.assertEqual([400, 800], [body["max_tokens"] for body in bodies])
+            failed, completed = list(store.events())[-2:]
+            self.assertEqual(800, failed["data"]["next_attempt_max_tokens"])
+            self.assertEqual(800, completed["data"]["effective_max_tokens"])
+            self.assertEqual(400, completed["data"]["configured_max_tokens"])
+
     def test_invalid_hypothesis_operation_is_retried_at_response_boundary(self) -> None:
         base_decision = {
             "intent": "Test the brass key.",
@@ -97,6 +126,7 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertEqual(feedback, events[-1]["data"]["validation_feedback"])
             self.assertIsNone(client.calls[0]["validation_feedback"])
             self.assertEqual(feedback, client.calls[1]["validation_feedback"])
+            self.assertEqual(400, client.calls[1]["generation"].max_tokens)
 
     def test_truncated_json_is_retained_with_metadata_then_retried(self) -> None:
         truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","entities":['

@@ -226,6 +226,8 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Latency/tokens: {_inline(data.get('duration_seconds'))} seconds; "
             f"{_inline(data.get('prompt_tokens'))} prompt + {_inline(data.get('completion_tokens'))} completion "
             f"= {_inline(data.get('total_tokens'))} total.", "",
+            f"Output allowance: {_inline(data.get('effective_max_tokens'))} tokens "
+            f"(configured {_inline(data.get('configured_max_tokens'))}).", "",
         ])
         if event_type == "model_call_failed":
             lines.extend([f"Error: {_inline(data.get('error_type'))}: {_inline(data.get('error'))}. "

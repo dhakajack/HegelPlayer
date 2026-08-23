@@ -26,8 +26,9 @@ class CheckpointMetricsTests(unittest.TestCase):
     def test_metrics_are_derived_from_events(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
-            store.append_event("model_call_completed", {"role": "annotation", "total_tokens": 12, "duration_seconds": 0.5})
-            store.append_event("model_call_failed", {"role": "annotation", "will_retry": True})
+            store.append_event("model_call_completed", {"role": "annotation", "attempt": 1, "total_tokens": 12, "duration_seconds": 0.5, "configured_max_tokens": 400, "effective_max_tokens": 400})
+            store.append_event("model_call_failed", {"role": "one-shot", "attempt": 1, "will_retry": True, "finish_reason": "length", "configured_max_tokens": 400, "effective_max_tokens": 400})
+            store.append_event("model_call_failed", {"role": "one-shot", "attempt": 2, "will_retry": False, "finish_reason": "length", "configured_max_tokens": 400, "effective_max_tokens": 800})
             store.append_event("annotation_degraded", {"error": "invalid JSON"})
             checkpoint = {
                 "comment": "help", "override_input": {"kind": "line", "text": "look"},
@@ -39,11 +40,12 @@ class CheckpointMetricsTests(unittest.TestCase):
             store.append_event("repeat_proposal_detected", {})
             store.append_event("repeat_proposal_rejected", {})
             store.append_event("repeat_proposal_repaired", {})
+            store.append_event("repeat_repair_failed", {})
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["human_overrides"])
             self.assertEqual(1, metrics["consecutive_exact_command_repeats"])
             self.assertEqual(12, metrics["reported_total_tokens"])
-            self.assertEqual(2, metrics["model_attempts"])
+            self.assertEqual(3, metrics["model_attempts"])
             self.assertEqual(1, metrics["model_retries"])
             self.assertEqual(1, metrics["degraded_annotations"])
             self.assertEqual(1, metrics["executed_command_recurrences"])
@@ -52,6 +54,14 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(1, metrics["repeat_proposals_detected"])
             self.assertEqual(1, metrics["repeat_proposals_rejected"])
             self.assertEqual(1, metrics["repeat_proposals_repaired"])
+            self.assertEqual(2, metrics["initial_model_attempts"])
+            self.assertEqual(1, metrics["initial_attempt_length_failures"])
+            self.assertEqual(0.5, metrics["initial_attempt_length_failure_rate"])
+            self.assertEqual({"one-shot": 1}, metrics["initial_attempt_length_failures_by_role"])
+            self.assertEqual(1, metrics["retry_attempt_length_failures"])
+            self.assertEqual(1, metrics["length_escalated_attempts"])
+            self.assertEqual(1, metrics["repeat_repairs_failed"])
+            self.assertEqual(1, metrics["repeat_repairs_exhausted"])
 
 
 if __name__ == "__main__":
