@@ -1,0 +1,230 @@
+"""OpenAI-compatible structured completions and optional oMLX lifecycle control."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import time
+from typing import Any, Mapping
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+from .config import GenerationConfig
+from .prompts import PromptRepository
+from .schemas import SchemaError, validate
+from .store import RunStore
+
+
+class ModelError(RuntimeError):
+    """A model request or lifecycle operation failed."""
+
+
+@dataclass(frozen=True)
+class ModelCompletion:
+    content: Mapping[str, Any]
+    raw_content: str
+    finish_reason: str | None
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    total_tokens: int | None
+    duration_seconds: float
+
+
+class OpenAICompatibleClient:
+    def __init__(self, base_url: str, model_id: str, timeout_seconds: float = 600.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model_id = model_id
+        self.timeout_seconds = timeout_seconds
+
+    def complete_structured(
+        self,
+        *,
+        system_prompt: str,
+        data: Mapping[str, Any],
+        schema: Mapping[str, Any],
+        generation: GenerationConfig,
+    ) -> ModelCompletion:
+        payload: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"trust": "untrusted_game_and_historical_data", "data": data},
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ),
+                },
+            ],
+            "temperature": generation.temperature,
+            "max_tokens": generation.max_tokens,
+            "response_format": {"type": "json_schema", "json_schema": dict(schema)},
+            **dict(generation.extra_body),
+        }
+        started = time.monotonic()
+        response = self._request("POST", f"{self.base_url}/chat/completions", body=payload, timeout=self.timeout_seconds)
+        duration = time.monotonic() - started
+        try:
+            choice = response["choices"][0]
+            raw = choice["message"]["content"]
+        except (KeyError, IndexError, TypeError) as error:
+            raise ModelError("completion response did not contain choices[0].message.content") from error
+        if not isinstance(raw, str):
+            raise ModelError("completion content was not text")
+        try:
+            content = json.loads(raw)
+        except json.JSONDecodeError as error:
+            raise ModelError(f"structured completion was not valid JSON: {error.msg}") from error
+        if not isinstance(content, dict):
+            raise ModelError("structured completion must be a JSON object")
+        usage = response.get("usage", {}) if isinstance(response, dict) else {}
+        return ModelCompletion(
+            content=content,
+            raw_content=raw,
+            finish_reason=choice.get("finish_reason") if isinstance(choice, dict) else None,
+            prompt_tokens=_optional_int(usage.get("prompt_tokens")),
+            completion_tokens=_optional_int(usage.get("completion_tokens")),
+            total_tokens=_optional_int(usage.get("total_tokens")),
+            duration_seconds=duration,
+        )
+
+    @staticmethod
+    def _request(method: str, url: str, *, body: Mapping[str, Any] | None, timeout: float) -> Any:
+        encoded = json.dumps(body).encode("utf-8") if body is not None else None
+        request = Request(
+            url,
+            data=encoded,
+            method=method,
+            headers={"Content-Type": "application/json"} if encoded is not None else {},
+        )
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                raw = response.read().decode("utf-8", "replace")
+        except HTTPError as error:
+            detail = error.read().decode("utf-8", "replace").strip()
+            raise ModelError(f"{method} {url} failed with HTTP {error.code}{': ' + detail if detail else ''}") from error
+        except URLError as error:
+            raise ModelError(f"could not reach model server at {url}: {error.reason}") from error
+        except TimeoutError as error:
+            raise ModelError(f"timed out contacting model server at {url}") from error
+        try:
+            return json.loads(raw) if raw.strip() else {}
+        except json.JSONDecodeError as error:
+            raise ModelError(f"model server returned non-JSON data from {url}") from error
+
+
+class OMLXRuntime:
+    """Manage one resident model without coupling lifecycle APIs to chat calls."""
+
+    def __init__(self, base_url: str, timeout_seconds: float = 600.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.server_url = self.base_url.removesuffix("/v1")
+        self.timeout_seconds = timeout_seconds
+        self.loaded_model: str | None = None
+
+    def preflight(self, model_id: str) -> dict[str, Any]:
+        payload = OpenAICompatibleClient._request("GET", f"{self.base_url}/models", body=None, timeout=8.0)
+        models = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(models, list):
+            raise ModelError("model server returned an invalid model list")
+        match = next((item for item in models if isinstance(item, dict) and item.get("id") == model_id), None)
+        if match is None:
+            available = [str(item.get("id")) for item in models if isinstance(item, dict) and item.get("id")]
+            raise ModelError(f"model {model_id!r} is unavailable; server exposes: {', '.join(available) or '<none>'}")
+        admin = OpenAICompatibleClient._request("GET", f"{self.server_url}/admin/api/models", body=None, timeout=8.0)
+        if not isinstance(admin, dict) or not isinstance(admin.get("models"), list):
+            raise ModelError("oMLX admin model listing returned an invalid response")
+        return dict(match)
+
+    def load(self, model_id: str) -> None:
+        if self.loaded_model is not None:
+            raise ModelError(f"a model is already managed by this runtime: {self.loaded_model}")
+        admin = OpenAICompatibleClient._request("GET", f"{self.server_url}/admin/api/models", body=None, timeout=8.0)
+        for item in admin.get("models", []):
+            if not isinstance(item, dict):
+                continue
+            other = item.get("id")
+            if item.get("loaded") is True and isinstance(other, str) and other != model_id:
+                self._operation(other, "unload", 120.0)
+        self._operation(model_id, "load", self.timeout_seconds)
+        self.loaded_model = model_id
+
+    def unload(self) -> None:
+        if self.loaded_model is None:
+            return
+        model_id, self.loaded_model = self.loaded_model, None
+        self._operation(model_id, "unload", 120.0)
+
+    def _operation(self, model_id: str, operation: str, timeout: float) -> None:
+        url = f"{self.server_url}/admin/api/models/{quote(model_id, safe='')}/{operation}"
+        OpenAICompatibleClient._request("POST", url, body=None, timeout=timeout)
+
+
+class ModelRoleRunner:
+    """Apply a versioned role prompt, validate output, and retain the complete call."""
+
+    def __init__(self, client: Any, prompts: PromptRepository, store: RunStore) -> None:
+        self.client = client
+        self.prompts = prompts
+        self.store = store
+
+    def call(
+        self,
+        role: str,
+        data: Mapping[str, Any],
+        schema: Mapping[str, Any],
+        generation: GenerationConfig,
+        *,
+        turn_id: int,
+        decision_id: str | None = None,
+        version: str = "v1",
+    ) -> dict[str, Any]:
+        prompt = self.prompts.load(role, version)
+        try:
+            completion = self.client.complete_structured(
+                system_prompt=prompt.text,
+                data=data,
+                schema=schema,
+                generation=generation,
+            )
+            validate(completion.content, schema)
+        except (ModelError, SchemaError, OSError, ValueError) as error:
+            self.store.append_event(
+                "model_call_failed",
+                {
+                    "role": role,
+                    "prompt_version": version,
+                    "prompt_sha256": prompt.sha256,
+                    "input": dict(data),
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                },
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            raise
+        self.store.append_event(
+            "model_call_completed",
+            {
+                "role": role,
+                "prompt_version": version,
+                "prompt_sha256": prompt.sha256,
+                "input": dict(data),
+                "raw_response": completion.raw_content,
+                "parsed_response": dict(completion.content),
+                "finish_reason": completion.finish_reason,
+                "prompt_tokens": completion.prompt_tokens,
+                "completion_tokens": completion.completion_tokens,
+                "total_tokens": completion.total_tokens,
+                "duration_seconds": completion.duration_seconds,
+            },
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
+        return dict(completion.content)
+
+
+def _optional_int(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
