@@ -27,3 +27,7 @@ Verification completed with 25 standard-library unit/integration tests, compilat
 ## 2026-08-23 — Visible live play surface
 
 The first user-run turn exposed an observability gap: interpreter output was persisted but not shown before model work, and the tmux session name was not exposed. The runner now echoes every opening/response immediately with its turn and producing input, then continues annotation and decision processing. On interpreter startup it also prints the tmux session name and a ready-to-copy attach command. The session name is retained in the `interpreter_started` event for later diagnosis.
+
+## 2026-08-23 — Read-only tmux client isolation
+
+A run reached the human checkpoint but `send-keys` failed with `client is read-only`. Tmux command processes can inherit `TMUX`/`TMUX_PANE` from a read-only attached client and are then prohibited from modifying even an explicitly targeted game session. The default command runner now removes those client-identity variables for every tmux subprocess while preserving `TMUX_TMPDIR`. HegelPlayer therefore connects as an independent command client, and the separately printed read-only attach command remains safe for observation.

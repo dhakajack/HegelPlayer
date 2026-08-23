@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.config import InterpreterConfig
-from hegelplayer.interpreter import InterpreterError, InterpreterInput, TmuxDfrotzSession
+from hegelplayer.interpreter import InterpreterError, InterpreterInput, SubprocessRunner, TmuxDfrotzSession
 
 
 def completed(code: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
@@ -27,6 +27,17 @@ class FakeRunner:
 
 
 class InterpreterTests(unittest.TestCase):
+    def test_tmux_commands_do_not_inherit_a_read_only_client_identity(self) -> None:
+        with patch.dict("hegelplayer.interpreter.os.environ", {"TMUX": "/tmp/tmux/default,1,0", "TMUX_PANE": "%1", "TMUX_TMPDIR": "/tmp/custom"}, clear=True), patch(
+            "hegelplayer.interpreter.subprocess.run",
+            return_value=completed(),
+        ) as run:
+            SubprocessRunner().run(["tmux", "send-keys", "-t", "game", "look"])
+        environment = run.call_args.kwargs["env"]
+        self.assertNotIn("TMUX", environment)
+        self.assertNotIn("TMUX_PANE", environment)
+        self.assertEqual("/tmp/custom", environment["TMUX_TMPDIR"])
+
     def test_literal_model_input_is_never_a_shell_command(self) -> None:
         initial = "Banner\n>"
         after = initial + "; $(touch /tmp/nope)\nNothing happens.\n>"

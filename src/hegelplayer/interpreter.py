@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import re
 import shlex
@@ -57,7 +58,15 @@ class CommandRunner(Protocol):
 
 class SubprocessRunner:
     def run(self, args: Sequence[str]) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(args, text=True, capture_output=True, check=False)
+        # A process launched inside ``tmux attach -r`` inherits a TMUX value
+        # identifying that read-only client.  tmux then rejects mutating
+        # commands such as send-keys even when they explicitly target our game
+        # session.  Connect as an independent command client instead.  We keep
+        # TMUX_TMPDIR, so a configured socket directory is still respected.
+        environment = os.environ.copy()
+        environment.pop("TMUX", None)
+        environment.pop("TMUX_PANE", None)
+        return subprocess.run(args, text=True, capture_output=True, check=False, env=environment)
 
 
 class TmuxDfrotzSession:

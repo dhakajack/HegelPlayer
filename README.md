@@ -56,6 +56,8 @@ The opening and every subsequent game response are echoed to the controlling ter
 tmux attach -r -t <printed-session-name>
 ```
 
+Controller subprocesses deliberately discard inherited `TMUX` and `TMUX_PANE` client identities. This keeps literal input submission working if HegelPlayer was launched from tmux or while another client is attached read-only; `TMUX_TMPDIR` remains available for socket-directory selection.
+
 One-shot makes one decision call. Critique/revise makes a proposal and one combined critique/revision call. Full Hegel makes exactly thesis, antithesis, and synthesis calls; recursive recycling is rejected by configuration.
 
 Annotations contain only a possible location label, explicitly mentioned entities/NPCs, interaction mode, outcome category, concise observations, apparent changes, and links to relevant hypotheses. They do not create authoritative rooms, exits, inventory, objects, or actor state.
