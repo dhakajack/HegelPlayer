@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from hegelplayer.config import GenerationConfig
-from hegelplayer.decision import create_engine
+from hegelplayer.decision import create_engine, format_decision_stage
 from tests.helpers import make_store
 
 
@@ -44,11 +44,53 @@ class DecisionTests(unittest.TestCase):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
                 store = make_store(Path(temporary), f"run-{mode}")
                 roles = FakeRoles()
-                result = create_engine(mode, roles, GenerationConfig(), store).decide({}, turn_id=0, decision_id="D0000")
+                observed = []
+                engine = create_engine(
+                    mode,
+                    roles,
+                    GenerationConfig(),
+                    store,
+                    lambda decision_id, stage, payload: observed.append((decision_id, stage, payload)),
+                )
+                result = engine.decide({}, turn_id=0, decision_id="D0000")
                 self.assertEqual(calls, roles.calls)
                 self.assertEqual("look", result.final_decision["input"]["text"])
+                self.assertEqual("D0000", observed[0][0])
+                expected_stages = {
+                    "one_shot": ["one-shot"],
+                    "critique_revise": ["proposal", "critic", "revision"],
+                    "full_hegel": ["thesis", "antithesis", "synthesis"],
+                }
+                self.assertEqual(expected_stages[mode], [item[1] for item in observed])
+
+    def test_live_stage_format_includes_decision_critique_and_synthesis_fields(self) -> None:
+        decision = {
+            **DECISION,
+            "evidence": [{"turn_id": 3, "fact": "The hatch is visibly open."}],
+        }
+        thesis = format_decision_stage("D0003", "thesis", decision)
+        self.assertIn("DECISION · D0003 · THESIS", thesis)
+        self.assertIn("Intent: Inspect.", thesis)
+        self.assertIn("Turn 3: The hatch is visibly open.", thesis)
+        self.assertIn("Expected consequence: Learn more.", thesis)
+        self.assertIn("Proposed input: look [line]", thesis)
+
+        critic = format_decision_stage("D0003", "antithesis", CRITIQUE)
+        self.assertIn("Verdict: keep", critic)
+        self.assertIn("Risk: No material risk.", critic)
+        self.assertIn("Evidence: <none>", critic)
+        self.assertIn("Recommendation: <none>", critic)
+
+        synthesis = format_decision_stage(
+            "D0003",
+            "synthesis",
+            {"choice": "retain", "rationale": "The evidence supports it.", "final_decision": decision},
+        )
+        self.assertIn("Choice: retain", synthesis)
+        self.assertIn("Rationale: The evidence supports it.", synthesis)
+        self.assertIn("Final decision:", synthesis)
+        self.assertIn("  Intent: Inspect.", synthesis)
 
 
 if __name__ == "__main__":
     unittest.main()
-

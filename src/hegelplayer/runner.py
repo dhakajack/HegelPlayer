@@ -17,7 +17,7 @@ from .annotation import TurnAnnotator
 from .checkpoint import ConsoleCheckpoint
 from .config import AppConfig
 from .context import ContextBuilder
-from .decision import DecisionEngine, create_engine
+from .decision import DecisionEngine, create_engine, format_decision_stage
 from .hypotheses import HypothesisError, HypothesisManager
 from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClientError, TmuxDfrotzSession
 from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
@@ -53,7 +53,13 @@ class GameRunner:
         self.annotator = TurnAnnotator(roles, config.model.annotation, store)
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
         self.context = ContextBuilder(config.run.immediate_context_turns)
-        self.engine: DecisionEngine = create_engine(config.run.decision_mode, roles, config.model.decision, store)
+        self.engine: DecisionEngine = create_engine(
+            config.run.decision_mode,
+            roles,
+            config.model.decision,
+            store,
+            self._show_decision_stage,
+        )
 
     def run(self, game_path: Path) -> str:
         status = "failed"
@@ -233,6 +239,9 @@ class GameRunner:
             self.retrieval.close()
             self.store.append_event("run_ended", {"status": status})
             self.store.update_manifest(status=status, ended_at_utc=utc_now())
+
+    def _show_decision_stage(self, decision_id: str, stage: str, payload: Mapping[str, Any]) -> None:
+        self.output_function(format_decision_stage(decision_id, stage, payload))
 
     def _retrieve(
         self,

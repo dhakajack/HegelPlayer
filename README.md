@@ -54,6 +54,8 @@ For each opening or command response, HegelPlayer appends the exact output, perf
 
 Structured model calls are attempted up to `max_attempts` times (two by default for both annotation and decision roles). Every failed attempt retains the raw response, parse/schema error, finish reason, token usage, and duration when the server supplied them. If all annotation attempts fail, the run records an explicit degraded annotation with empty derived fields and continues from the authoritative raw game text. Exhausted decision failures still stop the run because there is no validated command that is safe to submit.
 
+Each validated decision stage is also printed as soon as it completes. One-shot and proposal/thesis stages show intent, evidence, expected consequence, and proposed interpreter input. Critic/antithesis stages show verdict, identified risk, evidence, and recommendation. Synthesis shows its choice and rationale followed by the complete final decision. This live trace appears before the comment/override checkpoint so the user can respond to the model's current understanding.
+
 The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
 
 ```sh

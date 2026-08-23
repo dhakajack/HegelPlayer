@@ -47,3 +47,9 @@ Run `905-20260823T122705803569Z` failed on turn 15 after the annotation role ret
 Structured calls now make a bounded two attempts by default. Failed attempts retain the incomplete response plus available finish reason, token usage, latency, attempt number, and retry disposition. This also fixes the earlier diagnostic gap where JSON parsing happened before completion metadata was extracted.
 
 Annotation is advisory rather than authoritative, so exhausting its attempts now appends an `annotation_degraded` event and an explicit minimal annotation, then continues using raw game text. Decision calls remain fail-closed after their attempts because submitting an unvalidated model command would cross the interpreter safety boundary. Event-derived metrics count retries and degraded annotations for later across-run analysis.
+
+## 2026-08-23 — Live decision-stage trace
+
+The terminal previously showed raw game output and only the final proposed command at the human checkpoint. That did not give a watching user enough context to make useful comments. Decision engines now publish each validated role result to a presentation callback immediately after its canonical event is retained.
+
+The controlling terminal renders intent, evidence, expected consequence, and proposed input for one-shot, proposal, thesis, and revision stages. Critic and antithesis stages render verdict, identified risk, evidence, and recommendation. Synthesis renders its choice and rationale followed by the fully formatted final decision. The event model and structured response contracts are unchanged; this is a live view over already retained, bounded fields rather than an additional reasoning request.

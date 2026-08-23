@@ -107,6 +107,9 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("Do not use attach -r", displayed[0])
             self.assertTrue(any("Opening text." in item for item in displayed))
             self.assertTrue(any("You have won." in item for item in displayed))
+            self.assertTrue(any("DECISION · D0000 · ONE SHOT" in item for item in displayed))
+            self.assertTrue(any("Intent: Inspect." in item for item in displayed))
+            self.assertTrue(any("Expected consequence: Learn more." in item for item in displayed))
 
     def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
