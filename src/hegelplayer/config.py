@@ -16,6 +16,7 @@ class ConfigError(ValueError):
 class GenerationConfig:
     temperature: float = 0.0
     max_tokens: int = 400
+    max_attempts: int = 2
     extra_body: Mapping[str, Any] = field(default_factory=dict)
 
 
@@ -114,6 +115,7 @@ def _generation(value: object, default: GenerationConfig) -> GenerationConfig:
     return GenerationConfig(
         temperature=float(table.get("temperature", default.temperature)),
         max_tokens=int(table.get("max_tokens", default.max_tokens)),
+        max_attempts=int(table.get("max_attempts", default.max_attempts)),
         extra_body=extra_body,
     )
 
@@ -193,6 +195,8 @@ def _validate(config: AppConfig) -> None:
     for name, generation in (("annotation", config.model.annotation), ("decision", config.model.decision)):
         if generation.max_tokens < 1:
             raise ConfigError(f"model.{name}.max_tokens must be positive")
+        if not 1 <= generation.max_attempts <= 3:
+            raise ConfigError(f"model.{name}.max_attempts must be between 1 and 3")
         if generation.temperature < 0:
             raise ConfigError(f"model.{name}.temperature must not be negative")
     if config.retrieval.max_turns < 0 or config.retrieval.max_characters < 0:

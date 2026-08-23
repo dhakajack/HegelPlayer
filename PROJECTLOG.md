@@ -39,3 +39,11 @@ The environment-isolation fix was insufficient when a second terminal was active
 Before dispatch, the interpreter now lists clients for its session and raises a typed error containing every read-only client name. Interactive runs retain the selected command, record a `command_dispatch_blocked` event, explain how to detach, pause for confirmation, and retry the identical validated input once. Noninteractive runs fail with the actionable error rather than waiting for input.
 
 Verification now has 29 passing tests, including proactive detection, dispatch-race translation, and interactive recovery. A real two-client tmux reproduction confirmed that `attach -r` blocks external input and that `attach -f ignore-size` permits it. The temporary reproduction session and clients were removed afterward.
+
+## 2026-08-23 — Resilient structured annotations
+
+Run `905-20260823T122705803569Z` failed on turn 15 after the annotation role returned only `{"schema_version":"turn-annotation-v1","location_label":"Bedroom","entities":[`. Earlier annotations in the same run completed in 68–131 reported tokens against a 400-token budget, so simply increasing the configured budget was not supported by the retained evidence.
+
+Structured calls now make a bounded two attempts by default. Failed attempts retain the incomplete response plus available finish reason, token usage, latency, attempt number, and retry disposition. This also fixes the earlier diagnostic gap where JSON parsing happened before completion metadata was extracted.
+
+Annotation is advisory rather than authoritative, so exhausting its attempts now appends an `annotation_degraded` event and an explicit minimal annotation, then continues using raw game text. Decision calls remain fail-closed after their attempts because submitting an unvalidated model command would cross the interpreter safety boundary. Event-derived metrics count retries and degraded annotations for later across-run analysis.

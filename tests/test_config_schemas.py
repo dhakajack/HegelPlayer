@@ -16,6 +16,8 @@ class ConfigSchemaTests(unittest.TestCase):
         config = load_config(ROOT / "hegelplayer.toml")
         self.assertEqual("one_shot", config.run.decision_mode)
         self.assertFalse(config.features.recycling)
+        self.assertEqual(2, config.model.annotation.max_attempts)
+        self.assertEqual(2, config.model.decision.max_attempts)
         with tempfile.TemporaryDirectory() as temporary:
             source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
             path = Path(temporary) / "invalid.toml"

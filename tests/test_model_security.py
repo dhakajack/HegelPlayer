@@ -66,7 +66,7 @@ class ModelSecurityTests(unittest.TestCase):
             client = QueueClient([{**VALID_DECISION, "unexpected": "value"}])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             with self.assertRaises(Exception):
-                roles.call("one-shot", {}, DECISION_SCHEMA, GenerationConfig(), turn_id=0)
+                roles.call("one-shot", {}, DECISION_SCHEMA, GenerationConfig(max_attempts=1), turn_id=0)
             failure = list(store.events())[-1]
             self.assertEqual("model_call_failed", failure["type"])
             self.assertIn("unexpected", failure["data"]["raw_response"])

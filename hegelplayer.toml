@@ -19,10 +19,12 @@ timeout_seconds = 600.0
 [model.annotation]
 temperature = 0.0
 max_tokens = 400
+max_attempts = 2
 
 [model.decision]
 temperature = 0.2
 max_tokens = 400
+max_attempts = 2
 
 [interpreter]
 backend = "tmux-dfrotz"

@@ -27,6 +27,8 @@ class CheckpointMetricsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             store.append_event("model_call_completed", {"role": "annotation", "total_tokens": 12, "duration_seconds": 0.5})
+            store.append_event("model_call_failed", {"role": "annotation", "will_retry": True})
+            store.append_event("annotation_degraded", {"error": "invalid JSON"})
             checkpoint = {
                 "comment": "help", "override_input": {"kind": "line", "text": "look"},
                 "model_proposed_input": {"kind": "line", "text": "wait"}, "actual_input": {"kind": "line", "text": "look"},
@@ -38,6 +40,9 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(1, metrics["human_overrides"])
             self.assertEqual(1, metrics["consecutive_exact_command_repeats"])
             self.assertEqual(12, metrics["reported_total_tokens"])
+            self.assertEqual(2, metrics["model_attempts"])
+            self.assertEqual(1, metrics["model_retries"])
+            self.assertEqual(1, metrics["degraded_annotations"])
 
 
 if __name__ == "__main__":

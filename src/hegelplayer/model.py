@@ -21,9 +21,24 @@ class ModelError(RuntimeError):
 
 
 class StructuredModelError(ModelError):
-    def __init__(self, message: str, raw_content: str) -> None:
+    def __init__(
+        self,
+        message: str,
+        raw_content: str,
+        *,
+        finish_reason: str | None = None,
+        prompt_tokens: int | None = None,
+        completion_tokens: int | None = None,
+        total_tokens: int | None = None,
+        duration_seconds: float | None = None,
+    ) -> None:
         super().__init__(message)
         self.raw_content = raw_content
+        self.finish_reason = finish_reason
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = completion_tokens
+        self.total_tokens = total_tokens
+        self.duration_seconds = duration_seconds
 
 
 @dataclass(frozen=True)
@@ -79,21 +94,27 @@ class OpenAICompatibleClient:
             raise ModelError("completion response did not contain choices[0].message.content") from error
         if not isinstance(raw, str):
             raise ModelError("completion content was not text")
+        usage_value = response.get("usage", {}) if isinstance(response, dict) else {}
+        usage = usage_value if isinstance(usage_value, dict) else {}
+        metadata = {
+            "finish_reason": choice.get("finish_reason") if isinstance(choice, dict) else None,
+            "prompt_tokens": _optional_int(usage.get("prompt_tokens")),
+            "completion_tokens": _optional_int(usage.get("completion_tokens")),
+            "total_tokens": _optional_int(usage.get("total_tokens")),
+            "duration_seconds": duration,
+        }
         try:
             content = json.loads(raw)
         except json.JSONDecodeError as error:
-            raise StructuredModelError(f"structured completion was not valid JSON: {error.msg}", raw) from error
+            raise StructuredModelError(
+                f"structured completion was not valid JSON: {error.msg}", raw, **metadata
+            ) from error
         if not isinstance(content, dict):
-            raise StructuredModelError("structured completion must be a JSON object", raw)
-        usage = response.get("usage", {}) if isinstance(response, dict) else {}
+            raise StructuredModelError("structured completion must be a JSON object", raw, **metadata)
         return ModelCompletion(
             content=content,
             raw_content=raw,
-            finish_reason=choice.get("finish_reason") if isinstance(choice, dict) else None,
-            prompt_tokens=_optional_int(usage.get("prompt_tokens")),
-            completion_tokens=_optional_int(usage.get("completion_tokens")),
-            total_tokens=_optional_int(usage.get("total_tokens")),
-            duration_seconds=duration,
+            **metadata,
         )
 
     @staticmethod
@@ -188,55 +209,84 @@ class ModelRoleRunner:
         version: str = "v1",
     ) -> dict[str, Any]:
         prompt = self.prompts.load(role, version)
-        completion: ModelCompletion | None = None
-        try:
-            completion = self.client.complete_structured(
-                system_prompt=prompt.text,
-                data=data,
-                schema=schema,
-                generation=generation,
-            )
-            validate(completion.content, schema)
-        except (ModelError, SchemaError, OSError, ValueError) as error:
-            failure_data = {
-                "role": role,
-                "prompt_version": version,
-                "prompt_sha256": prompt.sha256,
-                "input": dict(data),
-                "error_type": type(error).__name__,
-                "error": str(error),
-            }
-            if completion is not None:
-                failure_data["raw_response"] = completion.raw_content
-            elif isinstance(error, StructuredModelError):
-                failure_data["raw_response"] = error.raw_content
+        last_error: Exception | None = None
+        for attempt in range(1, generation.max_attempts + 1):
+            completion: ModelCompletion | None = None
+            try:
+                completion = self.client.complete_structured(
+                    system_prompt=prompt.text,
+                    data=data,
+                    schema=schema,
+                    generation=generation,
+                )
+                validate(completion.content, schema)
+            except (ModelError, SchemaError, OSError, ValueError) as error:
+                last_error = error
+                failure_data = {
+                    "role": role,
+                    "attempt": attempt,
+                    "max_attempts": generation.max_attempts,
+                    "will_retry": attempt < generation.max_attempts,
+                    "prompt_version": version,
+                    "prompt_sha256": prompt.sha256,
+                    "input": dict(data),
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                }
+                if completion is not None:
+                    failure_data.update(_completion_metadata(completion))
+                elif isinstance(error, StructuredModelError):
+                    failure_data.update(_structured_error_metadata(error))
+                self.store.append_event(
+                    "model_call_failed",
+                    failure_data,
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                if attempt < generation.max_attempts:
+                    continue
+                raise
             self.store.append_event(
-                "model_call_failed",
-                failure_data,
+                "model_call_completed",
+                {
+                    "role": role,
+                    "attempt": attempt,
+                    "max_attempts": generation.max_attempts,
+                    "prompt_version": version,
+                    "prompt_sha256": prompt.sha256,
+                    "input": dict(data),
+                    "parsed_response": dict(completion.content),
+                    **_completion_metadata(completion),
+                },
                 turn_id=turn_id,
                 decision_id=decision_id,
             )
-            raise
-        self.store.append_event(
-            "model_call_completed",
-            {
-                "role": role,
-                "prompt_version": version,
-                "prompt_sha256": prompt.sha256,
-                "input": dict(data),
-                "raw_response": completion.raw_content,
-                "parsed_response": dict(completion.content),
-                "finish_reason": completion.finish_reason,
-                "prompt_tokens": completion.prompt_tokens,
-                "completion_tokens": completion.completion_tokens,
-                "total_tokens": completion.total_tokens,
-                "duration_seconds": completion.duration_seconds,
-            },
-            turn_id=turn_id,
-            decision_id=decision_id,
-        )
-        return dict(completion.content)
+            return dict(completion.content)
+        assert last_error is not None
+        raise last_error
 
 
 def _optional_int(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _completion_metadata(completion: ModelCompletion) -> dict[str, Any]:
+    return {
+        "raw_response": completion.raw_content,
+        "finish_reason": completion.finish_reason,
+        "prompt_tokens": completion.prompt_tokens,
+        "completion_tokens": completion.completion_tokens,
+        "total_tokens": completion.total_tokens,
+        "duration_seconds": completion.duration_seconds,
+    }
+
+
+def _structured_error_metadata(error: StructuredModelError) -> dict[str, Any]:
+    return {
+        "raw_response": error.raw_content,
+        "finish_reason": error.finish_reason,
+        "prompt_tokens": error.prompt_tokens,
+        "completion_tokens": error.completion_tokens,
+        "total_tokens": error.total_tokens,
+        "duration_seconds": error.duration_seconds,
+    }
