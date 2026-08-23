@@ -1,0 +1,175 @@
+"""Bounded structured-output contracts and lightweight local validation."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+
+class SchemaError(ValueError):
+    """A model response did not satisfy its local contract."""
+
+
+INTERACTION_MODES = ["normal", "disambiguation", "yes_no", "menu", "continue", "other", "uncertain"]
+OUTCOMES = ["success", "blocked", "parser_error", "no_effect", "informational", "ambiguous", "terminal", "unknown"]
+HYPOTHESIS_STATUSES = ["active", "confirmed", "rejected", "stale", "inactive"]
+
+
+def _strict_object(properties: Mapping[str, Any], required: list[str]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": dict(properties),
+        "required": required,
+    }
+
+
+def strict_schema(name: str, schema: Mapping[str, Any]) -> dict[str, Any]:
+    return {"name": name, "strict": True, "schema": dict(schema)}
+
+
+STRING = {"type": "string"}
+NULLABLE_STRING = {"type": ["string", "null"]}
+
+EVIDENCE_ITEM = _strict_object(
+    {"turn_id": {"type": "integer", "minimum": 0}, "fact": {"type": "string", "maxLength": 300}},
+    ["turn_id", "fact"],
+)
+INPUT_ITEM = _strict_object(
+    {"kind": {"type": "string", "enum": ["line", "key"]}, "text": {"type": "string", "minLength": 1, "maxLength": 200}},
+    ["kind", "text"],
+)
+HYPOTHESIS_OPERATION = _strict_object(
+    {
+        "operation": {"type": "string", "enum": ["create", "set_status"]},
+        "hypothesis_id": NULLABLE_STRING,
+        "statement": NULLABLE_STRING,
+        "status": {"type": ["string", "null"], "enum": [*HYPOTHESIS_STATUSES, None]},
+        "reason": {"type": "string", "maxLength": 300},
+        "evidence_turn_ids": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "maxItems": 5},
+    },
+    ["operation", "hypothesis_id", "statement", "status", "reason", "evidence_turn_ids"],
+)
+
+DECISION_OBJECT = _strict_object(
+    {
+        "intent": {"type": "string", "minLength": 1, "maxLength": 200},
+        "evidence": {"type": "array", "items": EVIDENCE_ITEM, "maxItems": 4},
+        "expected_consequence": {"type": "string", "minLength": 1, "maxLength": 240},
+        "input": INPUT_ITEM,
+        "hypothesis_operations": {"type": "array", "items": HYPOTHESIS_OPERATION, "maxItems": 2},
+    },
+    ["intent", "evidence", "expected_consequence", "input", "hypothesis_operations"],
+)
+
+CRITIQUE_OBJECT = _strict_object(
+    {
+        "verdict": {"type": "string", "enum": ["keep", "revise"]},
+        "identified_risk": {"type": "string", "maxLength": 300},
+        "evidence": {"type": "array", "items": EVIDENCE_ITEM, "maxItems": 4},
+        "recommended_change": NULLABLE_STRING,
+    },
+    ["verdict", "identified_risk", "evidence", "recommended_change"],
+)
+
+ANNOTATION_SCHEMA = strict_schema(
+    "turn_annotation_v1",
+    _strict_object(
+        {
+            "schema_version": {"type": "string", "const": "turn-annotation-v1"},
+            "location_label": NULLABLE_STRING,
+            "entities": {"type": "array", "items": STRING, "maxItems": 8},
+            "npcs": {"type": "array", "items": STRING, "maxItems": 5},
+            "interaction_mode": {"type": "string", "enum": INTERACTION_MODES},
+            "outcome": {"type": "string", "enum": OUTCOMES},
+            "observations": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 3},
+            "apparent_state_changes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 3},
+            "hypothesis_relevance": {
+                "type": "array",
+                "maxItems": 5,
+                "items": _strict_object(
+                    {
+                        "hypothesis_id": STRING,
+                        "relation": {"type": "string", "enum": ["supports", "contradicts", "relevant"]},
+                        "evidence": {"type": "string", "maxLength": 300},
+                    },
+                    ["hypothesis_id", "relation", "evidence"],
+                ),
+            },
+        },
+        ["schema_version", "location_label", "entities", "npcs", "interaction_mode", "outcome", "observations", "apparent_state_changes", "hypothesis_relevance"],
+    ),
+)
+
+DECISION_SCHEMA = strict_schema("decision_v1", DECISION_OBJECT)
+CRITIQUE_SCHEMA = strict_schema("critique_v1", CRITIQUE_OBJECT)
+REVISION_SCHEMA = strict_schema(
+    "revision_v1",
+    _strict_object({"critique": CRITIQUE_OBJECT, "final_decision": DECISION_OBJECT}, ["critique", "final_decision"]),
+)
+SYNTHESIS_SCHEMA = strict_schema(
+    "synthesis_v1",
+    _strict_object(
+        {
+            "choice": {"type": "string", "enum": ["retain", "adopt_critique", "new"]},
+            "rationale": {"type": "string", "maxLength": 300},
+            "final_decision": DECISION_OBJECT,
+        },
+        ["choice", "rationale", "final_decision"],
+    ),
+)
+
+
+def validate(value: Any, schema_wrapper: Mapping[str, Any]) -> None:
+    schema = schema_wrapper.get("schema", schema_wrapper)
+    _validate(value, schema, "$")
+
+
+def _validate(value: Any, schema: Mapping[str, Any], path: str) -> None:
+    expected = schema.get("type")
+    allowed_types = expected if isinstance(expected, list) else [expected] if expected else []
+    if allowed_types and not any(_matches_type(value, item) for item in allowed_types):
+        raise SchemaError(f"{path} must have type {expected}")
+    if "const" in schema and value != schema["const"]:
+        raise SchemaError(f"{path} must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        raise SchemaError(f"{path} must be one of {schema['enum']!r}")
+    if isinstance(value, str):
+        if len(value) < schema.get("minLength", 0):
+            raise SchemaError(f"{path} is too short")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            raise SchemaError(f"{path} is too long")
+    if isinstance(value, list):
+        if len(value) < schema.get("minItems", 0):
+            raise SchemaError(f"{path} has too few items")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            raise SchemaError(f"{path} has too many items")
+        if "items" in schema:
+            for index, item in enumerate(value):
+                _validate(item, schema["items"], f"{path}[{index}]")
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        missing = [name for name in schema.get("required", []) if name not in value]
+        if missing:
+            raise SchemaError(f"{path} is missing required fields: {', '.join(missing)}")
+        if schema.get("additionalProperties") is False:
+            extra = sorted(set(value) - set(properties))
+            if extra:
+                raise SchemaError(f"{path} contains unexpected fields: {', '.join(extra)}")
+        for name, item in value.items():
+            if name in properties:
+                _validate(item, properties[name], f"{path}.{name}")
+    if isinstance(value, int) and not isinstance(value, bool) and "minimum" in schema and value < schema["minimum"]:
+        raise SchemaError(f"{path} is below its minimum")
+
+
+def _matches_type(value: Any, expected: str) -> bool:
+    return {
+        "null": value is None,
+        "object": isinstance(value, dict),
+        "array": isinstance(value, list),
+        "string": isinstance(value, str),
+        "integer": isinstance(value, int) and not isinstance(value, bool),
+        "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+        "boolean": isinstance(value, bool),
+    }.get(expected, True)
+
