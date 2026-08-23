@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any
+from typing import Any, Iterable, Mapping
 
 from .repetition import normalize_input
 from .store import RunStore
 
 
-def derive_metrics(store: RunStore) -> dict[str, Any]:
-    events = list(store.events())
+def derive_metrics(
+    store: RunStore,
+    events: Iterable[Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    events = list(store.events() if events is None else events)
     outputs = [event for event in events if event.get("type") == "game_output"]
     calls = [event for event in events if event.get("type") == "model_call_completed"]
     failed_calls = [event for event in events if event.get("type") == "model_call_failed"]

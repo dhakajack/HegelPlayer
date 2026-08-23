@@ -40,14 +40,14 @@ def capture_run_snapshot(store: RunStore, prompts_path: Path | None = None) -> R
     """Capture all mutable run inputs once before pure rendering."""
     manifest = store.read_manifest()
     events = tuple(store.events())
-    turns = tuple(store.turns())
+    turns = tuple(store.turns(events))
     index_verification, index_note = _verify_index(store.retrieval_path, turns)
     return RunSnapshot(
         manifest=manifest,
         events=events,
         turns=turns,
-        integrity_errors=tuple(store.verify()),
-        metrics=derive_metrics(store),
+        integrity_errors=tuple(store.verify(events)),
+        metrics=derive_metrics(store, events),
         prompts=tuple(_prompt_evidence(store, manifest, prompts_path)),
         index_verification=index_verification,
         index_note=index_note,

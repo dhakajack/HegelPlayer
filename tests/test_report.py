@@ -97,6 +97,14 @@ class ReportTests(unittest.TestCase):
             self.assertIn("&lt;script&gt;bad()&lt;/script&gt;", first)
             self.assertIn("```md", first)
 
+    def test_snapshot_reads_the_active_event_boundary_once(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = self._populated_store(Path(temporary))
+            with patch.object(store, "events", wraps=store.events) as events:
+                snapshot = capture_run_snapshot(store)
+            self.assertEqual(1, events.call_count)
+            self.assertEqual(snapshot.events[-1]["event_id"], "E00000010")
+
     def test_prompt_snapshot_and_verified_old_run_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -173,10 +173,10 @@ class RunStore:
             result.append(value)
         return result
 
-    def turns(self) -> list[TurnRecord]:
+    def turns(self, events: Iterable[Mapping[str, Any]] | None = None) -> list[TurnRecord]:
         annotations: dict[int, Mapping[str, Any]] = {}
         outputs: list[dict[str, Any]] = []
-        for event in self.events():
+        for event in self.events() if events is None else events:
             turn_id = event.get("turn_id")
             if event.get("type") in {"turn_annotation", "annotation_regenerated"} and isinstance(turn_id, int):
                 annotation = event.get("data", {}).get("annotation")
@@ -201,11 +201,11 @@ class RunStore:
             )
         return sorted(turns, key=lambda item: item.turn_id)
 
-    def verify(self) -> list[str]:
+    def verify(self, events: Iterable[Mapping[str, Any]] | None = None) -> list[str]:
         errors: list[str] = []
         expected = 1
         seen_turns: set[int] = set()
-        for event in self.events():
+        for event in self.events() if events is None else events:
             if event.get("sequence") != expected:
                 errors.append(f"expected event sequence {expected}, found {event.get('sequence')}")
                 expected = int(event.get("sequence", expected))
