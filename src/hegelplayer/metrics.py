@@ -1,0 +1,43 @@
+"""Derive small run metrics directly from canonical events."""
+
+from __future__ import annotations
+
+from collections import Counter
+from typing import Any
+
+from .store import RunStore
+
+
+def derive_metrics(store: RunStore) -> dict[str, Any]:
+    events = list(store.events())
+    outputs = [event for event in events if event.get("type") == "game_output"]
+    calls = [event for event in events if event.get("type") == "model_call_completed"]
+    checkpoints = [event for event in events if event.get("type") == "human_checkpoint"]
+    executed = [event for event in events if event.get("type") == "command_executed"]
+    commands = [str(event.get("data", {}).get("input", {}).get("text", "")).casefold().strip() for event in executed]
+    repeats = sum(left == right and bool(left) for left, right in zip(commands, commands[1:]))
+    role_counts = Counter(str(event.get("data", {}).get("role")) for event in calls)
+    tokens = sum(int(event.get("data", {}).get("total_tokens") or 0) for event in calls)
+    latency = sum(float(event.get("data", {}).get("duration_seconds") or 0.0) for event in calls)
+    hypotheses_created = sum(event.get("type") == "hypothesis_created" for event in events)
+    hypotheses_changed = sum(event.get("type") == "hypothesis_status_changed" for event in events)
+    retrieved = [event for event in events if event.get("type") == "retrieval_performed"]
+    retrieved_turns = sum(len(event.get("data", {}).get("selected", [])) for event in retrieved)
+    return {
+        "run_id": store.run_id,
+        "game_output_turns": len(outputs),
+        "player_commands": len(executed),
+        "model_calls": len(calls),
+        "model_calls_by_role": dict(sorted(role_counts.items())),
+        "reported_total_tokens": tokens,
+        "model_latency_seconds": round(latency, 6),
+        "human_checkpoints": len(checkpoints),
+        "human_comments": sum(event.get("data", {}).get("comment") is not None for event in checkpoints),
+        "human_overrides": sum(event.get("data", {}).get("override_input") is not None for event in checkpoints),
+        "consecutive_exact_command_repeats": repeats,
+        "hypotheses_created": hypotheses_created,
+        "hypothesis_status_changes": hypotheses_changed,
+        "retrieval_decisions": len(retrieved),
+        "retrieved_turns": retrieved_turns,
+    }
+

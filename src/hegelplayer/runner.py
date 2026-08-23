@@ -1,0 +1,379 @@
+"""Run lifecycle tying transcript, annotation, retrieval, decision, and execution together."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, replace
+from datetime import datetime, timezone
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from typing import Any, Mapping
+
+from . import __version__
+from .annotation import TurnAnnotator
+from .checkpoint import ConsoleCheckpoint
+from .config import AppConfig
+from .context import ContextBuilder
+from .decision import DecisionEngine, create_engine
+from .hypotheses import HypothesisError, HypothesisManager
+from .interpreter import InterpreterInput, InterpreterSession, TmuxDfrotzSession
+from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
+from .prompts import PromptRepository
+from .retrieval import RetrievalIndex, RetrievalResult
+from .store import RunStore, TurnRecord, utc_now
+
+
+class RunError(RuntimeError):
+    """The run could not be completed normally."""
+
+
+class GameRunner:
+    def __init__(
+        self,
+        *,
+        config: AppConfig,
+        store: RunStore,
+        session: InterpreterSession,
+        roles: ModelRoleRunner,
+        checkpoint: ConsoleCheckpoint,
+        runtime: OMLXRuntime | None = None,
+    ) -> None:
+        self.config = config
+        self.store = store
+        self.session = session
+        self.roles = roles
+        self.checkpoint = checkpoint
+        self.runtime = runtime
+        self.hypotheses = HypothesisManager(store, config.features.hypotheses)
+        self.annotator = TurnAnnotator(roles, config.model.annotation, store)
+        self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
+        self.context = ContextBuilder(config.run.immediate_context_turns)
+        self.engine: DecisionEngine = create_engine(config.run.decision_mode, roles, config.model.decision, store)
+
+    def run(self, game_path: Path) -> str:
+        status = "failed"
+        model_loaded = False
+        session_started = False
+        self.store.append_event("run_started", {"game_path": str(game_path)})
+        try:
+            if self.runtime is not None:
+                model_info = self.runtime.preflight(self.config.model.model_id)
+                self.store.append_event("model_preflight_passed", {"model_info": model_info})
+                manifest_model = dict(self.store.read_manifest().get("model", {}))
+                manifest_model["server_model_info"] = model_info
+                self.store.update_manifest(model=manifest_model)
+                self.runtime.load(self.config.model.model_id)
+                model_loaded = True
+                self.store.append_event("model_loaded", {"model_id": self.config.model.model_id})
+            opening = self.session.start(game_path)
+            session_started = True
+            self.store.append_event("interpreter_started", {"ready_reason": opening.ready_reason})
+            pending_command: InterpreterInput | None = None
+            pending_output = opening.text
+            pending_ready_reason = opening.ready_reason
+            turns: list[TurnRecord] = []
+            previous_decision: Mapping[str, Any] | None = None
+            decisions = 0
+            while True:
+                turn_id = len(turns)
+                event = self.store.record_game_output(
+                    turn_id=turn_id,
+                    command=pending_command.text if pending_command else None,
+                    command_kind=pending_command.kind if pending_command else None,
+                    output=pending_output,
+                )
+                turn = TurnRecord(
+                    turn_id=turn_id,
+                    command=pending_command.text if pending_command else None,
+                    command_kind=pending_command.kind if pending_command else None,
+                    output=pending_output,
+                    output_sha256=event["data"]["output_sha256"],
+                    timestamp_utc=event["timestamp_utc"],
+                )
+                annotation = self.annotator.annotate(turn, [item.as_dict() for item in self.hypotheses.active()][:10])
+                turn = replace(turn, annotation=annotation)
+                turns.append(turn)
+                self.retrieval.index_turn(turn)
+                if annotation["outcome"] == "terminal":
+                    status = "terminal"
+                    break
+                if pending_ready_reason == "terminated" or not self.session.is_alive():
+                    status = "interpreter_terminated"
+                    break
+                if decisions >= self.config.run.max_turns:
+                    status = "max_turns"
+                    break
+
+                relevance_ids = [item["hypothesis_id"] for item in annotation["hypothesis_relevance"]]
+                selected_hypotheses = self.hypotheses.select(
+                    text=pending_output + " " + " ".join(annotation["entities"] + annotation["npcs"]),
+                    relevant_ids=relevance_ids,
+                    limit=10,
+                ) if self.config.features.hypotheses else []
+                retrieval_result = self._retrieve(turn, annotation, selected_hypotheses)
+                decision_id = f"D{turn_id:04d}"
+                context = self.context.build(
+                    turns=turns,
+                    retrieved=retrieval_result.hits,
+                    hypotheses=selected_hypotheses,
+                    previous_decision=previous_decision,
+                )
+                trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
+                final = dict(trace.final_decision)
+                _validate_decision_evidence(final, {item.turn_id for item in turns})
+                if self.config.features.hypotheses:
+                    try:
+                        self.hypotheses.apply_operations(
+                            final.get("hypothesis_operations", []),
+                            turn_id=turn_id,
+                            decision_id=decision_id,
+                            known_turn_ids=(item.turn_id for item in turns),
+                        )
+                    except HypothesisError as error:
+                        self.store.append_event(
+                            "hypothesis_operation_rejected",
+                            {"operations": final.get("hypothesis_operations", []), "error": str(error)},
+                            turn_id=turn_id,
+                            decision_id=decision_id,
+                        )
+                proposed = InterpreterInput(final["input"]["text"], final["input"]["kind"])
+                proposed.validate()
+                reviewed = self.checkpoint.review(proposed)
+                self.store.append_event("human_checkpoint", reviewed.as_dict(), turn_id=turn_id, decision_id=decision_id)
+                self.store.append_event(
+                    "command_selected",
+                    {
+                        "model_proposed_input": reviewed.as_dict()["model_proposed_input"],
+                        "actual_input": reviewed.as_dict()["actual_input"],
+                        "overridden": reviewed.override_input is not None,
+                    },
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                self.store.append_event(
+                    "command_dispatch_started",
+                    {"input": {"kind": reviewed.actual_input.kind, "text": reviewed.actual_input.text}},
+                    turn_id=turn_id + 1,
+                    decision_id=decision_id,
+                )
+                response = self.session.submit(reviewed.actual_input)
+                self.store.append_event(
+                    "command_executed",
+                    {
+                        "input": {"kind": reviewed.actual_input.kind, "text": reviewed.actual_input.text},
+                        "ready_reason": response.ready_reason,
+                    },
+                    turn_id=turn_id + 1,
+                    decision_id=decision_id,
+                )
+                pending_command = reviewed.actual_input
+                pending_output = response.text
+                pending_ready_reason = response.ready_reason
+                previous_decision = final
+                decisions += 1
+            return status
+        except KeyboardInterrupt:
+            status = "interrupted"
+            self.store.append_event("run_interrupted", {"reason": "keyboard_interrupt"})
+            return status
+        except Exception as error:
+            status = "failed"
+            self.store.append_event("run_failed", {"error_type": type(error).__name__, "error": str(error)})
+            raise
+        finally:
+            if session_started:
+                alive_before_close = self.session.is_alive()
+                try:
+                    self.session.close()
+                    self.store.append_event("interpreter_terminated", {"alive_before_close": alive_before_close})
+                except Exception as close_error:
+                    self.store.append_event("interpreter_cleanup_failed", {"error": str(close_error)})
+            if model_loaded and self.runtime is not None:
+                try:
+                    self.runtime.unload()
+                    self.store.append_event("model_unloaded", {"model_id": self.config.model.model_id})
+                except Exception as unload_error:
+                    self.store.append_event("model_unload_failed", {"error": str(unload_error)})
+            self.retrieval.close()
+            self.store.append_event("run_ended", {"status": status})
+            self.store.update_manifest(status=status, ended_at_utc=utc_now())
+
+    def _retrieve(
+        self,
+        turn: TurnRecord,
+        annotation: Mapping[str, Any],
+        hypotheses: list[Mapping[str, Any]],
+    ) -> RetrievalResult:
+        enabled = self.config.features.retrieval and self.config.retrieval.enabled
+        excluded = {
+            candidate
+            for candidate in range(
+                max(0, turn.turn_id - self.config.run.immediate_context_turns),
+                turn.turn_id + 1,
+            )
+        }
+        result = self.retrieval.search(
+            current_turn_id=turn.turn_id,
+            current_output=turn.output,
+            annotation=annotation,
+            hypotheses=hypotheses,
+            excluded_turn_ids=excluded,
+        ) if enabled else RetrievalResult((), (), (), (), 0)
+        self.store.append_event(
+            "retrieval_performed",
+            {
+                "enabled": enabled,
+                "query_terms": list(result.query_terms),
+                "candidates": list(result.candidates),
+                "selected": [hit.as_dict() for hit in result.hits],
+                "exclusions": list(result.exclusions),
+                "characters_used": result.characters_used,
+                "budget": {
+                    "max_turns": self.config.retrieval.max_turns,
+                    "max_characters": self.config.retrieval.max_characters,
+                },
+            },
+            turn_id=turn.turn_id,
+        )
+        return result
+
+
+def create_run(
+    *,
+    game_path: Path,
+    config: AppConfig,
+    runs_root: Path,
+    prompts_path: Path,
+    checkpoint: ConsoleCheckpoint | None = None,
+) -> tuple[RunStore, GameRunner]:
+    game = game_path.resolve()
+    if not game.is_file():
+        raise RunError(f"game file does not exist: {game}")
+    run_id = _run_id(game)
+    prompts = PromptRepository(prompts_path.resolve())
+    manifest = _manifest(run_id, game, config, prompts)
+    store = RunStore.create(runs_root.resolve(), run_id, manifest)
+    client = OpenAICompatibleClient(config.model.base_url, config.model.model_id, config.model.timeout_seconds)
+    roles = ModelRoleRunner(client, prompts, store)
+    session_name = f"hegel-{re.sub(r'[^a-z0-9-]', '-', run_id.casefold())[-60:]}"
+    session = TmuxDfrotzSession(config.interpreter, session_name)
+    runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds) if config.model.backend == "omlx" and config.model.managed else None
+    runner = GameRunner(
+        config=config,
+        store=store,
+        session=session,
+        roles=roles,
+        checkpoint=checkpoint or ConsoleCheckpoint(config.run.human_checkpoint),
+        runtime=runtime,
+    )
+    return store, runner
+
+
+def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptRepository) -> dict[str, Any]:
+    roles = {"annotation", "one-shot"}
+    if config.run.decision_mode == "critique_revise":
+        roles = {"annotation", "proposal", "revision"}
+    elif config.run.decision_mode == "full_hegel":
+        roles = {"annotation", "thesis", "antithesis", "synthesis"}
+    prompt_data = {
+        role: {"version": "v1", "sha256": prompt.sha256, "filename": prompt.path.name}
+        for role in sorted(roles)
+        for prompt in [prompts.load(role)]
+    }
+    git_commit, git_dirty = _git_state()
+    interpreter_path = shutil.which(config.interpreter.dfrotz_path) or config.interpreter.dfrotz_path
+    return {
+        "schema_version": 1,
+        "run_id": run_id,
+        "status": "created",
+        "started_at_utc": utc_now(),
+        "ended_at_utc": None,
+        "game": {
+            "path": str(game),
+            "filename": game.name,
+            "sha256": _file_sha256(game),
+            "format": game.suffix.lower().lstrip("."),
+            "identity": None,
+        },
+        "interpreter": {
+            "backend": config.interpreter.backend,
+            "executable": interpreter_path,
+            "version": _command_version([interpreter_path, "-v"]),
+            "configuration": asdict(config.interpreter),
+        },
+        "model": {
+            "backend": config.model.backend,
+            "server_version": _command_version(["omlx", "--version"]) if config.model.backend == "omlx" else None,
+            "base_url": config.model.base_url,
+            "model_id": config.model.model_id,
+            "model_version": None,
+            "quantization": None,
+            "managed": config.model.managed,
+            "generation": {"annotation": asdict(config.model.annotation), "decision": asdict(config.model.decision)},
+            "seed": (
+                config.model.annotation.extra_body.get("seed")
+                if "seed" in config.model.annotation.extra_body
+                else config.model.decision.extra_body.get("seed")
+            ),
+        },
+        "prompts": prompt_data,
+        "features": {
+            "decision_mode": config.run.decision_mode,
+            "retrieval": config.features.retrieval,
+            "hypotheses": config.features.hypotheses,
+            "human_checkpoint": config.run.human_checkpoint,
+            "immediate_context_turns": config.run.immediate_context_turns,
+            "recycling": False,
+            "per_run_reflection": False,
+        },
+        "retrieval": asdict(config.retrieval),
+        "hegelplayer": {"version": __version__, "git_commit": git_commit, "git_dirty": git_dirty},
+        "host": {"platform": os.uname().sysname + " " + os.uname().release, "python_version": _python_version()},
+    }
+
+
+def _run_id(game: Path) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", game.stem.casefold()).strip("-") or "game"
+    now = datetime.now(timezone.utc)
+    return f"{slug}-{now.strftime('%Y%m%dT%H%M%S')}{now.microsecond:06d}Z"
+
+
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _command_version(args: list[str]) -> str | None:
+    try:
+        result = subprocess.run(args, text=True, capture_output=True, check=False, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    value = (result.stdout or result.stderr).strip()
+    return value.splitlines()[0] if value else None
+
+
+def _git_state() -> tuple[str | None, bool | None]:
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], text=True, capture_output=True, check=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], text=True, capture_output=True, check=True).stdout.strip())
+        return commit, dirty
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+
+
+def _python_version() -> str:
+    import platform
+    return platform.python_version()
+
+
+def _validate_decision_evidence(decision: Mapping[str, Any], known_turn_ids: set[int]) -> None:
+    references = [item.get("turn_id") for item in decision.get("evidence", []) if isinstance(item, dict)]
+    invalid = [value for value in references if value not in known_turn_ids]
+    if invalid:
+        raise RunError(f"decision evidence references unknown turns: {invalid}")

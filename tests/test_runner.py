@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+import tempfile
+import unittest
+
+from hegelplayer.checkpoint import ConsoleCheckpoint
+from hegelplayer.config import AppConfig, ModelConfig, RunConfig
+from hegelplayer.interpreter import InterpreterInput, InterpreterOutput
+from hegelplayer.runner import GameRunner
+from hegelplayer.runner import create_run
+from tests.helpers import make_store
+
+
+ANNOTATION = {
+    "schema_version": "turn-annotation-v1", "location_label": "Outside", "entities": [], "npcs": [],
+    "interaction_mode": "normal", "outcome": "informational", "observations": [],
+    "apparent_state_changes": [], "hypothesis_relevance": [],
+}
+DECISION = {
+    "intent": "Inspect.", "evidence": [], "expected_consequence": "Learn more.",
+    "input": {"kind": "line", "text": "look"}, "hypothesis_operations": [],
+}
+
+
+class FakeSession:
+    def __init__(self, response_reason="prompt"):
+        self.closed = False
+        self.inputs = []
+        self.response_reason = response_reason
+
+    def start(self, game_path):
+        return InterpreterOutput("Opening text.", "prompt")
+
+    def submit(self, value):
+        self.inputs.append(value)
+        return InterpreterOutput("You have won.", self.response_reason)
+
+    def is_alive(self):
+        return not self.closed
+
+    def close(self):
+        self.closed = True
+
+
+class FakeRoles:
+    def __init__(self, fail=False):
+        self.calls = []
+        self.fail = fail
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        self.calls.append(role)
+        if self.fail:
+            raise RuntimeError("model failed")
+        if role == "annotation":
+            result = dict(ANNOTATION)
+            if turn_id == 1:
+                result["outcome"] = "terminal"
+            return result
+        if role == "one-shot":
+            return dict(DECISION)
+        raise AssertionError(role)
+
+
+class RunnerTests(unittest.TestCase):
+    def _config(self):
+        return AppConfig(run=RunConfig(max_turns=5, human_checkpoint=False), model=ModelConfig(model_id="test", managed=False))
+
+    def test_end_to_end_fake_run_retains_transcript_events_and_no_reflection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            session = FakeSession()
+            runner = GameRunner(
+                config=self._config(), store=store, session=session, roles=FakeRoles(),
+                checkpoint=ConsoleCheckpoint(False), runtime=None,
+            )
+            status = runner.run(story)
+            self.assertEqual("terminal", status)
+            self.assertEqual(["look"], [item.text for item in session.inputs])
+            self.assertIn("Opening text.", store.transcript_path.read_text(encoding="utf-8"))
+            self.assertIn("You have won.", store.transcript_path.read_text(encoding="utf-8"))
+            self.assertFalse((store.directory / "reflection.md").exists())
+            self.assertEqual("terminal", store.read_manifest()["status"])
+            self.assertEqual([], store.verify())
+
+    def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            runner = GameRunner(
+                config=self._config(), store=store, session=FakeSession(), roles=FakeRoles(fail=True),
+                checkpoint=ConsoleCheckpoint(False), runtime=None,
+            )
+            with self.assertRaisesRegex(RuntimeError, "model failed"):
+                runner.run(story)
+            self.assertTrue(store.directory.is_dir())
+            self.assertIn("Opening text.", store.transcript_path.read_text(encoding="utf-8"))
+            self.assertEqual("failed", store.read_manifest()["status"])
+            self.assertIn("run_failed", [event["type"] for event in store.events()])
+
+    def test_process_termination_stops_after_annotating_final_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = FakeRoles()
+            original_call = roles.call
+
+            def nonterminal(role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+                if role == "annotation":
+                    return dict(ANNOTATION)
+                return original_call(role, data, schema, generation, turn_id=turn_id, decision_id=decision_id, version=version)
+
+            roles.call = nonterminal
+            runner = GameRunner(
+                config=self._config(), store=store, session=FakeSession("terminated"), roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None,
+            )
+            self.assertEqual("interpreter_terminated", runner.run(story))
+            self.assertEqual(2, len(store.turns()))
+
+    def test_create_run_manifest_hashes_game_and_prompts_and_disables_reflection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture story", encoding="utf-8")
+            prompts = Path(__file__).resolve().parents[1] / "prompts"
+            store, runner = create_run(
+                game_path=story,
+                config=self._config(),
+                runs_root=root / "runs",
+                prompts_path=prompts,
+                checkpoint=ConsoleCheckpoint(False),
+            )
+            try:
+                manifest = store.read_manifest()
+                self.assertEqual("z5", manifest["game"]["format"])
+                self.assertEqual(64, len(manifest["game"]["sha256"]))
+                self.assertEqual(64, len(manifest["prompts"]["annotation"]["sha256"]))
+                self.assertFalse(manifest["features"]["per_run_reflection"])
+            finally:
+                runner.retrieval.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

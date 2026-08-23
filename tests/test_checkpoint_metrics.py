@@ -1,0 +1,44 @@
+from __future__ import annotations
+
+from pathlib import Path
+from contextlib import redirect_stdout
+import io
+import tempfile
+import unittest
+
+from hegelplayer.checkpoint import ConsoleCheckpoint
+from hegelplayer.interpreter import InterpreterInput
+from hegelplayer.metrics import derive_metrics
+from tests.helpers import make_store
+
+
+class CheckpointMetricsTests(unittest.TestCase):
+    def test_checkpoint_preserves_exact_comment_proposal_override_and_actual(self) -> None:
+        answers = iter(["  Try the other wording.  ", "open red door"])
+        checkpoint = ConsoleCheckpoint(True, lambda prompt: next(answers))
+        with redirect_stdout(io.StringIO()):
+            result = checkpoint.review(InterpreterInput("open door"))
+        self.assertEqual("  Try the other wording.  ", result.comment)
+        self.assertEqual("open door", result.model_proposed_input.text)
+        self.assertEqual("open red door", result.override_input.text)
+        self.assertEqual("open red door", result.actual_input.text)
+
+    def test_metrics_are_derived_from_events(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.append_event("model_call_completed", {"role": "annotation", "total_tokens": 12, "duration_seconds": 0.5})
+            checkpoint = {
+                "comment": "help", "override_input": {"kind": "line", "text": "look"},
+                "model_proposed_input": {"kind": "line", "text": "wait"}, "actual_input": {"kind": "line", "text": "look"},
+            }
+            store.append_event("human_checkpoint", checkpoint)
+            for _ in range(2):
+                store.append_event("command_executed", {"input": {"kind": "line", "text": "look"}})
+            metrics = derive_metrics(store)
+            self.assertEqual(1, metrics["human_overrides"])
+            self.assertEqual(1, metrics["consecutive_exact_command_repeats"])
+            self.assertEqual(12, metrics["reported_total_tokens"])
+
+
+if __name__ == "__main__":
+    unittest.main()
