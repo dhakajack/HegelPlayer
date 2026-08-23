@@ -7,7 +7,13 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.config import InterpreterConfig
-from hegelplayer.interpreter import InterpreterError, InterpreterInput, SubprocessRunner, TmuxDfrotzSession
+from hegelplayer.interpreter import (
+    InterpreterError,
+    InterpreterInput,
+    ReadOnlyTmuxClientError,
+    SubprocessRunner,
+    TmuxDfrotzSession,
+)
 
 
 def completed(code: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
@@ -43,7 +49,7 @@ class InterpreterTests(unittest.TestCase):
         after = initial + "; $(touch /tmp/nope)\nNothing happens.\n>"
         runner = FakeRunner([
             completed(1), completed(), completed(), completed(stdout=initial), completed(), completed(stdout="0"),
-            completed(), completed(), completed(stdout=after), completed(), completed(stdout="0"),
+            completed(stdout=""), completed(), completed(), completed(stdout=after), completed(), completed(stdout="0"),
             completed(), completed(),
         ])
         with tempfile.TemporaryDirectory() as temporary, patch("hegelplayer.interpreter.shutil.which", return_value="/bin/tool"):
@@ -53,9 +59,30 @@ class InterpreterTests(unittest.TestCase):
             session.start(story)
             response = session.submit(InterpreterInput("; $(touch /tmp/nope)"))
             session.close()
-        send_call = runner.calls[6]
+        send_call = runner.calls[7]
         self.assertEqual(["tmux", "send-keys", "-t", "test-session", "-l", "--", "; $(touch /tmp/nope)"], send_call)
         self.assertEqual("Nothing happens.", response.text)
+
+    def test_read_only_attached_client_is_reported_before_send_keys(self) -> None:
+        runner = FakeRunner([completed(stdout="/dev/ttys006|attached,ignore-size,read-only,UTF-8\n")])
+        session = TmuxDfrotzSession(InterpreterConfig(), "game-session", runner)
+        session._opened = True
+        with self.assertRaisesRegex(ReadOnlyTmuxClientError, "without -r") as caught:
+            session.submit(InterpreterInput("look"))
+        self.assertEqual(("/dev/ttys006",), caught.exception.clients)
+        self.assertEqual("list-clients", runner.calls[0][1])
+
+    def test_read_only_client_race_is_translated_from_send_keys_error(self) -> None:
+        runner = FakeRunner([
+            completed(stdout=""),
+            completed(1, stderr="client is read-only"),
+            completed(stdout="/dev/ttys007|attached,ignore-size,read-only\n"),
+        ])
+        session = TmuxDfrotzSession(InterpreterConfig(), "game-session", runner)
+        session._opened = True
+        with self.assertRaises(ReadOnlyTmuxClientError) as caught:
+            session.submit(InterpreterInput("look"))
+        self.assertEqual(("/dev/ttys007",), caught.exception.clients)
 
     def test_input_validator_rejects_control_characters_and_arbitrary_keys(self) -> None:
         with self.assertRaises(InterpreterError):

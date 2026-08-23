@@ -19,6 +19,20 @@ class InterpreterError(RuntimeError):
     """The interpreter session could not be safely created or used."""
 
 
+class ReadOnlyTmuxClientError(InterpreterError):
+    """A read-only viewer prevents tmux from accepting pane input."""
+
+    def __init__(self, session_name: str, clients: tuple[str, ...]) -> None:
+        self.session_name = session_name
+        self.clients = clients
+        names = ", ".join(clients)
+        super().__init__(
+            f"read-only tmux client(s) block input to {session_name}: {names}. "
+            "Detach them and use 'tmux attach -f ignore-size -t "
+            f"{session_name}' instead (without -r)."
+        )
+
+
 @dataclass(frozen=True)
 class InterpreterInput:
     text: str
@@ -109,12 +123,21 @@ class TmuxDfrotzSession:
     def submit(self, value: InterpreterInput) -> InterpreterOutput:
         self._require_open()
         value.validate()
-        if value.kind == "line":
-            self._run(["tmux", "send-keys", "-t", self.session_name, "-l", "--", value.text], "send literal input")
-            self._run(["tmux", "send-keys", "-t", self.session_name, "Enter"], "submit input")
-        else:
-            key = "Space" if value.text == "SPACE" else value.text.title()
-            self._run(["tmux", "send-keys", "-t", self.session_name, key], "send constrained key input")
+        read_only_clients = self._read_only_clients()
+        if read_only_clients:
+            raise ReadOnlyTmuxClientError(self.session_name, read_only_clients)
+        try:
+            if value.kind == "line":
+                self._run(["tmux", "send-keys", "-t", self.session_name, "-l", "--", value.text], "send literal input")
+                self._run(["tmux", "send-keys", "-t", self.session_name, "Enter"], "submit input")
+            else:
+                key = "Space" if value.text == "SPACE" else value.text.title()
+                self._run(["tmux", "send-keys", "-t", self.session_name, key], "send constrained key input")
+        except InterpreterError as error:
+            if "client is read-only" not in str(error).casefold():
+                raise
+            clients = self._read_only_clients() or ("<unknown-read-only-client>",)
+            raise ReadOnlyTmuxClientError(self.session_name, clients) from error
         return self._read_new(allow_quiet=True, command=value.text if value.kind == "line" else None)
 
     def is_alive(self) -> bool:
@@ -197,6 +220,26 @@ class TmuxDfrotzSession:
     def _pane_dead(self) -> bool:
         result = self.runner.run(["tmux", "display-message", "-p", "-t", self.session_name, "#{pane_dead}"])
         return result.returncode == 0 and result.stdout.strip() == "1"
+
+    def _read_only_clients(self) -> tuple[str, ...]:
+        result = self.runner.run(
+            [
+                "tmux",
+                "list-clients",
+                "-t",
+                self.session_name,
+                "-F",
+                "#{client_name}|#{client_flags}",
+            ]
+        )
+        if result.returncode != 0:
+            return ()
+        clients = []
+        for line in result.stdout.splitlines():
+            name, separator, flags = line.partition("|")
+            if separator and "read-only" in {flag.strip() for flag in flags.split(",")}:
+                clients.append(name or "<unnamed-client>")
+        return tuple(clients)
 
     def _run(self, args: Sequence[str], action: str) -> subprocess.CompletedProcess[str]:
         result = self.runner.run(args)

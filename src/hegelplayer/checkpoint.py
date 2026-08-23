@@ -46,10 +46,15 @@ class ConsoleCheckpoint:
         actual.validate()
         return CheckpointResult(proposed, comment, override, actual, True)
 
+    def wait_for_viewer_detach(self, message: str) -> None:
+        """Pause an interactive run so a blocking read-only viewer can detach."""
+        if not self.enabled:
+            raise RuntimeError(message)
+        self.input_function(message)
+
     @staticmethod
     def _parse_override(value: str) -> InterpreterInput:
         key = value.strip().upper()
         if key in {"[SPACE]", "[ENTER]"}:
             return InterpreterInput(key[1:-1], "key")
         return InterpreterInput(value, "line")
-

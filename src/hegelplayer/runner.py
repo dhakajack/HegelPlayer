@@ -19,7 +19,7 @@ from .config import AppConfig
 from .context import ContextBuilder
 from .decision import DecisionEngine, create_engine
 from .hypotheses import HypothesisError, HypothesisManager
-from .interpreter import InterpreterInput, InterpreterSession, TmuxDfrotzSession
+from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClientError, TmuxDfrotzSession
 from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
 from .retrieval import RetrievalIndex, RetrievalResult
@@ -80,7 +80,8 @@ class GameRunner:
             if isinstance(session_name, str) and session_name:
                 self.output_function(
                     f"Interpreter tmux session: {session_name}\n"
-                    f"Attach read-only from another terminal: tmux attach -r -t {session_name}"
+                    f"Optional viewer: tmux attach -f ignore-size -t {session_name}\n"
+                    "Do not use attach -r: tmux read-only clients block automated input."
                 )
             pending_command: InterpreterInput | None = None
             pending_output = opening.text
@@ -175,7 +176,23 @@ class GameRunner:
                     turn_id=turn_id + 1,
                     decision_id=decision_id,
                 )
-                response = self.session.submit(reviewed.actual_input)
+                try:
+                    response = self.session.submit(reviewed.actual_input)
+                except ReadOnlyTmuxClientError as error:
+                    self.store.append_event(
+                        "command_dispatch_blocked",
+                        {"reason": "read_only_tmux_client", "clients": list(error.clients)},
+                        turn_id=turn_id + 1,
+                        decision_id=decision_id,
+                    )
+                    self.output_function(
+                        f"\nInput is paused: {error}\n"
+                        "Detach the viewer with Ctrl-B then D."
+                    )
+                    self.checkpoint.wait_for_viewer_detach(
+                        "After detaching the read-only viewer, press Enter here to retry: "
+                    )
+                    response = self.session.submit(reviewed.actual_input)
                 self.store.append_event(
                     "command_executed",
                     {

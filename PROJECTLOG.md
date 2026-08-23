@@ -30,4 +30,12 @@ The first user-run turn exposed an observability gap: interpreter output was per
 
 ## 2026-08-23 — Read-only tmux client isolation
 
-A run reached the human checkpoint but `send-keys` failed with `client is read-only`. Tmux command processes can inherit `TMUX`/`TMUX_PANE` from a read-only attached client and are then prohibited from modifying even an explicitly targeted game session. The default command runner now removes those client-identity variables for every tmux subprocess while preserving `TMUX_TMPDIR`. HegelPlayer therefore connects as an independent command client, and the separately printed read-only attach command remains safe for observation.
+A run reached the human checkpoint but `send-keys` failed with `client is read-only`. Tmux command processes can inherit `TMUX`/`TMUX_PANE` from the client in which HegelPlayer was launched. The default command runner now removes those client-identity variables for every tmux subprocess while preserving `TMUX_TMPDIR`, solving that launch-context case. At this point the separate read-only viewer was incorrectly believed to be safe; the next entry records the reproduced correction.
+
+## 2026-08-23 — Attached read-only client correction
+
+The environment-isolation fix was insufficient when a second terminal was actively attached with `tmux attach -r`. Reproducing the exact two-client setup on tmux 3.7b established that an external `send-keys` command is still rejected while that read-only client is present. The viewer guidance now uses a normal client with the `ignore-size` flag and explicitly prohibits `-r`.
+
+Before dispatch, the interpreter now lists clients for its session and raises a typed error containing every read-only client name. Interactive runs retain the selected command, record a `command_dispatch_blocked` event, explain how to detach, pause for confirmation, and retry the identical validated input once. Noninteractive runs fail with the actionable error rather than waiting for input.
+
+Verification now has 29 passing tests, including proactive detection, dispatch-race translation, and interactive recovery. A real two-client tmux reproduction confirmed that `attach -r` blocks external input and that `attach -f ignore-size` permits it. The temporary reproduction session and clients were removed afterward.

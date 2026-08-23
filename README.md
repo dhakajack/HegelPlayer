@@ -53,10 +53,14 @@ For each opening or command response, HegelPlayer appends the exact output, perf
 The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
 
 ```sh
-tmux attach -r -t <printed-session-name>
+tmux attach -f ignore-size -t <printed-session-name>
 ```
 
-Controller subprocesses deliberately discard inherited `TMUX` and `TMUX_PANE` client identities. This keeps literal input submission working if HegelPlayer was launched from tmux or while another client is attached read-only; `TMUX_TMPDIR` remains available for socket-directory selection.
+Do not attach with `-r`. In current tmux, a read-only client attached to the game session causes external `send-keys` commands to fail too. The printed viewer command uses `ignore-size` without read-only mode, so it does not resize the game pane but can technically send input; use it only for viewing and detach with `Ctrl-B`, then `D`.
+
+If a read-only client is nevertheless attached when HegelPlayer dispatches a command, the run records the blocked dispatch, pauses without discarding the model proposal or human override, and asks you to detach the viewer before retrying the same literal input.
+
+Controller subprocesses also discard inherited `TMUX` and `TMUX_PANE` client identities while preserving `TMUX_TMPDIR`. This handles the separate case where HegelPlayer itself was launched from tmux.
 
 One-shot makes one decision call. Critique/revise makes a proposal and one combined critique/revision call. Full Hegel makes exactly thesis, antithesis, and synthesis calls; recursive recycling is rejected by configuration.
 

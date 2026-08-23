@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from contextlib import redirect_stdout
+import io
 from pathlib import Path
 import tempfile
 import unittest
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import AppConfig, ModelConfig, RunConfig
-from hegelplayer.interpreter import InterpreterInput, InterpreterOutput
+from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.runner import GameRunner
 from hegelplayer.runner import create_run
 from tests.helpers import make_store
@@ -44,6 +46,18 @@ class FakeSession:
 
     def close(self):
         self.closed = True
+
+
+class BlockingOnceSession(FakeSession):
+    def __init__(self):
+        super().__init__()
+        self.blocked = False
+
+    def submit(self, value):
+        if not self.blocked:
+            self.blocked = True
+            raise ReadOnlyTmuxClientError(self.session_name, ("/dev/ttys006",))
+        return super().submit(value)
 
 
 class FakeRoles:
@@ -89,7 +103,8 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse((store.directory / "reflection.md").exists())
             self.assertEqual("terminal", store.read_manifest()["status"])
             self.assertEqual([], store.verify())
-            self.assertIn("tmux attach -r -t fake-game-session", displayed[0])
+            self.assertIn("tmux attach -f ignore-size -t fake-game-session", displayed[0])
+            self.assertIn("Do not use attach -r", displayed[0])
             self.assertTrue(any("Opening text." in item for item in displayed))
             self.assertTrue(any("You have won." in item for item in displayed))
 
@@ -153,6 +168,31 @@ class RunnerTests(unittest.TestCase):
                 self.assertFalse(manifest["features"]["per_run_reflection"])
             finally:
                 runner.retrieval.close()
+
+    def test_interactive_run_pauses_and_retries_same_command_after_viewer_detaches(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            answers = iter(["", "", ""])
+            checkpoint = ConsoleCheckpoint(True, lambda prompt: next(answers))
+            displayed = []
+            runner = GameRunner(
+                config=replace(self._config(), run=RunConfig(max_turns=5, human_checkpoint=True)),
+                store=store,
+                session=BlockingOnceSession(),
+                roles=FakeRoles(),
+                checkpoint=checkpoint,
+                runtime=None,
+                output_function=displayed.append,
+            )
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual("terminal", runner.run(story))
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("command_dispatch_blocked", event_types)
+            self.assertEqual(1, event_types.count("command_executed"))
+            self.assertTrue(any("Detach the viewer" in item for item in displayed))
 
 
 if __name__ == "__main__":
