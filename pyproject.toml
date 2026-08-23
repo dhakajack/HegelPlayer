@@ -13,10 +13,10 @@ dependencies = []
 hegel-play = "hegelplayer.cli:main"
 hegel-rebuild-index = "hegelplayer.cli:rebuild_index_main"
 hegel-metrics = "hegelplayer.cli:metrics_main"
+hegel-report = "hegelplayer.cli:report_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 hegelplayer = ["py.typed"]
-

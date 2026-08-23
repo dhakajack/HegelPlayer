@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import AppConfig, ModelConfig, RunConfig
@@ -127,6 +128,8 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("Opening text.", store.transcript_path.read_text(encoding="utf-8"))
             self.assertIn("You have won.", store.transcript_path.read_text(encoding="utf-8"))
             self.assertFalse((store.directory / "reflection.md").exists())
+            self.assertTrue(store.mechanics_path.is_file())
+            self.assertIn("Manifest status: terminal", store.mechanics_path.read_text(encoding="utf-8"))
             self.assertEqual("terminal", store.read_manifest()["status"])
             self.assertEqual([], store.verify())
             self.assertIn("tmux attach -f ignore-size -t fake-game-session", displayed[0])
@@ -153,6 +156,8 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("Opening text.", store.transcript_path.read_text(encoding="utf-8"))
             self.assertEqual("failed", store.read_manifest()["status"])
             self.assertIn("run_failed", [event["type"] for event in store.events()])
+            self.assertTrue(store.mechanics_path.is_file())
+            self.assertIn("Manifest status: failed", store.mechanics_path.read_text(encoding="utf-8"))
 
     def test_process_termination_stops_after_annotating_final_output(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -246,6 +251,12 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("z5", manifest["game"]["format"])
                 self.assertEqual(64, len(manifest["game"]["sha256"]))
                 self.assertEqual(64, len(manifest["prompts"]["annotation"]["sha256"]))
+                snapshot = store.directory / manifest["prompts"]["annotation"]["snapshot"]
+                self.assertTrue(snapshot.is_file())
+                self.assertEqual(
+                    (prompts / manifest["prompts"]["annotation"]["filename"]).read_text(encoding="utf-8"),
+                    snapshot.read_text(encoding="utf-8"),
+                )
                 self.assertFalse(manifest["features"]["per_run_reflection"])
             finally:
                 runner.retrieval.close()
@@ -274,6 +285,50 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("command_dispatch_blocked", event_types)
             self.assertEqual(1, event_types.count("command_executed"))
             self.assertTrue(any("Detach the viewer" in item for item in displayed))
+
+    def test_report_failure_warns_without_changing_status_or_masking_error(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            displayed = []
+            runner = GameRunner(
+                config=self._config(), store=store, session=FakeSession(), roles=FakeRoles(),
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=displayed.append,
+            )
+            with patch("hegelplayer.runner.write_mechanics_report", side_effect=OSError("disk full")):
+                self.assertEqual("terminal", runner.run(story))
+            self.assertEqual("terminal", store.read_manifest()["status"])
+            self.assertTrue(any("hegel-report" in value and "disk full" in value for value in displayed))
+
+            failed_store = make_store(root / "failed-runs", "failed")
+            failed_runner = GameRunner(
+                config=self._config(), store=failed_store, session=FakeSession(), roles=FakeRoles(fail=True),
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            with patch("hegelplayer.runner.write_mechanics_report", side_effect=OSError("disk full")):
+                with self.assertRaisesRegex(RuntimeError, "model failed"):
+                    failed_runner.run(story)
+            self.assertEqual("failed", failed_store.read_manifest()["status"])
+
+    def test_interrupted_run_gets_a_terminal_report(self) -> None:
+        class InterruptingSession(FakeSession):
+            def start(self, game_path):
+                raise KeyboardInterrupt
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            runner = GameRunner(
+                config=self._config(), store=store, session=InterruptingSession(), roles=FakeRoles(),
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("interrupted", runner.run(story))
+            self.assertTrue(store.mechanics_path.is_file())
+            self.assertIn("Manifest status: interrupted", store.mechanics_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

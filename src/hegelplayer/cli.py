@@ -9,6 +9,7 @@ import sys
 
 from .config import ConfigError, load_config
 from .metrics import derive_metrics
+from .report import write_mechanics_report
 from .retrieval import RetrievalIndex
 from .runner import create_run
 from .store import RunStore
@@ -80,6 +81,28 @@ def metrics_main() -> int:
         return 0
     except (OSError, RuntimeError, ValueError) as error:
         print(f"hegel-metrics: {error}", file=sys.stderr)
+        return 1
+
+
+def report_main() -> int:
+    parser = argparse.ArgumentParser(description="Generate a deterministic mechanics chronicle for one run.")
+    parser.add_argument("run_directory", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--prompts",
+        type=Path,
+        default=Path("prompts"),
+        help="Verified fallback prompt directory for older runs without snapshots.",
+    )
+    args = parser.parse_args()
+    try:
+        store = RunStore(args.run_directory.resolve())
+        output = args.output.resolve() if args.output is not None else store.mechanics_path
+        path = write_mechanics_report(store, output, args.prompts.resolve())
+        print(json.dumps({"run_id": store.run_id, "report": str(path)}, indent=2))
+        return 0
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"hegel-report: {error}", file=sys.stderr)
         return 1
 
 

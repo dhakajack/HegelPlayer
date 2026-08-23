@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+from contextlib import redirect_stdout
+
+from hegelplayer.config import RetrievalConfig
+from hegelplayer.cli import report_main
+from hegelplayer.report import capture_run_snapshot, render_mechanics_report, write_mechanics_report
+from hegelplayer.retrieval import RetrievalIndex
+from hegelplayer.store import atomic_write_json
+from tests.helpers import make_store
+
+
+ANNOTATION = {
+    "schema_version": "turn-annotation-v1",
+    "location_label": "Hall",
+    "entities": ["wallet"],
+    "npcs": [],
+    "interaction_mode": "normal",
+    "outcome": "informational",
+    "observations": ["A name is visible."],
+    "apparent_state_changes": [],
+    "hypothesis_relevance": [],
+}
+
+
+class ReportTests(unittest.TestCase):
+    def _populated_store(self, root: Path):
+        store = make_store(root)
+        hostile = "Wallet contents.\n```md\n</details><script>bad()</script>\n```"
+        store.append_event("run_started", {"game_path": "/ignored/story.z5"})
+        store.record_game_output(turn_id=0, command=None, command_kind=None, output=hostile)
+        store.append_event(
+            "model_call_completed",
+            {
+                "role": "annotation", "attempt": 1, "max_attempts": 2,
+                "prompt_sha256": "abc", "input": {"turn": {"output": hostile}},
+                "parsed_response": ANNOTATION, "raw_response": json.dumps(ANNOTATION),
+                "duration_seconds": 0.2, "prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+            },
+            turn_id=0,
+        )
+        store.append_event(
+            "turn_annotation",
+            {"annotation": ANNOTATION, "source_output_sha256": store.turns()[0].output_sha256, "degraded": False},
+            turn_id=0,
+        )
+        store.append_event(
+            "retrieval_performed",
+            {"enabled": True, "query_terms": ["wallet"], "candidates": [], "selected": [],
+             "exclusions": [], "characters_used": 0, "budget": {"max_turns": 4, "max_characters": 1000}},
+            turn_id=0,
+        )
+        store.append_event(
+            "hypothesis_created",
+            {"hypothesis": {"id": "H0001", "statement": "The wallet identifies the protagonist.",
+             "created_turn_id": 0, "status": "active", "evidence_turn_ids": [0], "history": []}},
+            turn_id=0,
+            decision_id="D0000",
+        )
+        decision = {
+            "intent": "Learn the protagonist's identity.", "evidence": [{"turn_id": 0, "claim": "wallet"}],
+            "expected_consequence": "The game describes identifying contents.", "repeat_justification": None,
+            "input": {"kind": "line", "text": "examine wallet"}, "hypothesis_operations": [],
+        }
+        store.append_event("player_proposal", {"mode": "one_shot", "decision": decision, "final": True}, turn_id=0, decision_id="D0000")
+        store.append_event("human_checkpoint", {"model_proposed_input": decision["input"], "comment": None,
+                           "override_input": None, "actual_input": decision["input"]}, turn_id=0, decision_id="D0000")
+        store.append_event("command_executed", {"input": decision["input"], "ready_reason": "prompt"}, turn_id=1, decision_id="D0000")
+        store.append_event("future_event", {"opaque": hostile}, turn_id=0)
+        index = RetrievalIndex(store.retrieval_path, RetrievalConfig())
+        index.rebuild(store)
+        index.close()
+        return store
+
+    def test_deterministic_complete_chronicle_escapes_untrusted_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = self._populated_store(Path(temporary))
+            first = render_mechanics_report(capture_run_snapshot(store))
+            second = render_mechanics_report(capture_run_snapshot(store))
+            self.assertEqual(first, second)
+            self.assertIn("Manifest status: created", first)
+            self.assertIn("Point-in-time active-run snapshot", first)
+            self.assertIn("Exact model input/context", first)
+            self.assertIn("Post-turn active hypotheses", first)
+            self.assertIn("H0001", first)
+            self.assertIn("future_event", first)
+            self.assertIn("Complete event data", first)
+            self.assertIn("SQLite comparison: **match**", first)
+            self.assertNotIn("<script>bad()", first)
+            self.assertIn("&lt;script&gt;bad()&lt;/script&gt;", first)
+            self.assertIn("```md", first)
+
+    def test_prompt_snapshot_and_verified_old_run_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            store = make_store(root / "runs")
+            text = "Exact role prompt.\n"
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            manifest = store.read_manifest()
+            manifest["prompts"] = {
+                "one-shot": {"filename": "one-shot-v1.system.txt", "version": "v1", "sha256": digest,
+                             "snapshot": "prompts/one-shot-v1.system.txt"}
+            }
+            atomic_write_json(store.manifest_path, manifest)
+            snapshot_path = store.directory / "prompts" / "one-shot-v1.system.txt"
+            snapshot_path.parent.mkdir()
+            snapshot_path.write_text(text, encoding="utf-8")
+            evidence = capture_run_snapshot(store).prompts[0]
+            self.assertEqual(text, evidence.text)
+            self.assertEqual("SHA-256 match", evidence.verification)
+
+            snapshot_path.unlink()
+            manifest = store.read_manifest()
+            del manifest["prompts"]["one-shot"]["snapshot"]
+            atomic_write_json(store.manifest_path, manifest)
+            fallback = root / "old-prompts"
+            fallback.mkdir()
+            (fallback / "one-shot-v1.system.txt").write_text(text, encoding="utf-8")
+            evidence = capture_run_snapshot(store, fallback).prompts[0]
+            self.assertIn("verified fallback", evidence.source)
+            (fallback / "one-shot-v1.system.txt").write_text("changed", encoding="utf-8")
+            evidence = capture_run_snapshot(store, fallback).prompts[0]
+            self.assertIsNone(evidence.text)
+            self.assertIn("hash mismatch", evidence.verification)
+
+    def test_sqlite_match_mismatch_missing_and_absent(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            store = self._populated_store(root)
+            self.assertEqual("match", capture_run_snapshot(store).index_verification[0]["status"])
+            connection = sqlite3.connect(store.retrieval_path)
+            connection.execute("UPDATE turns SET outcome = 'blocked' WHERE turn_id = 0")
+            connection.commit()
+            connection.close()
+            self.assertEqual("mismatch", capture_run_snapshot(store).index_verification[0]["status"])
+            connection = sqlite3.connect(store.retrieval_path)
+            connection.execute("DELETE FROM turn_fts WHERE rowid = 0")
+            connection.commit()
+            connection.close()
+            self.assertEqual("missing row", capture_run_snapshot(store).index_verification[0]["status"])
+            store.retrieval_path.unlink()
+            snapshot = capture_run_snapshot(store)
+            self.assertEqual("verification unavailable", snapshot.index_verification[0]["status"])
+            self.assertIn("index absent", snapshot.index_note)
+
+    def test_locked_index_is_best_effort_and_cli_supports_custom_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            store = self._populated_store(root)
+            connection = sqlite3.connect(store.retrieval_path)
+            connection.execute("BEGIN EXCLUSIVE")
+            try:
+                snapshot = capture_run_snapshot(store)
+                self.assertEqual("verification unavailable", snapshot.index_verification[0]["status"])
+                self.assertIn("unavailable", snapshot.index_note)
+            finally:
+                connection.rollback()
+                connection.close()
+
+            output = root / "custom.md"
+            stdout = __import__("io").StringIO()
+            with patch("sys.argv", ["hegel-report", str(store.directory), "--output", str(output)]):
+                with redirect_stdout(stdout):
+                    self.assertEqual(0, report_main())
+            self.assertTrue(output.is_file())
+            self.assertEqual(str(output.resolve()), json.loads(stdout.getvalue())["report"])
+
+    def test_atomic_output_replaces_existing_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = self._populated_store(Path(temporary))
+            store.mechanics_path.write_text("old", encoding="utf-8")
+            path = write_mechanics_report(store)
+            self.assertEqual(store.mechanics_path, path)
+            self.assertTrue(path.read_text(encoding="utf-8").startswith("# HegelPlayer"))
+            self.assertEqual([], list(store.directory.glob(".mechanics.md.*.tmp")))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,9 +22,10 @@ from .hypotheses import HypothesisError, HypothesisManager
 from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClientError, TmuxDfrotzSession
 from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
+from .report import write_mechanics_report
 from .retrieval import RetrievalIndex, RetrievalResult
 from .repetition import RepeatGuard
-from .store import RunStore, TurnRecord, utc_now
+from .store import RunStore, TurnRecord, atomic_write_text, utc_now
 
 
 class RunError(RuntimeError):
@@ -243,6 +244,14 @@ class GameRunner:
             self.retrieval.close()
             self.store.append_event("run_ended", {"status": status})
             self.store.update_manifest(status=status, ended_at_utc=utc_now())
+            try:
+                report_path = write_mechanics_report(self.store)
+                self.output_function(f"Mechanics chronicle: {report_path}")
+            except Exception as report_error:
+                self.output_function(
+                    f"WARNING: mechanics report could not be generated: {report_error}\n"
+                    f"Regenerate it with: hegel-report {self.store.directory}"
+                )
 
     def _show_decision_stage(self, decision_id: str, stage: str, payload: Mapping[str, Any]) -> None:
         self.output_function(format_decision_stage(decision_id, stage, payload))
@@ -299,9 +308,11 @@ def create_run(
     if not game.is_file():
         raise RunError(f"game file does not exist: {game}")
     run_id = _run_id(game)
-    prompts = PromptRepository(prompts_path.resolve())
-    manifest = _manifest(run_id, game, config, prompts)
+    source_prompts = PromptRepository(prompts_path.resolve())
+    manifest = _manifest(run_id, game, config, source_prompts)
     store = RunStore.create(runs_root.resolve(), run_id, manifest)
+    _snapshot_prompts(store, source_prompts, manifest["prompts"])
+    prompts = PromptRepository(store.directory / "prompts")
     client = OpenAICompatibleClient(config.model.base_url, config.model.model_id, config.model.timeout_seconds)
     roles = ModelRoleRunner(client, prompts, store)
     session_name = f"hegel-{re.sub(r'[^a-z0-9-]', '-', run_id.casefold())[-60:]}"
@@ -325,7 +336,12 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
     elif config.run.decision_mode == "full_hegel":
         roles = {"annotation", "thesis", "antithesis", "synthesis"}
     prompt_data = {
-        role: {"version": "v1", "sha256": prompt.sha256, "filename": prompt.path.name}
+        role: {
+            "version": "v1",
+            "sha256": prompt.sha256,
+            "filename": prompt.path.name,
+            "snapshot": f"prompts/{prompt.path.name}",
+        }
         for role in sorted(roles)
         for prompt in [prompts.load(role)]
     }
@@ -379,6 +395,18 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         "hegelplayer": {"version": __version__, "git_commit": git_commit, "git_dirty": git_dirty},
         "host": {"platform": os.uname().sysname + " " + os.uname().release, "python_version": _python_version()},
     }
+
+
+def _snapshot_prompts(
+    store: RunStore,
+    source: PromptRepository,
+    metadata: Mapping[str, Mapping[str, Any]],
+) -> None:
+    for role, item in metadata.items():
+        version = str(item.get("version", "v1"))
+        prompt = source.load(role, version)
+        destination = store.directory / str(item["snapshot"])
+        atomic_write_text(destination, prompt.text)
 
 
 def _run_id(game: Path) -> str:
