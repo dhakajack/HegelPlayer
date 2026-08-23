@@ -88,6 +88,8 @@ class RepeatingRoles(FakeRoles):
         if role == "annotation":
             return dict(ANNOTATION)
         if role == "one-shot":
+            if isinstance(data, dict) and "repeat_repair" in data:
+                return {"resolution": "justify", "final_decision": dict(DECISION)}
             return dict(DECISION)
         raise AssertionError(role)
 

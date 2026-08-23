@@ -5,7 +5,15 @@ import tempfile
 import unittest
 
 from hegelplayer.config import ConfigError, load_config
-from hegelplayer.schemas import DECISION_SCHEMA, REVISION_SCHEMA, SYNTHESIS_SCHEMA, SchemaError, validate
+from hegelplayer.schemas import (
+    DECISION_SCHEMA,
+    REPEAT_REVISION_SCHEMA,
+    REPEAT_SYNTHESIS_SCHEMA,
+    REVISION_SCHEMA,
+    SYNTHESIS_SCHEMA,
+    SchemaError,
+    validate,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +112,45 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertEqual("null", create["properties"]["status"]["type"])
         self.assertEqual("set_status", set_status["properties"]["operation"]["const"])
         self.assertEqual("null", set_status["properties"]["statement"]["type"])
+
+    def test_nested_repeat_repairs_enforce_resolution_contract(self) -> None:
+        repeated = {
+            "intent": "Inspect.",
+            "evidence": [],
+            "expected_consequence": "The room may be described.",
+            "repeat_justification": None,
+            "input": {"kind": "line", "text": "look"},
+            "hypothesis_operations": [],
+        }
+        critique = {
+            "verdict": "revise", "identified_risk": "Repeated input.", "evidence": [],
+            "recommended_change": "Choose another command.",
+        }
+        context = {
+            "context": {"current_turn": {"turn_id": 2, "output": "Nothing changed."}},
+            "repeat_repair": {
+                "rejected_decision": repeated,
+                "assessment": {"latest_attempt_turn_id": 1},
+            },
+        }
+        with self.assertRaisesRegex(SchemaError, "must change the rejected input"):
+            validate(
+                {
+                    "resolution": "replace", "critique": critique,
+                    "final_decision": repeated,
+                },
+                REPEAT_REVISION_SCHEMA,
+                context=context,
+            )
+        with self.assertRaisesRegex(SchemaError, "must explain a justify resolution"):
+            validate(
+                {
+                    "resolution": "justify", "choice": "retain", "rationale": "Try again.",
+                    "final_decision": repeated,
+                },
+                REPEAT_SYNTHESIS_SCHEMA,
+                context=context,
+            )
 
 
 if __name__ == "__main__":

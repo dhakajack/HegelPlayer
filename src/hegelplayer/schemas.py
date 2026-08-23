@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from .repetition import normalize_input
+
 
 class SchemaError(ValueError):
     """A model response did not satisfy its local contract."""
@@ -155,6 +157,42 @@ SYNTHESIS_SCHEMA = strict_schema(
     ),
 )
 
+REPEAT_RESOLUTION = {
+    "type": "string",
+    "enum": ["replace", "justify"],
+    "description": "Replace the rejected command, or retain it with a valid newer-evidence justification.",
+}
+REPEAT_DECISION_SCHEMA = strict_schema(
+    "decision_repeat_repair_v1",
+    _strict_object(
+        {"resolution": REPEAT_RESOLUTION, "final_decision": DECISION_OBJECT},
+        ["resolution", "final_decision"],
+    ),
+)
+REPEAT_REVISION_SCHEMA = strict_schema(
+    "revision_repeat_repair_v1",
+    _strict_object(
+        {
+            "resolution": REPEAT_RESOLUTION,
+            "critique": CRITIQUE_OBJECT,
+            "final_decision": DECISION_OBJECT,
+        },
+        ["resolution", "critique", "final_decision"],
+    ),
+)
+REPEAT_SYNTHESIS_SCHEMA = strict_schema(
+    "synthesis_repeat_repair_v1",
+    _strict_object(
+        {
+            "resolution": REPEAT_RESOLUTION,
+            "choice": {"type": "string", "enum": ["retain", "adopt_critique", "new"]},
+            "rationale": {"type": "string", "maxLength": 300},
+            "final_decision": DECISION_OBJECT,
+        },
+        ["resolution", "choice", "rationale", "final_decision"],
+    ),
+)
+
 
 def validate(
     value: Any,
@@ -172,6 +210,13 @@ def validate(
         _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
     elif name == "synthesis_v1":
         _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
+    elif name in {
+        "decision_repeat_repair_v1",
+        "revision_repeat_repair_v1",
+        "synthesis_repeat_repair_v1",
+    }:
+        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
+        _validate_repeat_repair_semantics(value, context)
 
 
 def _validate_decision_semantics(
@@ -211,6 +256,78 @@ def _known_hypothesis_ids(value: Any) -> set[str]:
     elif isinstance(value, list):
         for item in value:
             result.update(_known_hypothesis_ids(item))
+    return result
+
+
+def _validate_repeat_repair_semantics(
+    response: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+) -> None:
+    if context is None:
+        raise SchemaError("repeat repair validation requires the supplied repair context")
+    repair = context.get("repeat_repair")
+    if not isinstance(repair, Mapping):
+        raise SchemaError("repeat repair response requires repeat_repair input")
+    rejected = repair.get("rejected_decision")
+    assessment = repair.get("assessment")
+    if not isinstance(rejected, Mapping) or not isinstance(assessment, Mapping):
+        raise SchemaError("repeat_repair input is missing its rejected decision or assessment")
+
+    final = response["final_decision"]
+    original_input = _normalized_input(rejected)
+    final_input = _normalized_input(final)
+    resolution = response["resolution"]
+    justification = final.get("repeat_justification")
+
+    if resolution == "replace":
+        if final_input == original_input:
+            raise SchemaError("$.final_decision must change the rejected input when resolution is replace")
+        if justification is not None:
+            raise SchemaError("$.final_decision.repeat_justification must be null when resolution is replace")
+        return
+
+    if final_input != original_input:
+        raise SchemaError("$.final_decision must retain the rejected input when resolution is justify")
+    if not isinstance(justification, str) or not justification.strip():
+        raise SchemaError("$.final_decision.repeat_justification must explain a justify resolution")
+    latest_turn_id = assessment.get("latest_attempt_turn_id")
+    if not isinstance(latest_turn_id, int):
+        raise SchemaError("repeat_repair assessment is missing latest_attempt_turn_id")
+
+    evidence_ids = {
+        item.get("turn_id")
+        for item in final.get("evidence", [])
+        if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+    }
+    supplied_ids = _supplied_turn_ids(context.get("context"))
+    if not any(turn_id > latest_turn_id and turn_id in supplied_ids for turn_id in evidence_ids):
+        raise SchemaError(
+            "$.final_decision.evidence must cite a supplied turn newer than the latest matching execution"
+        )
+
+
+def _normalized_input(decision: Mapping[str, Any]) -> tuple[str, str]:
+    value = decision.get("input")
+    if not isinstance(value, Mapping):
+        return "", ""
+    return normalize_input(str(value.get("kind") or ""), str(value.get("text") or ""))
+
+
+def _supplied_turn_ids(value: Any) -> set[int]:
+    if not isinstance(value, Mapping):
+        return set()
+    result: set[int] = set()
+    current = value.get("current_turn")
+    if isinstance(current, Mapping) and isinstance(current.get("turn_id"), int):
+        result.add(current["turn_id"])
+    for field in ("immediate_history", "retrieved_history"):
+        turns = value.get(field)
+        if isinstance(turns, list):
+            result.update(
+                turn["turn_id"]
+                for turn in turns
+                if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int)
+            )
     return result
 
 

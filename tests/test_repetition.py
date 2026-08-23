@@ -109,7 +109,7 @@ class RepetitionTests(unittest.TestCase):
         replacement = decision("north")
         scenarios = {
             "one_shot": (
-                {"one-shot": [repeat, replacement]},
+                {"one-shot": [repeat, {"resolution": "replace", "final_decision": replacement}]},
                 ["one-shot", "one-shot"],
             ),
             "critique_revise": (
@@ -117,7 +117,7 @@ class RepetitionTests(unittest.TestCase):
                     "proposal": [repeat],
                     "revision": [
                         {"critique": CRITIQUE, "final_decision": repeat},
-                        {"critique": CRITIQUE, "final_decision": replacement},
+                        {"resolution": "replace", "critique": CRITIQUE, "final_decision": replacement},
                     ],
                 },
                 ["proposal", "revision", "revision"],
@@ -128,7 +128,7 @@ class RepetitionTests(unittest.TestCase):
                     "antithesis": [CRITIQUE],
                     "synthesis": [
                         {"choice": "retain", "rationale": "Try it.", "final_decision": repeat},
-                        {"choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
+                        {"resolution": "replace", "choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
                     ],
                 },
                 ["thesis", "antithesis", "synthesis", "synthesis"],
@@ -167,7 +167,9 @@ class RepetitionTests(unittest.TestCase):
             store = make_store(Path(temporary))
             add_turn(store, 0, "look", "A plain room.")
             repeated = decision("look")
-            roles = ScriptedRoles({"one-shot": [repeated, repeated]})
+            roles = ScriptedRoles({
+                "one-shot": [repeated, {"resolution": "justify", "final_decision": repeated}]
+            })
             stages = []
             trace = create_engine(
                 "one_shot",
@@ -223,7 +225,9 @@ class RepetitionTests(unittest.TestCase):
             store = make_store(Path(temporary))
             add_turn(store, 0, "look", "A plain room.")
             repeated = decision("look")
-            roles = ScriptedRoles({"one-shot": [repeated, decision("north")]})
+            roles = ScriptedRoles({
+                "one-shot": [repeated, {"resolution": "replace", "final_decision": decision("north")}]
+            })
             current = store.turns()[0].as_context()
             create_engine("one_shot", roles, GenerationConfig(), store).decide(
                 {"current_turn": current}, turn_id=0, decision_id="D0000"

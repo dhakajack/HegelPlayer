@@ -8,7 +8,16 @@ from typing import Any, Callable, Mapping
 from .config import GenerationConfig
 from .model import ModelError, ModelRoleRunner
 from .repetition import RepeatAssessment, RepeatGuard
-from .schemas import CRITIQUE_SCHEMA, DECISION_SCHEMA, REVISION_SCHEMA, SYNTHESIS_SCHEMA, SchemaError
+from .schemas import (
+    CRITIQUE_SCHEMA,
+    DECISION_SCHEMA,
+    REPEAT_DECISION_SCHEMA,
+    REPEAT_REVISION_SCHEMA,
+    REPEAT_SYNTHESIS_SCHEMA,
+    REVISION_SCHEMA,
+    SYNTHESIS_SCHEMA,
+    SchemaError,
+)
 from .store import RunStore
 
 
@@ -164,7 +173,7 @@ class OneShotEngine(_BaseDecisionEngine):
             repair = self._repair_call(
                 "one-shot",
                 {"context": context, "repeat_repair": self._repair_input(context, decision, assessment)},
-                DECISION_SCHEMA,
+                REPEAT_DECISION_SCHEMA,
                 decision,
                 assessment,
                 stage="one-shot-repair",
@@ -172,9 +181,9 @@ class OneShotEngine(_BaseDecisionEngine):
                 decision_id=decision_id,
             )
             if repair is not None:
-                self.observer(decision_id, "repeat-repair", repair)
                 records.append(repair)
-                decision = repair
+                decision = repair["final_decision"]
+                self.observer(decision_id, "repeat-repair", decision)
                 assessment = self._assess(decision, stage="one-shot-repair", turn_id=turn_id, decision_id=decision_id)
                 self._finish_repair(assessment, decision, stage="one-shot-repair", turn_id=turn_id, decision_id=decision_id)
         else:
@@ -205,7 +214,7 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
             repaired_revision = self._repair_call(
                 "revision",
                 {**revision_input, "repeat_repair": self._repair_input(context, final, assessment)},
-                REVISION_SCHEMA,
+                REPEAT_REVISION_SCHEMA,
                 final,
                 assessment,
                 stage="revision-repair",
@@ -267,7 +276,7 @@ class FullHegelEngine(_BaseDecisionEngine):
             repaired_synthesis = self._repair_call(
                 "synthesis",
                 {**synthesis_input, "repeat_repair": self._repair_input(context, final, assessment)},
-                SYNTHESIS_SCHEMA,
+                REPEAT_SYNTHESIS_SCHEMA,
                 final,
                 assessment,
                 stage="synthesis-repair",
