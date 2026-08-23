@@ -35,6 +35,8 @@ manifest.json       reproducibility metadata and final run status
 events.jsonl        canonical append-only typed event log
 transcript.txt      human-readable raw command/output transcript
 retrieval.sqlite    rebuildable FTS5 index
+mechanics.md        derived chronological mechanics chronicle
+prompts/            exact immutable system prompts used by this run
 ```
 
 Story files and local run data are ignored by Git.
@@ -44,7 +46,15 @@ Derived indexes and metrics can be reconstructed or inspected independently:
 ```sh
 hegel-rebuild-index runs/<run-id>
 hegel-metrics runs/<run-id>
+hegel-report runs/<run-id>
+hegel-report runs/<run-id> --output /tmp/review.md
 ```
+
+`mechanics.md` is also generated automatically after every completed, maximum-turn, interrupted, or failed run. It interleaves raw game exchanges with annotation attempts, retrieval selection and complete selected turns, exact model contexts and responses, decision stages, repeat handling, hypothesis changes, checkpoints, command dispatch, lifecycle events, and a post-turn active-hypothesis snapshot. Complete payloads are retained in collapsible sections beneath readable summaries. Missing stages are stated explicitly.
+
+The chronicle is deterministic reporting, not reflection: it makes no model calls, contributes no behavioral memory, and can be deleted and regenerated from canonical artifacts. It also compares the canonical projection of each turn with `retrieval.sqlite` using a read-only connection. An active run can be reported as a point-in-time snapshot; its manifest status and final included event identify that it is incomplete.
+
+New runs snapshot their exact prompts under the run directory and record each snapshot path and hash in the manifest. For an older run without snapshots, `hegel-report --prompts PATH` embeds a prompt only when the file's SHA-256 matches the recorded hash. Otherwise the report marks the exact text unavailable.
 
 Metrics include retry and degraded-annotation counts, making transient structured-output failures visible across runs.
 They also distinguish adjacent repeats from recurrence anywhere in the run and report repeat proposals detected, justified, rejected, repaired, or left unresolved after the bounded repair.
@@ -102,6 +112,7 @@ At a checkpoint, `[SPACE]` and `[ENTER]` can be used as human key overrides. Com
 - `repetition.py` — exact repeat assessment and event-replayed loop-risk context
 - `runner.py` — lifecycle, checkpoint, command execution, and failure retention
 - `metrics.py` — event-derived run measurements
+- `report.py` — deterministic mechanics chronicle and read-only index verification
 
 ## Principles
 
@@ -113,6 +124,7 @@ At a checkpoint, `[SPACE]` and `[ENTER]` can be used as human key overrides. Com
 - Failed and interrupted runs are retained.
 - Prompt and feature changes are recorded so architectural effects can be compared.
 - Per-run reflection is not generated.
+- The mechanics chronicle is derived observability and never feeds decisions.
 
 ## Development
 
