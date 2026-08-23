@@ -1,0 +1,41 @@
+[run]
+decision_mode = "one_shot"
+max_turns = 100
+immediate_context_turns = 2
+human_checkpoint = true
+
+[features]
+retrieval = true
+hypotheses = true
+recycling = false
+
+[model]
+backend = "omlx"
+base_url = "http://127.0.0.1:8000/v1"
+model_id = "gemma-model-id"
+managed = true
+timeout_seconds = 600.0
+
+[model.annotation]
+temperature = 0.0
+max_tokens = 400
+
+[model.decision]
+temperature = 0.2
+max_tokens = 400
+
+[interpreter]
+backend = "tmux-dfrotz"
+dfrotz_path = "dfrotz"
+width = 100
+height = 40
+prompt_timeout_seconds = 30.0
+quiet_period_seconds = 0.25
+
+[retrieval]
+enabled = true
+max_turns = 6
+max_characters = 8000
+candidate_limit = 50
+same_location_soft_limit = 2
+
