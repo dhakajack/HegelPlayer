@@ -81,13 +81,9 @@ class RetrievalIndex:
         self.connection.commit()
 
     def index_turn(self, turn: TurnRecord) -> None:
-        annotation = dict(turn.annotation or {})
-        fields = {
-            "entities": " ".join(_strings(annotation.get("entities"))),
-            "npcs": " ".join(_strings(annotation.get("npcs"))),
-            "observations": " ".join(_strings(annotation.get("observations"))),
-            "state_changes": " ".join(_strings(annotation.get("apparent_state_changes"))),
-        }
+        projection = turn_index_projection(turn)
+        row = projection["turns"]
+        fields = projection["fts"]
         with self.connection:
             self.connection.execute(
                 """INSERT OR REPLACE INTO turns
@@ -95,15 +91,13 @@ class RetrievalIndex:
                     location_label, interaction_mode, outcome, annotation_json)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    turn.turn_id, turn.command, turn.command_kind, turn.output, turn.output_sha256, turn.timestamp_utc,
-                    annotation.get("location_label"), annotation.get("interaction_mode"), annotation.get("outcome"),
-                    json.dumps(annotation, ensure_ascii=False, sort_keys=True),
+                    *(row[name] for name in TURN_COLUMNS),
                 ),
             )
             self.connection.execute("DELETE FROM turn_fts WHERE rowid = ?", (turn.turn_id,))
             self.connection.execute(
                 "INSERT INTO turn_fts(rowid, command, output, entities, npcs, observations, state_changes) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (turn.turn_id, turn.command or "", turn.output, fields["entities"], fields["npcs"], fields["observations"], fields["state_changes"]),
+                (turn.turn_id, *(fields[name] for name in FTS_COLUMNS)),
             )
 
     def rebuild(self, store: RunStore) -> int:
@@ -206,6 +200,40 @@ class RetrievalIndex:
 
 def _strings(value: object) -> list[str]:
     return [str(item) for item in value] if isinstance(value, list) else []
+
+
+TURN_COLUMNS = (
+    "turn_id", "command", "command_kind", "output", "output_sha256", "timestamp_utc",
+    "location_label", "interaction_mode", "outcome", "annotation_json",
+)
+FTS_COLUMNS = ("command", "output", "entities", "npcs", "observations", "state_changes")
+
+
+def turn_index_projection(turn: TurnRecord) -> dict[str, dict[str, Any]]:
+    """Return the canonical, rebuildable SQLite row projected from one turn."""
+    annotation = dict(turn.annotation or {})
+    return {
+        "turns": {
+            "turn_id": turn.turn_id,
+            "command": turn.command,
+            "command_kind": turn.command_kind,
+            "output": turn.output,
+            "output_sha256": turn.output_sha256,
+            "timestamp_utc": turn.timestamp_utc,
+            "location_label": annotation.get("location_label"),
+            "interaction_mode": annotation.get("interaction_mode"),
+            "outcome": annotation.get("outcome"),
+            "annotation_json": json.dumps(annotation, ensure_ascii=False, sort_keys=True),
+        },
+        "fts": {
+            "command": turn.command or "",
+            "output": turn.output,
+            "entities": " ".join(_strings(annotation.get("entities"))),
+            "npcs": " ".join(_strings(annotation.get("npcs"))),
+            "observations": " ".join(_strings(annotation.get("observations"))),
+            "state_changes": " ".join(_strings(annotation.get("apparent_state_changes"))),
+        },
+    }
 
 
 def _tokens(value: str) -> list[str]:

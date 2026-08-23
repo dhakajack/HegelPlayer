@@ -24,10 +24,15 @@ def sha256_text(value: str) -> str:
 
 
 def atomic_write_json(path: Path, value: Mapping[str, Any]) -> None:
+    atomic_write_text(path, json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+
+def atomic_write_text(path: Path, value: str) -> None:
+    """Replace a UTF-8 text artifact without exposing a partial file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        temporary.write_text(value, encoding="utf-8")
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -64,6 +69,7 @@ class RunStore:
         self.events_path = directory / "events.jsonl"
         self.transcript_path = directory / "transcript.txt"
         self.retrieval_path = directory / "retrieval.sqlite"
+        self.mechanics_path = directory / "mechanics.md"
         self._sequence = self._last_sequence()
 
     @classmethod
@@ -225,4 +231,3 @@ class RunStore:
             return int(json.loads(lines[-1])["sequence"])
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
             raise StoreError("could not determine final event sequence") from error
-

@@ -1,0 +1,433 @@
+"""Deterministic, disposable Markdown chronicle derived from canonical run artifacts."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import html
+import json
+from pathlib import Path
+import sqlite3
+from typing import Any, Mapping, Sequence
+
+from .metrics import derive_metrics
+from .retrieval import FTS_COLUMNS, TURN_COLUMNS, turn_index_projection
+from .store import RunStore, TurnRecord, atomic_write_text
+
+
+@dataclass(frozen=True)
+class PromptEvidence:
+    role: str
+    metadata: Mapping[str, Any]
+    text: str | None
+    source: str
+    verification: str
+
+
+@dataclass(frozen=True)
+class RunSnapshot:
+    manifest: Mapping[str, Any]
+    events: tuple[Mapping[str, Any], ...]
+    turns: tuple[TurnRecord, ...]
+    integrity_errors: tuple[str, ...]
+    metrics: Mapping[str, Any]
+    prompts: tuple[PromptEvidence, ...]
+    index_verification: Mapping[int, Mapping[str, Any]]
+    index_note: str
+
+
+def capture_run_snapshot(store: RunStore, prompts_path: Path | None = None) -> RunSnapshot:
+    """Capture all mutable run inputs once before pure rendering."""
+    manifest = store.read_manifest()
+    events = tuple(store.events())
+    turns = tuple(store.turns())
+    index_verification, index_note = _verify_index(store.retrieval_path, turns)
+    return RunSnapshot(
+        manifest=manifest,
+        events=events,
+        turns=turns,
+        integrity_errors=tuple(store.verify()),
+        metrics=derive_metrics(store),
+        prompts=tuple(_prompt_evidence(store, manifest, prompts_path)),
+        index_verification=index_verification,
+        index_note=index_note,
+    )
+
+
+def render_mechanics_report(snapshot: RunSnapshot) -> str:
+    """Render a snapshot without gameplay, database writes, or model calls."""
+    manifest = snapshot.manifest
+    events = list(snapshot.events)
+    last = events[-1] if events else None
+    lines = [
+        "# HegelPlayer Mechanics Chronicle",
+        "",
+        "> Deterministic derived report. Canonical authority remains `events.jsonl`, "
+        "`transcript.txt`, `manifest.json`, and the snapshotted prompts.",
+        "",
+        "## Run identity",
+        "",
+        f"- Run: {_inline(manifest.get('run_id', 'unknown'))}",
+        f"- Manifest status: {_inline(manifest.get('status', 'unknown'))}",
+        f"- Started: {_inline(manifest.get('started_at_utc'))}",
+        f"- Ended: {_inline(manifest.get('ended_at_utc'))}",
+        f"- Included events: {len(events)}",
+        f"- Final included event: {_inline(last.get('event_id') if last else 'none')} "
+        f"(sequence {_inline(last.get('sequence') if last else 'none')})",
+        "",
+    ]
+    if manifest.get("status") in {None, "created", "running"}:
+        lines.extend([
+            "**Point-in-time active-run snapshot:** later events and SQLite changes may not be included.",
+            "",
+        ])
+    lines.extend(_object_section("Configuration and features", {
+        "game": manifest.get("game"),
+        "interpreter": manifest.get("interpreter"),
+        "model": manifest.get("model"),
+        "features": manifest.get("features"),
+        "retrieval": manifest.get("retrieval"),
+        "hegelplayer": manifest.get("hegelplayer"),
+    }))
+    lines.extend(["## Prompt evidence", ""])
+    if not snapshot.prompts:
+        lines.extend(["No recorded prompts were available.", ""])
+    for prompt in snapshot.prompts:
+        lines.extend([
+            f"### {_inline(prompt.role)}",
+            "",
+            f"- File: {_inline(prompt.metadata.get('filename'))}",
+            f"- Version: {_inline(prompt.metadata.get('version'))}",
+            f"- Recorded SHA-256: {_inline(prompt.metadata.get('sha256'))}",
+            f"- Source: {_inline(prompt.source)}",
+            f"- Verification: {_inline(prompt.verification)}",
+            "",
+        ])
+        if prompt.text is None:
+            lines.extend(["Exact prompt text is unavailable.", ""])
+        else:
+            lines.extend(_details("Exact system prompt", prompt.text, json_value=False))
+    integrity = "verified" if not snapshot.integrity_errors else "FAILED"
+    lines.extend([
+        "## Integrity and derived metrics",
+        "",
+        f"- Canonical event/output integrity: **{integrity}**",
+        f"- Retrieval SQLite verification: {_inline(snapshot.index_note)}",
+        "",
+    ])
+    if snapshot.integrity_errors:
+        lines.extend(_details("Integrity errors", list(snapshot.integrity_errors)))
+    lines.extend(_details("Complete derived metrics", snapshot.metrics))
+    lines.extend(["## Chronological mechanics", ""])
+
+    turns_by_id = {turn.turn_id: turn for turn in snapshot.turns}
+    selected_content = {turn.turn_id: turn.as_context() for turn in snapshot.turns}
+    groups = _event_groups(events)
+    hypotheses: dict[str, dict[str, Any]] = {}
+    for title, group, turn_id in groups:
+        lines.extend([f"## {title}", ""])
+        seen_annotation = False
+        seen_retrieval = False
+        seen_decision = False
+        for event in group:
+            event_type = str(event.get("type", "unknown"))
+            seen_annotation |= event_type in {"turn_annotation", "annotation_regenerated"}
+            seen_retrieval |= event_type == "retrieval_performed"
+            seen_decision |= event_type in {
+                "player_proposal", "thesis", "critique", "revision", "antithesis", "synthesis"
+            } or (event_type.startswith("model_call_") and event.get("data", {}).get("role") != "annotation")
+            _apply_hypothesis_event(hypotheses, event)
+            lines.extend(_render_event(event, selected_content))
+        if turn_id is not None:
+            turn = turns_by_id.get(turn_id)
+            if turn is None:
+                lines.extend(["### Derived retrieval-table projection", "", "No canonical turn could be reconstructed.", ""])
+            else:
+                lines.extend(_render_projection(turn, snapshot.index_verification.get(turn_id, {})))
+            if not seen_annotation:
+                lines.extend(["**Missing mechanic:** no annotation completed for this turn.", ""])
+            if not seen_retrieval:
+                lines.extend(["**Missing mechanic:** no retrieval decision was recorded for this turn.", ""])
+            if not seen_decision:
+                lines.extend(["**Missing mechanic:** no player decision was completed for this turn.", ""])
+            active = [value for value in hypotheses.values() if value.get("status") == "active"]
+            lines.extend(["### Post-turn active hypotheses", ""])
+            if active:
+                for item in sorted(active, key=lambda value: str(value.get("id", ""))):
+                    lines.append(f"- {_inline(item.get('id'))}: {_inline(item.get('statement'))}")
+                lines.append("")
+                lines.extend(_details("Complete active-hypothesis snapshot", active))
+            else:
+                lines.extend(["No hypothesis was active.", ""])
+    if not events:
+        lines.extend(["No events were recorded.", ""])
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_mechanics_report(
+    store: RunStore,
+    output_path: Path | None = None,
+    prompts_path: Path | None = None,
+) -> Path:
+    output = output_path or store.mechanics_path
+    snapshot = capture_run_snapshot(store, prompts_path)
+    atomic_write_text(output, render_mechanics_report(snapshot))
+    return output
+
+
+def _event_groups(events: Sequence[Mapping[str, Any]]) -> list[tuple[str, list[Mapping[str, Any]], int | None]]:
+    groups: list[tuple[str, list[Mapping[str, Any]], int | None]] = []
+    current: list[Mapping[str, Any]] = []
+    current_turn: int | None = None
+    cleanup_types = {
+        "run_failed", "run_interrupted", "interpreter_terminated", "interpreter_cleanup_failed",
+        "model_unloaded", "model_unload_failed", "run_ended",
+    }
+    for event in events:
+        event_type = event.get("type")
+        if event_type == "game_output":
+            if current:
+                groups.append(("Run setup" if current_turn is None else f"Turn {current_turn}", current, current_turn))
+            current_turn = event.get("turn_id") if isinstance(event.get("turn_id"), int) else None
+            current = [event]
+        elif current_turn is not None and event_type in cleanup_types:
+            if current:
+                groups.append((f"Turn {current_turn}", current, current_turn))
+            current_turn = None
+            current = [event]
+        else:
+            current.append(event)
+    if current:
+        title = "Cleanup and termination" if current_turn is None and groups else "Run setup"
+        groups.append((title if current_turn is None else f"Turn {current_turn}", current, current_turn))
+    return groups
+
+
+def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any]]) -> list[str]:
+    event_type = str(event.get("type", "unknown"))
+    data = event.get("data") if isinstance(event.get("data"), dict) else {}
+    identifiers = [
+        f"event {_inline(event.get('event_id'))}", f"sequence {_inline(event.get('sequence'))}",
+        f"time {_inline(event.get('timestamp_utc'))}", f"turn {_inline(event.get('turn_id'))}",
+        f"decision {_inline(event.get('decision_id'))}",
+    ]
+    lines = [f"### {_inline(event_type)}", "", " · ".join(identifiers), ""]
+    if event_type == "game_output":
+        lines.extend([
+            f"Actual input: `{_inline(data.get('command_kind') or 'opening')}` {_inline(data.get('command'))}",
+            f"Output SHA-256: {_inline(data.get('output_sha256'))}", "",
+            "**Exact raw game output**", "", _pre(str(data.get("output", ""))), "",
+        ])
+    elif event_type in {"model_call_completed", "model_call_failed"}:
+        outcome = "completed" if event_type.endswith("completed") else "failed"
+        lines.extend([
+            f"Model role {_inline(data.get('role'))} {outcome} on attempt {_inline(data.get('attempt'))} "
+            f"of {_inline(data.get('max_attempts'))}; prompt {_inline(data.get('prompt_sha256'))}.",
+            f"Latency/tokens: {_inline(data.get('duration_seconds'))} seconds; "
+            f"{_inline(data.get('prompt_tokens'))} prompt + {_inline(data.get('completion_tokens'))} completion "
+            f"= {_inline(data.get('total_tokens'))} total.", "",
+        ])
+        if event_type == "model_call_failed":
+            lines.extend([f"Error: {_inline(data.get('error_type'))}: {_inline(data.get('error'))}. "
+                          f"Will retry: {_inline(data.get('will_retry'))}.", ""])
+        lines.extend(_details("Exact model input/context", data.get("input")))
+        if "parsed_response" in data:
+            lines.extend(_details("Parsed response", data.get("parsed_response")))
+        if "raw_response" in data:
+            lines.extend(_details("Raw model response", str(data.get("raw_response", "")), json_value=False))
+    elif event_type == "retrieval_performed":
+        selected_ids = [item.get("turn_id") for item in data.get("selected", []) if isinstance(item, dict)]
+        selected = [turns[item] for item in selected_ids if item in turns]
+        lines.extend([
+            f"Retrieval enabled: {_inline(data.get('enabled'))}; query terms: {_inline(data.get('query_terms'))}; "
+            f"selected turns: {_inline(selected_ids)}; characters used: {_inline(data.get('characters_used'))}.", "",
+        ])
+        lines.extend(_details("Budgets, candidates, scores, exclusions, and selection", data))
+        if selected:
+            lines.extend(_details("Complete selected turn content available to the player", selected))
+        else:
+            lines.extend(["No prior turn content was selected for the player.", ""])
+    elif event_type in {"turn_annotation", "annotation_regenerated"}:
+        annotation = data.get("annotation") or {}
+        lines.extend([
+            f"Final sparse annotation: outcome {_inline(annotation.get('outcome'))}, location "
+            f"{_inline(annotation.get('location_label'))}, mode {_inline(annotation.get('interaction_mode'))}; "
+            f"source {_inline(data.get('source_output_sha256'))}; degraded {_inline(data.get('degraded'))}.", "",
+            *_details("Complete sparse annotation", annotation),
+        ])
+    elif event_type == "annotation_degraded":
+        lines.extend([f"Annotation degraded after {_inline(data.get('error_type'))}: {_inline(data.get('error'))}.", ""])
+    elif event_type in {"player_proposal", "thesis", "revision", "synthesis"}:
+        decision = data.get("decision") or {}
+        lines.extend([
+            f"Decision: intent {_inline(decision.get('intent'))}; input {_inline(decision.get('input'))}; "
+            f"expected consequence {_inline(decision.get('expected_consequence'))}; repeat justification "
+            f"{_inline(decision.get('repeat_justification'))}; final {_inline(data.get('final'))}.", "",
+        ])
+        if event_type == "synthesis":
+            lines.extend([f"Synthesis choice: {_inline(data.get('choice'))}; rationale: {_inline(data.get('rationale'))}.", ""])
+    elif event_type in {"critique", "antithesis"}:
+        critique = data.get("critique") or {}
+        lines.extend([
+            f"Critic verdict: {_inline(critique.get('verdict'))}; risk: {_inline(critique.get('risk'))}; "
+            f"evidence: {_inline(critique.get('evidence'))}; recommendation: {_inline(critique.get('recommendation'))}.", "",
+        ])
+    elif event_type.startswith("repeat_"):
+        assessment = data.get("assessment") or data
+        lines.extend([
+            f"Repeat stage {_inline(data.get('stage'))}: repeated {_inline(assessment.get('repeated'))}, "
+            f"justified {_inline(assessment.get('justified'))}, latest matching turn "
+            f"{_inline(assessment.get('latest_matching_turn_id'))}; reason {_inline(assessment.get('reason'))}.", "",
+        ])
+    elif event_type == "hypothesis_created":
+        item = data.get("hypothesis") or {}
+        lines.extend([f"Created {_inline(item.get('id'))}: {_inline(item.get('statement'))} with status {_inline(item.get('status'))}.", ""])
+    elif event_type == "hypothesis_status_changed":
+        lines.extend([f"Changed {_inline(data.get('hypothesis_id'))}: {_inline(data.get('change'))}.", ""])
+    elif event_type == "hypothesis_operation_rejected":
+        lines.extend([f"Rejected hypothesis operation: {_inline(data.get('error'))}.", ""])
+    elif event_type == "human_checkpoint":
+        lines.extend([
+            f"Checkpoint proposed {_inline(data.get('model_proposed_input'))}; comment {_inline(data.get('comment'))}; "
+            f"override {_inline(data.get('override_input'))}; actual {_inline(data.get('actual_input'))}.", "",
+        ])
+    elif event_type in {"command_selected", "command_dispatch_started", "command_dispatch_blocked", "command_executed"}:
+        lines.extend([f"Command flow: {_inline(data)}.", ""])
+    else:
+        lines.extend([f"Generic event summary: {_inline(data)}.", ""])
+    lines.extend(_details("Complete event data", event))
+    return lines
+
+
+def _render_projection(turn: TurnRecord, verification: Mapping[str, Any]) -> list[str]:
+    projection = turn_index_projection(turn)
+    status = verification.get("status", "verification unavailable")
+    lines = ["### Derived retrieval-table/FTS projection", "", f"SQLite comparison: **{_inline(status)}**.", ""]
+    if verification.get("differences"):
+        lines.extend(_details("SQLite differences", verification["differences"]))
+    lines.extend(_details("Complete derived turns and FTS fields", projection))
+    return lines
+
+
+def _apply_hypothesis_event(items: dict[str, dict[str, Any]], event: Mapping[str, Any]) -> None:
+    data = event.get("data", {})
+    if event.get("type") == "hypothesis_created" and isinstance(data.get("hypothesis"), dict):
+        item = dict(data["hypothesis"])
+        items[str(item.get("id"))] = item
+    elif event.get("type") == "hypothesis_status_changed":
+        identifier = str(data.get("hypothesis_id"))
+        change = data.get("change")
+        if identifier in items and isinstance(change, dict):
+            items[identifier]["status"] = change.get("to")
+            items[identifier]["evidence_turn_ids"] = list(dict.fromkeys([
+                *items[identifier].get("evidence_turn_ids", []), *change.get("evidence_turn_ids", []),
+            ]))
+
+
+def _verify_index(path: Path, turns: Sequence[TurnRecord]) -> tuple[dict[int, Mapping[str, Any]], str]:
+    if not path.exists():
+        return ({turn.turn_id: {"status": "verification unavailable"} for turn in turns}, "unavailable (index absent)")
+    connection: sqlite3.Connection | None = None
+    try:
+        connection = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True, timeout=0)
+        connection.row_factory = sqlite3.Row
+        actual_turns = {int(row["turn_id"]): dict(row) for row in connection.execute("SELECT * FROM turns")}
+        actual_fts = {int(row["rowid"]): dict(row) for row in connection.execute("SELECT rowid, * FROM turn_fts")}
+    except sqlite3.Error as error:
+        return (
+            {turn.turn_id: {"status": "verification unavailable", "error": str(error)} for turn in turns},
+            f"unavailable ({type(error).__name__}: {error})",
+        )
+    finally:
+        if connection is not None:
+            connection.close()
+    result: dict[int, Mapping[str, Any]] = {}
+    for turn in turns:
+        expected = turn_index_projection(turn)
+        if turn.turn_id not in actual_turns or turn.turn_id not in actual_fts:
+            missing = []
+            if turn.turn_id not in actual_turns:
+                missing.append("turns")
+            if turn.turn_id not in actual_fts:
+                missing.append("turn_fts")
+            result[turn.turn_id] = {"status": "missing row", "differences": {"missing": missing}}
+            continue
+        differences: dict[str, Any] = {}
+        for table, columns, actual in (
+            ("turns", TURN_COLUMNS, actual_turns[turn.turn_id]),
+            ("fts", FTS_COLUMNS, actual_fts[turn.turn_id]),
+        ):
+            changed = {
+                name: {"expected": expected[table][name], "actual": actual.get(name)}
+                for name in columns if expected[table][name] != actual.get(name)
+            }
+            if changed:
+                differences[table] = changed
+        result[turn.turn_id] = {"status": "mismatch" if differences else "match", "differences": differences}
+    statuses = {item["status"] for item in result.values()}
+    note = "all projected rows match" if statuses <= {"match"} else ", ".join(sorted(statuses))
+    return result, note
+
+
+def _prompt_evidence(
+    store: RunStore, manifest: Mapping[str, Any], fallback: Path | None,
+) -> list[PromptEvidence]:
+    result: list[PromptEvidence] = []
+    raw_prompts = manifest.get("prompts")
+    if not isinstance(raw_prompts, dict):
+        return result
+    for role, raw in sorted(raw_prompts.items()):
+        metadata = raw if isinstance(raw, dict) else {}
+        expected = metadata.get("sha256")
+        candidates: list[tuple[Path, str]] = []
+        snapshot = metadata.get("snapshot")
+        if isinstance(snapshot, str):
+            candidate = (store.directory / snapshot).resolve()
+            try:
+                candidate.relative_to(store.directory.resolve())
+            except ValueError:
+                pass
+            else:
+                candidates.append((candidate, f"run snapshot `{snapshot}`"))
+        filename = metadata.get("filename")
+        if snapshot is None and fallback is not None and isinstance(filename, str):
+            candidates.append(((fallback / filename).resolve(), f"verified fallback `{fallback / filename}`"))
+        text: str | None = None
+        source = "none"
+        verification = "exact prompt text unavailable"
+        mismatched = False
+        for candidate, label in candidates:
+            try:
+                candidate_text = candidate.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            digest = hashlib.sha256(candidate_text.encode("utf-8")).hexdigest()
+            if digest == expected:
+                text, source, verification = candidate_text, label, "SHA-256 match"
+                break
+            mismatched = True
+        if text is None and mismatched:
+            verification = "hash mismatch; exact prompt text unavailable"
+        result.append(PromptEvidence(str(role), metadata, text, source, verification))
+    return result
+
+
+def _object_section(title: str, value: object) -> list[str]:
+    return [f"## {title}", "", *_details(f"Complete {title.casefold()}", value)]
+
+
+def _details(summary: str, value: object, *, json_value: bool = True) -> list[str]:
+    content = json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) if json_value else str(value)
+    return ["<details>", f"<summary>{html.escape(summary)}</summary>", "", _pre(content), "", "</details>", ""]
+
+
+def _pre(value: str) -> str:
+    return f"<pre>{html.escape(value, quote=False)}</pre>"
+
+
+def _inline(value: object) -> str:
+    if value is None:
+        return "none"
+    if isinstance(value, (dict, list, tuple)):
+        value = json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return html.escape(str(value), quote=False).replace("\n", " ")
