@@ -119,3 +119,9 @@ Each prompt now carries two compact good and two bad repeat-justification exampl
 ## 2026-08-25 - Broader constrained key input
 
 The constrained `key` input kind now accepts individual ASCII letters and the four arrow keys in addition to digits, `SPACE`, and `ENTER`. Letters are sent literally so their case is preserved; named keys use explicit tmux key-name mappings. The structured schema, runtime validator, model prompts, and bracketed human checkpoint overrides share this contract, preventing a model response from passing structured validation only to fail at interpreter dispatch.
+
+## 2026-08-25 - Explicit turn-linked evidence semantics
+
+The decision contract previously exposed evidence as bare `turn_id` and `fact` fields while the prompts mostly said only to use supplied or explicit evidence. All decision and critique roles now define evidence as observed game facts established by the actual input or output of a cited turn supplied in current, immediate, or retrieved history. They distinguish those facts from hypotheses, prior model decisions, plans, recommendations, and unsupported inference, and include one positive and one negative example.
+
+Matching descriptions now live on the evidence array and both nested schema fields, so constrained generation and the prompt communicate the same contract. This remains sparse semantic guidance rather than extracted state or brittle textual fact validation.

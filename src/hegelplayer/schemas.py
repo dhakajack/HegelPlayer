@@ -34,9 +34,26 @@ STRING = {"type": "string"}
 NULLABLE_STRING = {"type": ["string", "null"]}
 
 EVIDENCE_ITEM = _strict_object(
-    {"turn_id": {"type": "integer", "minimum": 0}, "fact": {"type": "string", "maxLength": 300}},
+    {
+        "turn_id": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ID of the supplied game turn whose actual input or output supports this fact.",
+        },
+        "fact": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "A concise observed game fact established by the cited turn, not a plan, recommendation, hypothesis, or unsupported inference.",
+        },
+    },
     ["turn_id", "fact"],
 )
+EVIDENCE_ARRAY = {
+    "type": "array",
+    "items": EVIDENCE_ITEM,
+    "maxItems": 4,
+    "description": "Turn-linked observed game facts relevant to and supporting the decision or critique; empty only when no supplied turn provides relevant factual support.",
+}
 INPUT_ITEM = {
     "anyOf": [
         _strict_object(
@@ -98,7 +115,7 @@ DECISION_OBJECT = _strict_object(
             "maxLength": 200,
             "description": "The goal served by the proposed input, not a narrative plan.",
         },
-        "evidence": {"type": "array", "items": EVIDENCE_ITEM, "maxItems": 4},
+        "evidence": EVIDENCE_ARRAY,
         "expected_consequence": {
             "type": "string",
             "minLength": 1,
@@ -120,7 +137,7 @@ CRITIQUE_OBJECT = _strict_object(
     {
         "verdict": {"type": "string", "enum": ["keep", "revise"]},
         "identified_risk": {"type": "string", "maxLength": 300},
-        "evidence": {"type": "array", "items": EVIDENCE_ITEM, "maxItems": 4},
+        "evidence": EVIDENCE_ARRAY,
         "recommended_change": NULLABLE_STRING,
     },
     ["verdict", "identified_risk", "evidence", "recommended_change"],

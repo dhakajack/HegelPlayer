@@ -25,6 +25,17 @@ VALID_DECISION = {
 
 
 class ModelSecurityTests(unittest.TestCase):
+    def test_decision_and_critique_prompts_define_turn_linked_evidence(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        for role in ("one-shot", "proposal", "critique", "revision", "thesis", "antithesis", "synthesis"):
+            with self.subTest(role=role):
+                prompt = repository.load(role).text
+                self.assertIn("Evidence means observed game facts", prompt)
+                self.assertIn("current_turn, immediate_history, or retrieved_history", prompt)
+                self.assertIn("Do not present hypotheses, previous decisions, plans", prompt)
+                self.assertIn('Valid evidence example: `{"turn_id":12', prompt)
+                self.assertIn('Invalid evidence example: `{"turn_id":12', prompt)
+
     def test_decision_prompts_describe_the_complete_key_contract(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for role in ("one-shot", "proposal", "revision", "thesis", "synthesis"):

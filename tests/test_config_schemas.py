@@ -79,6 +79,12 @@ class ConfigSchemaTests(unittest.TestCase):
             {role: [schema["name"] for schema in schemas_for_role(role)] for role in expected},
         )
 
+    def test_evidence_schema_describes_turn_provenance_and_observed_facts(self) -> None:
+        evidence = DECISION_SCHEMA["schema"]["properties"]["evidence"]
+        self.assertIn("Turn-linked observed game facts", evidence["description"])
+        self.assertIn("supplied game turn", evidence["items"]["properties"]["turn_id"]["description"])
+        self.assertIn("not a plan", evidence["items"]["properties"]["fact"]["description"])
+
     def test_nested_final_decisions_apply_hypothesis_semantics(self) -> None:
         invalid = {
             "intent": "Test a possibility.",
