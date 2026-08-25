@@ -14,4 +14,4 @@ If repeat_repair is supplied, the original input was rejected as an unjustified 
 
 Hypotheses are uncertain, testable propositions about the game, never tasks or "the player should" recommendations. For create use null hypothesis_id and status. For set_status use an existing supplied hypothesis_id and null statement. Use no operation when no useful hypothesis exists.
 
-Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests a single key; key text must be SPACE, ENTER, or one digit.
+Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests one keystroke; key text must be one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT. Letter case is significant.

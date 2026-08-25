@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Callable, Mapping
 
-from .interpreter import InterpreterInput
+from .interpreter import InterpreterError, InterpreterInput
 
 
 @dataclass(frozen=True)
@@ -54,7 +55,15 @@ class ConsoleCheckpoint:
 
     @staticmethod
     def _parse_override(value: str) -> InterpreterInput:
-        key = value.strip().upper()
-        if key in {"[SPACE]", "[ENTER]"}:
-            return InterpreterInput(key[1:-1], "key")
+        match = re.fullmatch(r"\[([^\[\]]+)\]", value.strip())
+        if match:
+            token = match.group(1)
+            key_text = token if len(token) == 1 else token.upper()
+            candidate = InterpreterInput(key_text, "key")
+            try:
+                candidate.validate()
+            except InterpreterError:
+                pass
+            else:
+                return candidate
         return InterpreterInput(value, "line")

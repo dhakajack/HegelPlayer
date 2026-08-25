@@ -33,6 +33,17 @@ class ReadOnlyTmuxClientError(InterpreterError):
         )
 
 
+NAMED_KEYS = {"SPACE", "ENTER", "UP", "DOWN", "LEFT", "RIGHT"}
+TMUX_NAMED_KEYS = {
+    "SPACE": "Space",
+    "ENTER": "Enter",
+    "UP": "Up",
+    "DOWN": "Down",
+    "LEFT": "Left",
+    "RIGHT": "Right",
+}
+
+
 @dataclass(frozen=True)
 class InterpreterInput:
     text: str
@@ -47,8 +58,12 @@ class InterpreterInput:
             if any(ord(character) < 32 for character in self.text):
                 raise InterpreterError("line input must contain printable characters only")
         elif self.kind == "key":
-            if self.text not in {"SPACE", "ENTER", *[str(number) for number in range(10)]}:
-                raise InterpreterError("key input must be SPACE, ENTER, or one digit")
+            is_ascii_letter = len(self.text) == 1 and self.text.isascii() and self.text.isalpha()
+            is_digit = len(self.text) == 1 and self.text.isascii() and self.text.isdigit()
+            if self.text not in NAMED_KEYS and not is_ascii_letter and not is_digit:
+                raise InterpreterError(
+                    "key input must be one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT"
+                )
         else:
             raise InterpreterError("input kind must be line or key")
 
@@ -130,9 +145,16 @@ class TmuxDfrotzSession:
             if value.kind == "line":
                 self._run(["tmux", "send-keys", "-t", self.session_name, "-l", "--", value.text], "send literal input")
                 self._run(["tmux", "send-keys", "-t", self.session_name, "Enter"], "submit input")
+            elif len(value.text) == 1:
+                self._run(
+                    ["tmux", "send-keys", "-t", self.session_name, "-l", "--", value.text],
+                    "send literal key input",
+                )
             else:
-                key = "Space" if value.text == "SPACE" else value.text.title()
-                self._run(["tmux", "send-keys", "-t", self.session_name, key], "send constrained key input")
+                self._run(
+                    ["tmux", "send-keys", "-t", self.session_name, TMUX_NAMED_KEYS[value.text]],
+                    "send named key input",
+                )
         except InterpreterError as error:
             if "client is read-only" not in str(error).casefold():
                 raise

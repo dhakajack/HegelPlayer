@@ -101,9 +101,9 @@ FTS5 retrieval returns complete old command/output turns. Ranking combines BM25 
 
 Game and historical text is serialized as JSON data in a user message, separate from static versioned system prompts that identify it as untrusted. Retrieved turns retain the same label. Strict schemas bound model responses, and rejected raw responses are preserved for diagnosis.
 
-Ordinary interpreter inputs must be one printable line of at most 200 characters. Single-key input is restricted to `SPACE`, `ENTER`, or a digit. Model text is sent with literal tmux arguments and is never used as a shell command, path, SQL fragment, or executable configuration.
+Ordinary interpreter inputs must be one printable line of at most 200 characters. Single-key input accepts one ASCII letter or digit, or the named keys `SPACE`, `ENTER`, `UP`, `DOWN`, `LEFT`, and `RIGHT`. Letter case is preserved. Model text is sent with literal tmux arguments and is never used as a shell command, path, SQL fragment, or executable configuration.
 
-At a checkpoint, `[SPACE]` and `[ENTER]` can be used as human key overrides. Comments are preserved exactly. Model proposal, optional comment, optional override, and actual input remain separate event fields.
+At a checkpoint, bracket syntax selects a human key override—for example `[q]`, `[A]`, `[SPACE]`, or `[LEFT]`. Comments are preserved exactly. Model proposal, optional comment, optional override, and actual input remain separate event fields.
 
 ## Main modules
 

@@ -13,6 +13,11 @@ from tests.helpers import make_store
 
 
 class CheckpointMetricsTests(unittest.TestCase):
+    def test_checkpoint_bracket_syntax_accepts_letters_and_arrow_keys(self) -> None:
+        self.assertEqual(InterpreterInput("q", "key"), ConsoleCheckpoint._parse_override("[q]"))
+        self.assertEqual(InterpreterInput("LEFT", "key"), ConsoleCheckpoint._parse_override("[left]"))
+        self.assertEqual(InterpreterInput("[F12]", "line"), ConsoleCheckpoint._parse_override("[F12]"))
+
     def test_checkpoint_preserves_exact_comment_proposal_override_and_actual(self) -> None:
         answers = iter(["  Try the other wording.  ", "open red door"])
         checkpoint = ConsoleCheckpoint(True, lambda prompt: next(answers))

@@ -84,12 +84,29 @@ class InterpreterTests(unittest.TestCase):
             session.submit(InterpreterInput("look"))
         self.assertEqual(("/dev/ttys007",), caught.exception.clients)
 
-    def test_input_validator_rejects_control_characters_and_arbitrary_keys(self) -> None:
+    def test_input_validator_accepts_letters_digits_and_named_keys(self) -> None:
         with self.assertRaises(InterpreterError):
             InterpreterInput("look\nquit").validate()
         with self.assertRaises(InterpreterError):
             InterpreterInput("F12", "key").validate()
-        InterpreterInput("SPACE", "key").validate()
+        with self.assertRaises(InterpreterError):
+            InterpreterInput("?", "key").validate()
+        for key in ("a", "Z", "7", "SPACE", "ENTER", "UP", "DOWN", "LEFT", "RIGHT"):
+            with self.subTest(key=key):
+                InterpreterInput(key, "key").validate()
+
+    def test_key_input_uses_literal_letters_and_explicit_arrow_names(self) -> None:
+        for value, expected in (
+            ("q", ["tmux", "send-keys", "-t", "game-session", "-l", "--", "q"]),
+            ("LEFT", ["tmux", "send-keys", "-t", "game-session", "Left"]),
+        ):
+            with self.subTest(value=value):
+                runner = FakeRunner([completed(stdout=""), completed()])
+                session = TmuxDfrotzSession(InterpreterConfig(), "game-session", runner)
+                session._opened = True
+                with patch.object(session, "_read_new", return_value=None):
+                    session.submit(InterpreterInput(value, "key"))
+                self.assertEqual(expected, runner.calls[1])
 
     def test_overlap_delta_handles_trimmed_scrollback(self) -> None:
         self.assertEqual("four", TmuxDfrotzSession._overlap_delta("one\ntwo\nthree", "threefour"))

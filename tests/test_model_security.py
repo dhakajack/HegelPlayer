@@ -25,6 +25,15 @@ VALID_DECISION = {
 
 
 class ModelSecurityTests(unittest.TestCase):
+    def test_decision_prompts_describe_the_complete_key_contract(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        for role in ("one-shot", "proposal", "revision", "thesis", "synthesis"):
+            with self.subTest(role=role):
+                prompt = repository.load(role).text
+                self.assertIn("one ASCII letter or digit", prompt)
+                self.assertIn("UP, DOWN, LEFT, or RIGHT", prompt)
+                self.assertIn("Letter case is significant", prompt)
+
     def test_final_decision_prompts_screen_repeats_and_make_replacement_primary(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for role in ("one-shot", "revision", "synthesis"):

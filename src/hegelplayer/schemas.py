@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Mapping
 
 from .repetition import normalize_input
@@ -36,10 +37,25 @@ EVIDENCE_ITEM = _strict_object(
     {"turn_id": {"type": "integer", "minimum": 0}, "fact": {"type": "string", "maxLength": 300}},
     ["turn_id", "fact"],
 )
-INPUT_ITEM = _strict_object(
-    {"kind": {"type": "string", "enum": ["line", "key"]}, "text": {"type": "string", "minLength": 1, "maxLength": 200}},
-    ["kind", "text"],
-)
+INPUT_ITEM = {
+    "anyOf": [
+        _strict_object(
+            {"kind": {"type": "string", "const": "line"}, "text": {"type": "string", "minLength": 1, "maxLength": 200}},
+            ["kind", "text"],
+        ),
+        _strict_object(
+            {
+                "kind": {"type": "string", "const": "key"},
+                "text": {
+                    "type": "string",
+                    "pattern": r"^(?:[A-Za-z0-9]|SPACE|ENTER|UP|DOWN|LEFT|RIGHT)$",
+                },
+            },
+            ["kind", "text"],
+        ),
+    ],
+    "description": "A printable command line or one explicitly supported single-key input.",
+}
 HYPOTHESIS_REASON = {"type": "string", "minLength": 1, "maxLength": 300}
 HYPOTHESIS_EVIDENCE = {
     "type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "maxItems": 5,
@@ -396,6 +412,8 @@ def _validate(value: Any, schema: Mapping[str, Any], path: str) -> None:
             raise SchemaError(f"{path} is too short")
         if "maxLength" in schema and len(value) > schema["maxLength"]:
             raise SchemaError(f"{path} is too long")
+        if "pattern" in schema and re.fullmatch(schema["pattern"], value) is None:
+            raise SchemaError(f"{path} does not match the required pattern")
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
             raise SchemaError(f"{path} has too few items")

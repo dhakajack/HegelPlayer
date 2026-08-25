@@ -6,4 +6,4 @@ On a retry, the user JSON may include application_validation_feedback beside dat
 
 Hypotheses are uncertain, testable game propositions, never player tasks. Create uses null hypothesis_id and status; set_status uses an existing supplied ID and null statement. Prefer no operation to a weak hypothesis.
 
-Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests a single key; key text must be SPACE, ENTER, or one digit.
+Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests one keystroke; key text must be one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT. Letter case is significant.

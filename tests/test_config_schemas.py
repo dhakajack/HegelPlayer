@@ -50,6 +50,10 @@ class ConfigSchemaTests(unittest.TestCase):
             validate({**valid, "secret_reasoning": "long narrative"}, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
             validate({**valid, "input": {"kind": "shell", "text": "whoami"}}, DECISION_SCHEMA)
+        for key in ("q", "A", "7", "LEFT"):
+            validate({**valid, "input": {"kind": "key", "text": key}}, DECISION_SCHEMA)
+        with self.assertRaises(SchemaError):
+            validate({**valid, "input": {"kind": "key", "text": "F12"}}, DECISION_SCHEMA)
 
     def test_generation_extra_body_cannot_replace_security_critical_fields(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
