@@ -257,6 +257,8 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         lines.extend([
             f"Retrieval enabled: {_inline(data.get('enabled'))}; query terms: {_inline(data.get('query_terms'))}; "
             f"selected turns: {_inline(selected_ids)}; characters used: {_inline(data.get('characters_used'))}.", "",
+            f"Query terms by source: {_inline(data.get('query_term_sources', {}))}; "
+            f"suppressed interpreter lines: {_inline(data.get('suppressed_query_lines', []))}.", "",
         ])
         lines.extend(_details("Budgets, candidates, scores, exclusions, and selection", data))
         if selected:

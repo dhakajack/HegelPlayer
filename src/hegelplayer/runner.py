@@ -23,7 +23,7 @@ from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClien
 from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
 from .report import write_mechanics_report
-from .retrieval import RetrievalIndex, RetrievalResult
+from .retrieval import QUERY_SOURCE_LIMITS, QUERY_TERM_LIMIT, RetrievalIndex, RetrievalResult
 from .repetition import RepeatGuard
 from .schemas import schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text, utc_now
@@ -274,6 +274,7 @@ class GameRunner:
         }
         result = self.retrieval.search(
             current_turn_id=turn.turn_id,
+            current_command=turn.command,
             current_output=turn.output,
             annotation=annotation,
             hypotheses=hypotheses,
@@ -284,6 +285,10 @@ class GameRunner:
             {
                 "enabled": enabled,
                 "query_terms": list(result.query_terms),
+                "query_term_sources": {
+                    source: list(terms) for source, terms in result.query_term_sources.items()
+                },
+                "suppressed_query_lines": list(result.suppressed_query_lines),
                 "candidates": list(result.candidates),
                 "selected": [hit.as_dict() for hit in result.hits],
                 "exclusions": list(result.exclusions),
@@ -291,6 +296,8 @@ class GameRunner:
                 "budget": {
                     "max_turns": self.config.retrieval.max_turns,
                     "max_characters": self.config.retrieval.max_characters,
+                    "max_query_terms": QUERY_TERM_LIMIT,
+                    "query_source_limits": dict(QUERY_SOURCE_LIMITS),
                 },
             },
             turn_id=turn.turn_id,

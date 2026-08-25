@@ -81,6 +81,7 @@ class MemoryTests(unittest.TestCase):
                 index.index_turn(item)
             result = index.search(
                 current_turn_id=2,
+                current_command=current.command,
                 current_output="The brass key is now held near the cellar door.",
                 annotation=current.annotation,
                 hypotheses=[],
@@ -136,6 +137,7 @@ class MemoryTests(unittest.TestCase):
             current_annotation = turn(2, "look", "Another room.", location="Vault", mentioned_objects=("sapphire",)).annotation
             result = index.search(
                 current_turn_id=2,
+                current_command="examine",
                 current_output="Nothing unusual is visible.",
                 annotation=current_annotation,
                 hypotheses=[],
@@ -143,6 +145,49 @@ class MemoryTests(unittest.TestCase):
             )
             index.close()
             self.assertEqual((), result.hits)
+
+    def test_query_filters_dfrotz_startup_and_prioritizes_bounded_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            index = RetrievalIndex(store.retrieval_path, RetrievalConfig(max_characters=10000))
+            output = (
+                "Using normal formatting.\n"
+                "Loading /Users/test/games/story.z5.\n"
+                "A very spare room contains a telephone, wallet, keys, and dresser."
+            )
+            annotation = {
+                "location_label": "Bedroom in bed",
+                "mentioned_objects": [
+                    "telephone", "wallet", "keys", "dresser", "laundry", "door", "table",
+                    "clothing", "floor", "watch", "shoes", "lamp", "mirror", "window",
+                ],
+                "npcs": ["Hadley"],
+                "observations": ["The telephone is ringing very loudly."],
+                "apparent_state_changes": ["The east door is open."],
+            }
+            current = TurnRecord(0, None, None, output, sha256_text(output), "t0", annotation)
+            index.index_turn(current)
+            result = index.search(
+                current_turn_id=0,
+                current_command=None,
+                current_output=output,
+                annotation=annotation,
+                hypotheses=[{"statement": "The phone call may explain the urgent presentation."}],
+                excluded_turn_ids={0},
+            )
+            stored_output = index.connection.execute("SELECT output FROM turns WHERE turn_id = 0").fetchone()[0]
+            index.close()
+
+            self.assertEqual(output, stored_output)
+            self.assertEqual(
+                ("Using normal formatting.", "Loading /Users/test/games/story.z5."),
+                result.suppressed_query_lines,
+            )
+            self.assertEqual(12, len(result.query_term_sources["objects_and_npcs"]))
+            self.assertLessEqual(len(result.query_terms), 32)
+            self.assertEqual("telephone", result.query_terms[0])
+            for noise in ("using", "normal", "formatting", "loading", "users", "test", "games", "very"):
+                self.assertNotIn(noise, result.query_terms)
 
 
 if __name__ == "__main__":

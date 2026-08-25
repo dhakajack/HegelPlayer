@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import re
@@ -16,7 +16,25 @@ from .store import RunStore, TurnRecord
 STOPWORDS = {
     "the", "and", "you", "your", "that", "this", "with", "from", "for", "are", "was", "were", "have",
     "has", "but", "not", "into", "out", "game", "turn", "then", "there", "here", "about", "what", "when",
+    "very",
 }
+
+QUERY_TERM_LIMIT = 32
+QUERY_SOURCE_LIMITS = {
+    "objects_and_npcs": 12,
+    "location": 4,
+    "command": 6,
+    "observations_and_changes": 8,
+    "hypotheses": 6,
+    "game_output": QUERY_TERM_LIMIT,
+}
+_DFROTZ_QUERY_NOISE = (
+    re.compile(r"^\s*Using normal formatting\.\s*$", re.IGNORECASE),
+    re.compile(
+        r"^\s*Loading\s+.+\.(?:z[1-8]|zblorb|blorb|ulx|gblorb)\.\s*$",
+        re.IGNORECASE,
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -44,6 +62,8 @@ class RetrievalResult:
     candidates: tuple[Mapping[str, Any], ...]
     exclusions: tuple[Mapping[str, Any], ...]
     characters_used: int
+    query_term_sources: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    suppressed_query_lines: tuple[str, ...] = ()
 
 
 class RetrievalIndex:
@@ -113,19 +133,23 @@ class RetrievalIndex:
         self,
         *,
         current_turn_id: int,
+        current_command: str | None,
         current_output: str,
         annotation: Mapping[str, Any],
         hypotheses: Sequence[Mapping[str, Any]],
         excluded_turn_ids: Iterable[int],
     ) -> RetrievalResult:
-        query_terms = _query_terms(
+        query_terms, query_term_sources, suppressed_query_lines = _query_terms(
+            current_command,
             current_output,
             annotation if self.config.use_annotations else {},
             hypotheses if self.config.use_annotations else (),
         )
         excluded = set(excluded_turn_ids)
         if not query_terms or self.config.max_turns == 0 or self.config.max_characters == 0:
-            return RetrievalResult(tuple(query_terms), (), (), (), 0)
+            return RetrievalResult(
+                tuple(query_terms), (), (), (), 0, query_term_sources, suppressed_query_lines
+            )
         quoted = [f'"{term.replace(chr(34), chr(34) * 2)}"' for term in query_terms]
         match = (
             " OR ".join(quoted)
@@ -195,7 +219,10 @@ class RetrievalIndex:
             characters += hit.character_cost
             if location:
                 location_counts[location] = location_counts.get(location, 0) + 1
-        return RetrievalResult(tuple(query_terms), tuple(selected), tuple(candidate_records), tuple(exclusions), characters)
+        return RetrievalResult(
+            tuple(query_terms), tuple(selected), tuple(candidate_records), tuple(exclusions), characters,
+            query_term_sources, suppressed_query_lines,
+        )
 
 
 def _strings(value: object) -> list[str]:
@@ -246,12 +273,47 @@ def _tokens(value: str) -> list[str]:
     return [token for token in re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]+", value.casefold()) if len(token) > 2 and token not in STOPWORDS]
 
 
-def _query_terms(output: str, annotation: Mapping[str, Any], hypotheses: Sequence[Mapping[str, Any]]) -> list[str]:
-    weighted = [
-        *_mentioned_objects(annotation),
-        *_strings(annotation.get("npcs")),
-        str(annotation.get("location_label") or ""),
-        *[str(item.get("statement", "")) for item in hypotheses],
-        output,
-    ]
-    return list(dict.fromkeys(_tokens(" ".join(weighted))))[:32]
+def _query_terms(
+    command: str | None,
+    output: str,
+    annotation: Mapping[str, Any],
+    hypotheses: Sequence[Mapping[str, Any]],
+) -> tuple[list[str], dict[str, tuple[str, ...]], tuple[str, ...]]:
+    cleaned_output, suppressed = _clean_query_output(output)
+    sources = (
+        ("objects_and_npcs", [*_mentioned_objects(annotation), *_strings(annotation.get("npcs"))]),
+        ("location", [str(annotation.get("location_label") or "")]),
+        ("command", [command or ""]),
+        (
+            "observations_and_changes",
+            [*_strings(annotation.get("observations")), *_strings(annotation.get("apparent_state_changes"))],
+        ),
+        ("hypotheses", [str(item.get("statement", "")) for item in hypotheses]),
+        ("game_output", [cleaned_output]),
+    )
+    selected: list[str] = []
+    seen: set[str] = set()
+    by_source: dict[str, tuple[str, ...]] = {}
+    for source, values in sources:
+        source_terms: list[str] = []
+        for token in _tokens(" ".join(values)):
+            if len(source_terms) >= QUERY_SOURCE_LIMITS[source] or len(selected) >= QUERY_TERM_LIMIT:
+                break
+            if token in seen:
+                continue
+            seen.add(token)
+            selected.append(token)
+            source_terms.append(token)
+        by_source[source] = tuple(source_terms)
+    return selected, by_source, suppressed
+
+
+def _clean_query_output(output: str) -> tuple[str, tuple[str, ...]]:
+    retained: list[str] = []
+    suppressed: list[str] = []
+    for line in output.splitlines():
+        if any(pattern.fullmatch(line) for pattern in _DFROTZ_QUERY_NOISE):
+            suppressed.append(line)
+        else:
+            retained.append(line)
+    return "\n".join(retained), tuple(suppressed)
