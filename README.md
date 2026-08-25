@@ -50,7 +50,7 @@ hegel-report runs/<run-id>
 hegel-report runs/<run-id> --output /tmp/review.md
 ```
 
-`mechanics.md` is also generated automatically after every completed, maximum-turn, interrupted, or failed run. It interleaves raw game exchanges with annotation attempts, retrieval selection and complete selected turns, exact model contexts and responses, decision stages, repeat handling, hypothesis changes, checkpoints, command dispatch, lifecycle events, and a post-turn active-hypothesis snapshot. Complete payloads are retained in collapsible sections beneath readable summaries. Missing stages are stated explicitly.
+`mechanics.md` is also generated automatically after every completed, maximum-turn, interrupted, or failed run. It interleaves raw game exchanges with annotation attempts, retrieval selection and complete selected turns, exact model contexts and responses, decision stages, repeat handling, hypothesis changes, checkpoints, command dispatch, lifecycle events, and a post-turn active-hypothesis snapshot. Known events render each relevant field once; only unhandled fields receive an additional-data block. Complete canonical event JSON is retained only for unknown or malformed event types. Missing stages are stated explicitly.
 
 The chronicle is deterministic reporting, not reflection: it makes no model calls, contributes no behavioral memory, and can be deleted and regenerated from canonical artifacts. It also compares the canonical projection of each turn with `retrieval.sqlite` using a read-only connection. An active run can be reported as a point-in-time snapshot; its manifest status and final included event identify that it is incomplete.
 

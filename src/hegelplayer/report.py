@@ -215,24 +215,39 @@ def _event_groups(events: Sequence[Mapping[str, Any]]) -> list[tuple[str, list[M
 
 def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any]]) -> list[str]:
     event_type = str(event.get("type", "unknown"))
-    data = event.get("data") if isinstance(event.get("data"), dict) else {}
+    raw_data = event.get("data")
+    data = raw_data if isinstance(raw_data, dict) else {}
     identifiers = [
         f"event {_inline(event.get('event_id'))}", f"sequence {_inline(event.get('sequence'))}",
         f"time {_inline(event.get('timestamp_utc'))}", f"turn {_inline(event.get('turn_id'))}",
         f"decision {_inline(event.get('decision_id'))}",
     ]
     lines = [f"### {_inline(event_type)}", "", " · ".join(identifiers), ""]
+    if not isinstance(raw_data, dict):
+        lines.extend(["Malformed event payload; the complete canonical event follows.", ""])
+        lines.extend(_details("Complete event data", event))
+        return lines
+
+    consumed: set[str] = set()
+    known = True
     if event_type == "game_output":
+        consumed.update({"command", "command_kind", "output", "output_sha256"})
         lines.extend([
             f"Actual input: `{_inline(data.get('command_kind') or 'opening')}` {_inline(data.get('command'))}",
             f"Output SHA-256: {_inline(data.get('output_sha256'))}", "",
             "**Exact raw game output**", "", _pre(str(data.get("output", ""))), "",
         ])
     elif event_type in {"model_call_completed", "model_call_failed"}:
+        consumed.update({
+            "role", "attempt", "max_attempts", "prompt_version", "prompt_sha256", "duration_seconds",
+            "prompt_tokens", "completion_tokens", "total_tokens", "finish_reason", "configured_max_tokens",
+            "effective_max_tokens", "input", "raw_response",
+        })
         outcome = "completed" if event_type.endswith("completed") else "failed"
         lines.extend([
             f"Model role {_inline(data.get('role'))} {outcome} on attempt {_inline(data.get('attempt'))} "
-            f"of {_inline(data.get('max_attempts'))}; prompt {_inline(data.get('prompt_sha256'))}.",
+            f"of {_inline(data.get('max_attempts'))}; prompt version {_inline(data.get('prompt_version'))}, "
+            f"hash {_inline(data.get('prompt_sha256'))}; finish reason {_inline(data.get('finish_reason'))}.",
             f"Latency/tokens: {_inline(data.get('duration_seconds'))} seconds; "
             f"{_inline(data.get('prompt_tokens'))} prompt + {_inline(data.get('completion_tokens'))} completion "
             f"= {_inline(data.get('total_tokens'))} total.", "",
@@ -240,93 +255,151 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"(configured {_inline(data.get('configured_max_tokens'))}).", "",
         ])
         if event_type == "model_call_failed":
+            consumed.update({"error_type", "error", "will_retry", "next_attempt_max_tokens"})
             lines.extend([f"Error: {_inline(data.get('error_type'))}: {_inline(data.get('error'))}. "
-                          f"Will retry: {_inline(data.get('will_retry'))}.", ""])
+                          f"Will retry: {_inline(data.get('will_retry'))}; next output allowance: "
+                          f"{_inline(data.get('next_attempt_max_tokens'))}.", ""])
         lines.extend(_details("Exact model input/context", data.get("input")))
         if "validation_feedback" in data:
+            consumed.add("validation_feedback")
             lines.extend(_details("Trusted structured-retry feedback", data.get("validation_feedback")))
         if "next_validation_feedback" in data:
+            consumed.add("next_validation_feedback")
             lines.extend(_details("Feedback supplied to the next attempt", data.get("next_validation_feedback")))
         if "parsed_response" in data:
+            consumed.add("parsed_response")
             lines.extend(_details("Parsed response", data.get("parsed_response")))
         if "raw_response" in data:
             lines.extend(_details("Raw model response", str(data.get("raw_response", "")), json_value=False))
     elif event_type == "retrieval_performed":
+        consumed.update({
+            "enabled", "query_terms", "query_term_sources", "suppressed_query_lines", "candidates",
+            "selected", "exclusions", "characters_used", "budget",
+        })
         selected_ids = [item.get("turn_id") for item in data.get("selected", []) if isinstance(item, dict)]
         selected = [turns[item] for item in selected_ids if item in turns]
         lines.extend([
             f"Retrieval enabled: {_inline(data.get('enabled'))}; query terms: {_inline(data.get('query_terms'))}; "
-            f"selected turns: {_inline(selected_ids)}; characters used: {_inline(data.get('characters_used'))}.", "",
+            f"selected {len(selected_ids)} turns; characters used: {_inline(data.get('characters_used'))}.", "",
             f"Query terms by source: {_inline(data.get('query_term_sources', {}))}; "
             f"suppressed interpreter lines: {_inline(data.get('suppressed_query_lines', []))}.", "",
         ])
-        lines.extend(_details("Budgets, candidates, scores, exclusions, and selection", data))
+        lines.extend(_details("Retrieval budget", data.get("budget")))
+        lines.extend(_details("Candidates and scores", data.get("candidates")))
+        lines.extend(_details("Exclusions", data.get("exclusions")))
+        lines.extend(_details("Selected-turn scoring metadata", data.get("selected")))
         if selected:
             lines.extend(_details("Complete selected turn content available to the player", selected))
         else:
             lines.extend(["No prior turn content was selected for the player.", ""])
     elif event_type in {"turn_annotation", "annotation_regenerated"}:
+        consumed.update({"annotation", "source_output_sha256", "degraded"})
         annotation = data.get("annotation") or {}
         lines.extend([
-            f"Final sparse annotation: outcome {_inline(annotation.get('outcome'))}, location "
-            f"{_inline(annotation.get('location_label'))}, mode {_inline(annotation.get('interaction_mode'))}; "
-            f"source {_inline(data.get('source_output_sha256'))}; degraded {_inline(data.get('degraded'))}.", "",
+            f"Accepted sparse annotation linked to source {_inline(data.get('source_output_sha256'))}; "
+            f"degraded {_inline(data.get('degraded'))}.", "",
             *_details("Complete sparse annotation", annotation),
         ])
     elif event_type == "annotation_degraded":
+        consumed.update({"error_type", "error", "fallback"})
         lines.extend([f"Annotation degraded after {_inline(data.get('error_type'))}: {_inline(data.get('error'))}.", ""])
+        lines.extend(_details("Fallback sparse annotation", data.get("fallback")))
     elif event_type in {"player_proposal", "thesis", "revision", "synthesis"}:
+        consumed.update({"decision", "final", "mode", "choice", "rationale"})
         decision = data.get("decision") or {}
         lines.extend([
-            f"Decision: intent {_inline(decision.get('intent'))}; input {_inline(decision.get('input'))}; "
-            f"expected consequence {_inline(decision.get('expected_consequence'))}; repeat justification "
-            f"{_inline(decision.get('repeat_justification'))}; final {_inline(data.get('final'))}.", "",
+            f"Decision mode {_inline(data.get('mode'))}; final {_inline(data.get('final'))}.",
+            f"Intent: {_inline(decision.get('intent'))}.",
+            f"Evidence: {_inline(decision.get('evidence'))}.",
+            f"Expected consequence: {_inline(decision.get('expected_consequence'))}.",
+            f"Repeat justification: {_inline(decision.get('repeat_justification'))}.",
+            f"Input: {_inline(decision.get('input'))}.",
+            f"Hypothesis operations: {_inline(decision.get('hypothesis_operations'))}.", "",
         ])
         if event_type == "synthesis":
             lines.extend([f"Synthesis choice: {_inline(data.get('choice'))}; rationale: {_inline(data.get('rationale'))}.", ""])
+        decision_extra = {
+            name: value for name, value in decision.items()
+            if name not in {
+                "intent", "evidence", "expected_consequence", "repeat_justification", "input",
+                "hypothesis_operations",
+            }
+        }
+        if decision_extra:
+            lines.extend(_details("Additional decision data", decision_extra))
     elif event_type in {"critique", "antithesis"}:
+        consumed.update({"critique", "repair", "repair_round"})
         critique = data.get("critique") or {}
         lines.extend([
-            f"Critic verdict: {_inline(critique.get('verdict'))}; risk: {_inline(critique.get('risk'))}; "
-            f"evidence: {_inline(critique.get('evidence'))}; recommendation: {_inline(critique.get('recommendation'))}.", "",
+            f"Critic verdict: {_inline(critique.get('verdict'))}; risk: {_inline(critique.get('identified_risk'))}; "
+            f"evidence: {_inline(critique.get('evidence'))}; recommendation: "
+            f"{_inline(critique.get('recommended_change'))}; repair {_inline(data.get('repair'))}; "
+            f"round {_inline(data.get('repair_round'))}.", "",
         ])
+        critique_extra = {
+            name: value for name, value in critique.items()
+            if name not in {"verdict", "identified_risk", "evidence", "recommended_change"}
+        }
+        if critique_extra:
+            lines.extend(_details("Additional critique data", critique_extra))
     elif event_type == "repeat_command_forbidden":
+        consumed.update(data)
         lines.extend([
-            f"Forbidden for this decision turn: {_inline(data.get('input'))}; reason "
+            f"Forbidden for this decision turn at stage {_inline(data.get('stage'))}, "
+            f"repair round {_inline(data.get('repair_round'))}: "
+            f"{_inline(data.get('input'))}, normalized {_inline(data.get('normalized_input'))}; reason "
             f"{_inline(data.get('reason'))}; latest matching turn "
             f"{_inline(data.get('latest_matching_turn_id'))}; forbidden count "
             f"{_inline(data.get('forbidden_count'))}.", "",
         ])
     elif event_type == "repeat_forbidden_proposal_rejected":
+        consumed.update(data)
         lines.extend([
             f"Repair round {_inline(data.get('repair_round'))} proposed a command already forbidden "
-            f"for this turn: {_inline((data.get('decision') or {}).get('input'))}.", "",
+            f"for this turn: {_inline(data.get('decision'))}; forbidden commands "
+            f"{_inline(data.get('forbidden_commands'))}.", "",
         ])
     elif event_type.startswith("repeat_"):
-        assessment = data.get("assessment") or data
-        lines.extend([
-            f"Repeat stage {_inline(data.get('stage'))}: repeated {_inline(assessment.get('repeated'))}, "
-            f"justified {_inline(assessment.get('justified'))}, latest matching turn "
-            f"{_inline(assessment.get('latest_attempt_turn_id') or assessment.get('latest_matching_turn_id'))}; "
-            f"reason {_inline(assessment.get('reason'))}.", "",
-        ])
+        consumed.update(data)
+        lines.extend(_details("Repeat mechanics", data))
     elif event_type == "hypothesis_created":
-        item = data.get("hypothesis") or {}
-        lines.extend([f"Created {_inline(item.get('id'))}: {_inline(item.get('statement'))} with status {_inline(item.get('status'))}.", ""])
+        consumed.add("hypothesis")
+        lines.extend(_details("Created hypothesis", data.get("hypothesis")))
     elif event_type == "hypothesis_status_changed":
+        consumed.update({"hypothesis_id", "change"})
         lines.extend([f"Changed {_inline(data.get('hypothesis_id'))}: {_inline(data.get('change'))}.", ""])
     elif event_type == "hypothesis_operation_rejected":
+        consumed.update({"error", "operations"})
         lines.extend([f"Rejected hypothesis operation: {_inline(data.get('error'))}.", ""])
+        lines.extend(_details("Rejected operations", data.get("operations")))
     elif event_type == "human_checkpoint":
+        consumed.update({"model_proposed_input", "comment", "override_input", "actual_input", "enabled"})
         lines.extend([
-            f"Checkpoint proposed {_inline(data.get('model_proposed_input'))}; comment {_inline(data.get('comment'))}; "
+            f"Checkpoint enabled {_inline(data.get('enabled'))}; proposed {_inline(data.get('model_proposed_input'))}; "
+            f"comment {_inline(data.get('comment'))}; "
             f"override {_inline(data.get('override_input'))}; actual {_inline(data.get('actual_input'))}.", "",
         ])
     elif event_type in {"command_selected", "command_dispatch_started", "command_dispatch_blocked", "command_executed"}:
+        consumed.update(data)
         lines.extend([f"Command flow: {_inline(data)}.", ""])
+    elif event_type in {
+        "run_started", "model_preflight_passed", "model_loaded", "interpreter_started", "run_failed",
+        "run_interrupted", "interpreter_terminated", "interpreter_cleanup_failed", "model_unloaded",
+        "model_unload_failed", "run_ended",
+    }:
+        consumed.update(data)
+        lines.extend([f"Lifecycle data: {_inline(data)}.", ""])
     else:
-        lines.extend([f"Generic event summary: {_inline(data)}.", ""])
-    lines.extend(_details("Complete event data", event))
+        known = False
+
+    if not known:
+        lines.extend(["Unknown event type; the complete canonical event follows.", ""])
+        lines.extend(_details("Complete event data", event))
+        return lines
+
+    additional = {name: value for name, value in data.items() if name not in consumed}
+    if additional:
+        lines.extend(_details("Additional event data", additional))
     return lines
 
 

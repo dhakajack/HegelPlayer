@@ -93,7 +93,10 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
             self.assertIn("future_event", first)
-            self.assertIn("Complete event data", first)
+            self.assertEqual(1, first.count("<summary>Complete event data</summary>"))
+            self.assertIn("Unknown event type; the complete canonical event follows.", first)
+            model_section = first[first.index("### model_call_completed"):first.index("### turn_annotation")]
+            self.assertNotIn("Complete event data", model_section)
             self.assertIn("SQLite comparison: **match**", first)
             self.assertNotIn("<script>bad()", first)
             self.assertIn("&lt;script&gt;bad()&lt;/script&gt;", first)

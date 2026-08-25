@@ -137,3 +137,9 @@ The annotation prompt and schema define the category with compact positive and n
 The opening-turn chronicle exposed two query-construction defects: dfrotz startup messages and story paths became search vocabulary, while the first 32 unique raw-text tokens could crowd out later concrete objects. Retrieval now removes recognized dfrotz formatting and loading lines only from its derived query text. Canonical game output and the complete FTS-indexed output remain unchanged.
 
 The 32-term query budget is allocated deterministically in priority order across bounded sources: mentioned objects/NPCs, location, command, observations/apparent changes, active hypotheses, and finally cleaned raw output. The static stop-word set adds only `very`. Retrieval events and `mechanics.md` expose terms by source and every suppressed line, keeping the selection auditable without model calls, extracted state, or corpus-dependent behavior.
+
+## 2026-08-25 - Nonredundant mechanics event rendering
+
+The chronicle previously appended the complete canonical event JSON after every specialized human-readable rendering. For known events this repeated model contexts, responses, annotations, retrieval records, and other large payloads without contributing to deterministic regeneration, which reads canonical artifacts directly. Known event renderers now account for each relevant field once and include only genuinely unhandled fields in an `Additional event data` block.
+
+Full event JSON remains the fallback for unknown or malformed event types so forward compatibility does not become silent omission. Compact event identity stays in each heading, and `events.jsonl` remains the exact canonical source. This reduces derived-report volume without changing gameplay, retained mechanics, or regeneration authority.
