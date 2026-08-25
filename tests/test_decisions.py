@@ -105,6 +105,19 @@ class DecisionTests(unittest.TestCase):
         self.assertIn("Forbidden for this turn: look [line]", forbidden)
         self.assertIn("Latest matching attempt: turn 2", forbidden)
 
+        adjudication = format_decision_stage(
+            "D0003",
+            "repeat-adjudication",
+            {
+                "verdict": "justified",
+                "evidence": [{"turn_id": 3, "fact": "The hatch is now open."}],
+                "reason": "The newer turn removes the prior obstacle.",
+            },
+        )
+        self.assertIn("REPEAT ADJUDICATION", adjudication)
+        self.assertIn("Verdict: justified", adjudication)
+        self.assertIn("Turn 3: The hatch is now open.", adjudication)
+
 
 if __name__ == "__main__":
     unittest.main()

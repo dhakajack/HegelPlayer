@@ -64,6 +64,12 @@ class ScriptedRoles:
 
     def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
         self.calls.append((role, data))
+        if role == "repeat-adjudicator" and role not in self.responses:
+            return {
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": "No explicit relevant changed circumstance was supplied.",
+            }
         response = self.responses[role].pop(0)
         if isinstance(response, Exception):
             raise response
@@ -115,7 +121,7 @@ class RepetitionTests(unittest.TestCase):
                     {"resolution": "replace", "final_decision": repeated_replacement},
                     {"resolution": "replace", "final_decision": replacement},
                 ]},
-                ["one-shot", "one-shot", "one-shot"],
+                ["one-shot", "repeat-adjudicator", "one-shot", "repeat-adjudicator", "one-shot"],
             ),
             "critique_revise": (
                 {
@@ -126,7 +132,7 @@ class RepetitionTests(unittest.TestCase):
                         {"resolution": "replace", "critique": CRITIQUE, "final_decision": replacement},
                     ],
                 },
-                ["proposal", "revision", "revision", "revision"],
+                ["proposal", "revision", "repeat-adjudicator", "revision", "repeat-adjudicator", "revision"],
             ),
             "full_hegel": (
                 {
@@ -138,7 +144,7 @@ class RepetitionTests(unittest.TestCase):
                         {"resolution": "replace", "choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
                     ],
                 },
-                ["thesis", "antithesis", "synthesis", "synthesis", "synthesis"],
+                ["thesis", "antithesis", "synthesis", "repeat-adjudicator", "synthesis", "repeat-adjudicator", "synthesis"],
             ),
         }
         for mode, (responses, expected_roles) in scenarios.items():
@@ -271,7 +277,7 @@ class RepetitionTests(unittest.TestCase):
             create_engine("one_shot", roles, GenerationConfig(), store).decide(
                 {"current_turn": current}, turn_id=0, decision_id="D0000"
             )
-            repair_input = roles.calls[1][1]
+            repair_input = next(data for role, data in roles.calls if "repeat_repair" in data)
             assessment = repair_input["repeat_repair"]["assessment"]
             self.assertEqual("context.current_turn", assessment["latest_attempt_reference"])
             self.assertNotIn("latest_attempt", assessment)
@@ -287,15 +293,93 @@ class RepetitionTests(unittest.TestCase):
                 justification="The panel opened after the last look, so the room description may differ.",
                 evidence=[{"turn_id": 1, "fact": "The panel opened."}],
             )
-            roles = ScriptedRoles({"one-shot": [justified]})
+            roles = ScriptedRoles({
+                "one-shot": [justified],
+                "repeat-adjudicator": [{
+                    "verdict": "justified",
+                    "evidence": [{"turn_id": 1, "fact": "The panel opened."}],
+                    "reason": "Opening the panel changes what another look may reveal.",
+                }],
+            })
             trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
                 {}, turn_id=1, decision_id="D0001"
             )
             self.assertEqual("look", trace.final_decision["input"]["text"])
-            self.assertEqual(1, len(roles.calls))
+            self.assertEqual(["one-shot", "repeat-adjudicator"], [role for role, _ in roles.calls])
             event_types = [event["type"] for event in store.events()]
             self.assertIn("repeat_proposal_accepted", event_types)
             self.assertNotIn("repeat_repair_started", event_types)
+
+    def test_adjudicator_only_approves_justified_repeats_and_records_all_verdicts(self) -> None:
+        for verdict in ("justified", "insufficient_evidence", "unjustified"):
+            with self.subTest(verdict=verdict), tempfile.TemporaryDirectory() as temporary:
+                store = make_store(Path(temporary), f"adjudication-{verdict}")
+                add_turn(store, 0, "east", "You must get out of bed first.", outcome="blocked")
+                add_turn(store, 1, "get out of bed", "You get out of bed.", outcome="success")
+                proposed = decision("east")
+                adjudication = {
+                    "verdict": verdict,
+                    "evidence": (
+                        [{"turn_id": 1, "fact": "The player got out of bed."}]
+                        if verdict == "justified" else []
+                    ),
+                    "reason": (
+                        "Getting out of bed removes the obstacle reported by the prior east attempt."
+                        if verdict == "justified" else "No explicit relevant change is established."
+                    ),
+                }
+                responses = {
+                    "one-shot": [proposed],
+                    "repeat-adjudicator": [adjudication],
+                }
+                if verdict != "justified":
+                    responses["one-shot"].append(
+                        {"resolution": "replace", "final_decision": decision("north")}
+                    )
+                roles = ScriptedRoles(responses)
+                context = {
+                    "current_turn": store.turns()[1].as_context(),
+                    "immediate_history": [store.turns()[0].as_context()],
+                    "retrieved_history": [],
+                }
+                trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                    context, turn_id=1, decision_id="D0001"
+                )
+                if verdict == "justified":
+                    self.assertEqual("east", trace.final_decision["input"]["text"])
+                    self.assertIn("Getting out of bed", trace.final_decision["repeat_justification"])
+                    self.assertNotIn("repeat_repair_started", [event["type"] for event in store.events()])
+                else:
+                    self.assertEqual("north", trace.final_decision["input"]["text"])
+                    self.assertIn("repeat_repair_started", [event["type"] for event in store.events()])
+                event = next(
+                    event for event in store.events()
+                    if event["type"] == "repeat_adjudication_completed"
+                )
+                self.assertEqual(verdict, event["data"]["verdict"])
+
+    def test_adjudicator_failure_fails_closed_as_insufficient_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, "look", "A plain room.")
+            roles = ScriptedRoles({
+                "one-shot": [
+                    decision("look"),
+                    {"resolution": "replace", "final_decision": decision("north")},
+                ],
+                "repeat-adjudicator": [SchemaError("invalid adjudication")],
+            })
+            trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                {"current_turn": store.turns()[0].as_context()},
+                turn_id=0,
+                decision_id="D0000",
+            )
+            self.assertEqual("north", trace.final_decision["input"]["text"])
+            failure = next(
+                event for event in store.events()
+                if event["type"] == "repeat_adjudication_failed"
+            )
+            self.assertEqual("insufficient_evidence", failure["data"]["verdict"])
 
     def test_recent_rejections_are_distinct_bounded_and_replayed(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

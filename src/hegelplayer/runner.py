@@ -351,11 +351,11 @@ def create_run(
 
 
 def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptRepository) -> dict[str, Any]:
-    roles = {"annotation", "one-shot"}
+    roles = {"annotation", "one-shot", "repeat-adjudicator"}
     if config.run.decision_mode == "critique_revise":
-        roles = {"annotation", "proposal", "revision"}
+        roles = {"annotation", "proposal", "repeat-adjudicator", "revision"}
     elif config.run.decision_mode == "full_hegel":
-        roles = {"annotation", "thesis", "antithesis", "synthesis"}
+        roles = {"annotation", "thesis", "antithesis", "repeat-adjudicator", "synthesis"}
     prompt_data = {
         role: {
             "version": "v1",

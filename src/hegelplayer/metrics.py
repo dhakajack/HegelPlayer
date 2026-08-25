@@ -44,6 +44,13 @@ def derive_metrics(
     hypotheses_changed = sum(event.get("type") == "hypothesis_status_changed" for event in events)
     retrieved = [event for event in events if event.get("type") == "retrieval_performed"]
     retrieved_turns = sum(len(event.get("data", {}).get("selected", [])) for event in retrieved)
+    adjudications = [
+        event for event in events
+        if event.get("type") in {"repeat_adjudication_completed", "repeat_adjudication_failed"}
+    ]
+    adjudication_verdicts = Counter(
+        str(event.get("data", {}).get("verdict")) for event in adjudications
+    )
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
@@ -90,6 +97,13 @@ def derive_metrics(
         ),
         "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
         "repeat_repairs_failed": sum(event.get("type") == "repeat_repair_failed" for event in events),
+        "repeat_adjudications": len(adjudications),
+        "repeat_adjudications_justified": adjudication_verdicts["justified"],
+        "repeat_adjudications_insufficient_evidence": adjudication_verdicts["insufficient_evidence"],
+        "repeat_adjudications_unjustified": adjudication_verdicts["unjustified"],
+        "repeat_adjudication_failures": sum(
+            event.get("type") == "repeat_adjudication_failed" for event in adjudications
+        ),
         "hypotheses_created": hypotheses_created,
         "hypothesis_status_changes": hypotheses_changed,
         "retrieval_decisions": len(retrieved),

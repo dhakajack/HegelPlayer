@@ -9,6 +9,7 @@ from hegelplayer.schemas import (
     ANNOTATION_SCHEMA,
     DECISION_SCHEMA,
     REPEAT_DECISION_SCHEMA,
+    REPEAT_ADJUDICATION_SCHEMA,
     REPEAT_REVISION_SCHEMA,
     REPEAT_SYNTHESIS_SCHEMA,
     REVISION_SCHEMA,
@@ -81,6 +82,7 @@ class ConfigSchemaTests(unittest.TestCase):
     def test_every_prompt_role_has_the_applicable_response_schemas(self) -> None:
         expected = {
             "annotation": ["turn_annotation_v1"],
+            "repeat-adjudicator": ["repeat_adjudication_v1"],
             "one-shot": ["decision_v1", "decision_repeat_repair_v1"],
             "proposal": ["decision_v1"],
             "critique": ["critique_v1"],
@@ -93,6 +95,35 @@ class ConfigSchemaTests(unittest.TestCase):
             expected,
             {role: [schema["name"] for schema in schemas_for_role(role)] for role in expected},
         )
+
+    def test_repeat_adjudicator_requires_newer_supplied_evidence_to_justify(self) -> None:
+        context = {
+            "context": {
+                "current_turn": {"turn_id": 3, "output": "You get out of bed."},
+                "immediate_history": [],
+                "retrieved_history": [],
+            },
+            "repeat_assessment": {"latest_attempt_turn_id": 2},
+        }
+        validate(
+            {
+                "verdict": "justified",
+                "evidence": [{"turn_id": 3, "fact": "The player got out of bed."}],
+                "reason": "The newer turn removes the obstacle reported by the prior attempt.",
+            },
+            REPEAT_ADJUDICATION_SCHEMA,
+            context=context,
+        )
+        with self.assertRaisesRegex(SchemaError, "newer than"):
+            validate(
+                {
+                    "verdict": "justified",
+                    "evidence": [],
+                    "reason": "It might work.",
+                },
+                REPEAT_ADJUDICATION_SCHEMA,
+                context=context,
+            )
 
     def test_evidence_schema_describes_turn_provenance_and_observed_facts(self) -> None:
         evidence = DECISION_SCHEMA["schema"]["properties"]["evidence"]

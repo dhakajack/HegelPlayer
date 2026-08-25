@@ -198,6 +198,27 @@ SYNTHESIS_SCHEMA = strict_schema(
     ),
 )
 
+REPEAT_ADJUDICATION_SCHEMA = strict_schema(
+    "repeat_adjudication_v1",
+    _strict_object(
+        {
+            "verdict": {
+                "type": "string",
+                "enum": ["justified", "insufficient_evidence", "unjustified"],
+                "description": "Approve only explicit causally relevant changed circumstances; uncertainty is insufficient_evidence.",
+            },
+            "evidence": EVIDENCE_ARRAY,
+            "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "Why the newer evidence does or does not change the prior command result; possibility alone is insufficient.",
+            },
+        },
+        ["verdict", "evidence", "reason"],
+    ),
+)
+
 REPEAT_RESOLUTION = {
     "type": "string",
     "enum": ["replace", "justify"],
@@ -237,6 +258,7 @@ REPEAT_SYNTHESIS_SCHEMA = strict_schema(
 
 _ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
     "annotation": (ANNOTATION_SCHEMA,),
+    "repeat-adjudicator": (REPEAT_ADJUDICATION_SCHEMA,),
     "one-shot": (DECISION_SCHEMA, REPEAT_DECISION_SCHEMA),
     "proposal": (DECISION_SCHEMA,),
     "critique": (CRITIQUE_SCHEMA,),
@@ -275,6 +297,38 @@ def validate(
     }:
         _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
         _validate_repeat_repair_semantics(value, context)
+    elif name == "repeat_adjudication_v1":
+        _validate_repeat_adjudication_semantics(value, context)
+
+
+def _validate_repeat_adjudication_semantics(
+    response: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+) -> None:
+    if context is None:
+        raise SchemaError("repeat adjudication validation requires supplied context")
+    assessment = context.get("repeat_assessment")
+    decision_context = context.get("context")
+    if not isinstance(assessment, Mapping) or not isinstance(decision_context, Mapping):
+        raise SchemaError("repeat adjudication input is missing assessment or decision context")
+    supplied_ids = _supplied_turn_ids(decision_context)
+    evidence_ids = {
+        item.get("turn_id")
+        for item in response.get("evidence", [])
+        if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+    }
+    unknown = evidence_ids - supplied_ids
+    if unknown:
+        raise SchemaError(f"$.evidence references unsupplied turns: {sorted(unknown)}")
+    if response.get("verdict") != "justified":
+        return
+    latest_turn_id = assessment.get("latest_attempt_turn_id")
+    if not isinstance(latest_turn_id, int):
+        raise SchemaError("repeat adjudication assessment is missing latest_attempt_turn_id")
+    if not any(turn_id > latest_turn_id for turn_id in evidence_ids):
+        raise SchemaError(
+            "$.evidence must cite a supplied turn newer than the latest matching execution for a justified verdict"
+        )
 
 
 def _validate_decision_semantics(

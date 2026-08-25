@@ -359,6 +359,17 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"for this turn: {_inline(data.get('decision'))}; forbidden commands "
             f"{_inline(data.get('forbidden_commands'))}.", "",
         ])
+    elif event_type in {"repeat_adjudication_completed", "repeat_adjudication_failed"}:
+        consumed.update(data)
+        lines.extend([
+            f"Repeat adjudicator verdict: **{_inline(data.get('verdict'))}**; "
+            f"evidence {_inline(data.get('evidence'))}; reason {_inline(data.get('reason'))}.", "",
+        ])
+        if event_type == "repeat_adjudication_failed":
+            lines.extend([
+                f"The adjudicator failed closed as insufficient evidence: "
+                f"{_inline(data.get('error_type'))}: {_inline(data.get('error'))}.", "",
+            ])
     elif event_type.startswith("repeat_"):
         consumed.update(data)
         lines.extend(_details("Repeat mechanics", data))

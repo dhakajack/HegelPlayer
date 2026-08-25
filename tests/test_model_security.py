@@ -25,6 +25,14 @@ VALID_DECISION = {
 
 
 class ModelSecurityTests(unittest.TestCase):
+    def test_repeat_adjudicator_prompt_is_narrow_and_rejection_biased(self) -> None:
+        prompt = PromptRepository(ROOT / "prompts").load("repeat-adjudicator").text
+        self.assertIn("Be rejection-biased", prompt)
+        self.assertIn("Return justified only", prompt)
+        self.assertIn("insufficient_evidence", prompt)
+        self.assertIn("Do not choose or recommend another command", prompt)
+        self.assertIn("Raw game input/output is authoritative", prompt)
+
     def test_annotation_prompt_extracts_objects_independently_of_commands(self) -> None:
         prompt = PromptRepository(ROOT / "prompts").load("annotation").text
         self.assertIn("regardless of whether command is null", prompt)

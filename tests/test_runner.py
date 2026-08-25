@@ -88,6 +88,12 @@ class RepeatingRoles(FakeRoles):
         self.calls.append(role)
         if role == "annotation":
             return dict(ANNOTATION)
+        if role == "repeat-adjudicator":
+            return {
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": "No relevant changed circumstance is supplied.",
+            }
         if role == "one-shot":
             if isinstance(data, dict) and "repeat_repair" in data:
                 return {"resolution": "justify", "final_decision": dict(DECISION)}
@@ -104,6 +110,13 @@ class SequenceDecisionRoles(RepeatingRoles):
         if role == "annotation":
             self.calls.append(role)
             return dict(ANNOTATION)
+        if role == "repeat-adjudicator":
+            self.calls.append(role)
+            return {
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": "No relevant changed circumstance is supplied.",
+            }
         if role == "one-shot":
             self.calls.append(role)
             return {**DECISION, "input": {"kind": "line", "text": next(self.commands)}}
@@ -119,6 +132,13 @@ class FailingRepeatRepairRoles(RepeatingRoles):
         if role == "annotation":
             self.calls.append(role)
             return dict(ANNOTATION)
+        if role == "repeat-adjudicator":
+            self.calls.append(role)
+            return {
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": "No relevant changed circumstance is supplied.",
+            }
         if role == "one-shot":
             self.calls.append(role)
             self.decision_calls += 1
@@ -320,6 +340,16 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("z5", manifest["game"]["format"])
                 self.assertEqual(64, len(manifest["game"]["sha256"]))
                 self.assertEqual(64, len(manifest["prompts"]["annotation"]["sha256"]))
+                self.assertEqual(
+                    ["repeat_adjudication_v1"],
+                    [
+                        schema["name"]
+                        for schema in manifest["prompts"]["repeat-adjudicator"]["schemas"]
+                    ],
+                )
+                self.assertTrue(
+                    (store.directory / manifest["prompts"]["repeat-adjudicator"]["snapshot"]).is_file()
+                )
                 self.assertEqual(
                     ["turn_annotation_v1"],
                     [schema["name"] for schema in manifest["prompts"]["annotation"]["schemas"]],

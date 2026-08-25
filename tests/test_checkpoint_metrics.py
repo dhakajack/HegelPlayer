@@ -67,6 +67,10 @@ class CheckpointMetricsTests(unittest.TestCase):
             store.append_event("repeat_forbidden_proposal_rejected", {})
             store.append_event("repeat_repair_failed", {})
             store.append_event("repeat_repair_exhausted", {})
+            store.append_event("repeat_adjudication_completed", {"verdict": "justified"})
+            store.append_event("repeat_adjudication_completed", {"verdict": "insufficient_evidence"})
+            store.append_event("repeat_adjudication_completed", {"verdict": "unjustified"})
+            store.append_event("repeat_adjudication_failed", {"verdict": "insufficient_evidence"})
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["human_overrides"])
             self.assertEqual(0, metrics["human_quit_requests"])
@@ -92,6 +96,11 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(1, metrics["repeat_repair_rounds_started"])
             self.assertEqual(1, metrics["repeat_commands_forbidden"])
             self.assertEqual(1, metrics["forbidden_repeat_proposals_rejected"])
+            self.assertEqual(4, metrics["repeat_adjudications"])
+            self.assertEqual(1, metrics["repeat_adjudications_justified"])
+            self.assertEqual(2, metrics["repeat_adjudications_insufficient_evidence"])
+            self.assertEqual(1, metrics["repeat_adjudications_unjustified"])
+            self.assertEqual(1, metrics["repeat_adjudication_failures"])
 
 
 if __name__ == "__main__":

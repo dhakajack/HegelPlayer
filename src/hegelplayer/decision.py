@@ -11,6 +11,7 @@ from .repetition import RepeatAssessment, RepeatGuard, normalize_input
 from .schemas import (
     CRITIQUE_SCHEMA,
     DECISION_SCHEMA,
+    REPEAT_ADJUDICATION_SCHEMA,
     REPEAT_DECISION_SCHEMA,
     REPEAT_REVISION_SCHEMA,
     REPEAT_SYNTHESIS_SCHEMA,
@@ -76,15 +77,101 @@ class _BaseDecisionEngine(DecisionEngine):
         stage: str,
         turn_id: int,
         decision_id: str,
+        adjudication: Mapping[str, Any] | None = None,
     ) -> None:
-        self.repeat_guard.record_rejected(assessment, stage=stage, turn_id=turn_id, decision_id=decision_id)
+        rejection_reason = (
+            f"adjudicator {adjudication['verdict']}: {adjudication['reason']}"
+            if adjudication is not None else assessment.reason
+        )
+        self.repeat_guard.record_rejected(
+            assessment,
+            stage=stage,
+            turn_id=turn_id,
+            decision_id=decision_id,
+            reason_override=rejection_reason,
+            adjudication=adjudication,
+        )
         self.store.append_event(
             "repeat_repair_started",
-            {"stage": stage, "rejected_decision": dict(decision), "assessment": assessment.as_dict()},
+            {
+                "stage": stage,
+                "rejected_decision": dict(decision),
+                "assessment": assessment.as_dict(),
+                "adjudication": dict(adjudication) if adjudication is not None else None,
+            },
             turn_id=turn_id,
             decision_id=decision_id,
         )
         self.observer(decision_id, "repeat-rejected", assessment.as_dict())
+
+    def _adjudicate(
+        self,
+        context: Mapping[str, Any],
+        decision: Mapping[str, Any],
+        assessment: RepeatAssessment,
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> dict[str, Any]:
+        data = {
+            "context": dict(context),
+            "proposed_decision": dict(decision),
+            "repeat_assessment": assessment.as_dict(),
+        }
+        try:
+            result = self._call(
+                "repeat-adjudicator", data, REPEAT_ADJUDICATION_SCHEMA, turn_id, decision_id
+            )
+        except (ModelError, OSError, ValueError) as error:
+            result = {
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": f"adjudicator failed closed: {type(error).__name__}: {error}",
+            }
+            self.store.append_event(
+                "repeat_adjudication_failed",
+                {"stage": stage, "error_type": type(error).__name__, "error": str(error), **result},
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+        else:
+            self.store.append_event(
+                "repeat_adjudication_completed",
+                {
+                    "stage": stage,
+                    "input": {"kind": assessment.input_kind, "text": assessment.input_text},
+                    **result,
+                },
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+        self.observer(decision_id, "repeat-adjudication", result)
+        return result
+
+    def _apply_justified_adjudication(
+        self,
+        decision: Mapping[str, Any],
+        adjudication: Mapping[str, Any],
+    ) -> tuple[dict[str, Any], RepeatAssessment]:
+        combined: list[dict[str, Any]] = []
+        seen: set[tuple[object, object]] = set()
+        for item in [*adjudication.get("evidence", []), *decision.get("evidence", [])]:
+            if not isinstance(item, Mapping):
+                continue
+            key = (item.get("turn_id"), item.get("fact"))
+            if key in seen:
+                continue
+            seen.add(key)
+            combined.append(dict(item))
+            if len(combined) == 4:
+                break
+        enriched = {
+            **dict(decision),
+            "evidence": combined,
+            "repeat_justification": str(adjudication["reason"]),
+        }
+        return enriched, self.repeat_guard.assess(enriched)
 
     def _accept_repair(
         self,
@@ -189,9 +276,11 @@ class _BaseDecisionEngine(DecisionEngine):
         decision_id: str,
         records: list[Mapping[str, Any]],
         on_repair: Callable[[Mapping[str, Any], int], None],
+        initial_adjudication: Mapping[str, Any],
     ) -> tuple[dict[str, Any], RepeatAssessment]:
         current = dict(initial_decision)
         assessment = initial_assessment
+        adjudication = dict(initial_adjudication)
         forbidden: list[dict[str, Any]] = []
         for repair_round in range(1, self.max_repeat_repair_rounds + 1):
             self._reject(
@@ -200,6 +289,7 @@ class _BaseDecisionEngine(DecisionEngine):
                 stage=f"{stage}-candidate-{repair_round}",
                 turn_id=turn_id,
                 decision_id=decision_id,
+                adjudication=adjudication,
             )
             repair = self._repair_call(
                 role,
@@ -212,6 +302,7 @@ class _BaseDecisionEngine(DecisionEngine):
                         forbidden,
                         repair_round,
                         self.max_repeat_repair_rounds,
+                        adjudication,
                     ),
                 },
                 schema,
@@ -252,7 +343,7 @@ class _BaseDecisionEngine(DecisionEngine):
                 turn_id=turn_id,
                 decision_id=decision_id,
             )
-            if not current_is_forbidden and (not assessment.repeated or assessment.justified):
+            if not current_is_forbidden and not assessment.repeated:
                 self._accept_repair(
                     assessment,
                     current,
@@ -261,6 +352,25 @@ class _BaseDecisionEngine(DecisionEngine):
                     decision_id=decision_id,
                 )
                 return current, assessment
+            if not current_is_forbidden:
+                adjudication = self._adjudicate(
+                    context,
+                    current,
+                    assessment,
+                    stage=f"{stage}-round-{repair_round}",
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                if adjudication["verdict"] == "justified":
+                    current, assessment = self._apply_justified_adjudication(current, adjudication)
+                    self._accept_repair(
+                        assessment,
+                        current,
+                        stage=f"{stage}-round-{repair_round}",
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
+                    return current, assessment
             if current_is_forbidden:
                 event_data = {
                     "stage": stage,
@@ -284,6 +394,12 @@ class _BaseDecisionEngine(DecisionEngine):
                     turn_id=turn_id,
                     decision_id=decision_id,
                 )
+            if current_is_forbidden:
+                adjudication = {
+                    "verdict": "unjustified",
+                    "evidence": [],
+                    "reason": "the command is already forbidden for this decision turn",
+                }
 
         self._forbid(
             forbidden,
@@ -317,6 +433,7 @@ class _BaseDecisionEngine(DecisionEngine):
         forbidden: list[dict[str, Any]],
         repair_round: int,
         max_repair_rounds: int,
+        adjudication: Mapping[str, Any],
     ) -> dict[str, Any]:
         assessment_data = assessment.as_dict()
         reference = _turn_reference(context, assessment_data.get("latest_attempt_turn_id"))
@@ -329,6 +446,7 @@ class _BaseDecisionEngine(DecisionEngine):
             "forbidden_commands": [dict(item) for item in forbidden],
             "repair_round": repair_round,
             "max_repair_rounds": max_repair_rounds,
+            "adjudication": dict(adjudication),
         }
 
 
@@ -340,23 +458,33 @@ class OneShotEngine(_BaseDecisionEngine):
         self.observer(decision_id, "one-shot", decision)
         assessment = self._assess(decision, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
         records: list[Mapping[str, Any]] = [decision]
-        if assessment.repeated and not assessment.justified:
-            self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": False}, turn_id=turn_id, decision_id=decision_id)
-            decision, assessment = self._repair_loop(
-                role="one-shot",
-                base_data={"context": context},
-                schema=REPEAT_DECISION_SCHEMA,
-                context=context,
-                initial_decision=decision,
-                initial_assessment=assessment,
-                stage="one-shot-repair",
-                turn_id=turn_id,
-                decision_id=decision_id,
-                records=records,
-                on_repair=lambda repair, repair_round: self.observer(
-                    decision_id, "repeat-repair", repair["final_decision"]
-                ),
+        if assessment.repeated:
+            adjudication = self._adjudicate(
+                context, decision, assessment, stage="one-shot", turn_id=turn_id, decision_id=decision_id
             )
+            if adjudication["verdict"] == "justified":
+                decision, assessment = self._apply_justified_adjudication(decision, adjudication)
+                self.repeat_guard.record_accepted(
+                    assessment, stage="one-shot-adjudicated", turn_id=turn_id, decision_id=decision_id
+                )
+            else:
+                self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": False}, turn_id=turn_id, decision_id=decision_id)
+                decision, assessment = self._repair_loop(
+                    role="one-shot",
+                    base_data={"context": context},
+                    schema=REPEAT_DECISION_SCHEMA,
+                    context=context,
+                    initial_decision=decision,
+                    initial_assessment=assessment,
+                    initial_adjudication=adjudication,
+                    stage="one-shot-repair",
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                    records=records,
+                    on_repair=lambda repair, repair_round: self.observer(
+                        decision_id, "repeat-repair", repair["final_decision"]
+                    ),
+                )
         else:
             self.repeat_guard.record_accepted(assessment, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
         self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": True}, turn_id=turn_id, decision_id=decision_id)
@@ -379,31 +507,41 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
         self.observer(decision_id, "revision", final)
         assessment = self._assess(final, stage="revision", turn_id=turn_id, decision_id=decision_id)
         records: list[Mapping[str, Any]] = [proposal, revision]
-        if assessment.repeated and not assessment.justified:
-            self.store.append_event("revision", {"decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
-            def observe_revision_repair(repair: Mapping[str, Any], repair_round: int) -> None:
-                self.store.append_event(
-                    "critique",
-                    {"critique": repair["critique"], "repair": True, "repair_round": repair_round},
+        if assessment.repeated:
+            adjudication = self._adjudicate(
+                context, final, assessment, stage="revision", turn_id=turn_id, decision_id=decision_id
+            )
+            if adjudication["verdict"] == "justified":
+                final, assessment = self._apply_justified_adjudication(final, adjudication)
+                self.repeat_guard.record_accepted(
+                    assessment, stage="revision-adjudicated", turn_id=turn_id, decision_id=decision_id
+                )
+            else:
+                self.store.append_event("revision", {"decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
+                def observe_revision_repair(repair: Mapping[str, Any], repair_round: int) -> None:
+                    self.store.append_event(
+                        "critique",
+                        {"critique": repair["critique"], "repair": True, "repair_round": repair_round},
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
+                    self.observer(decision_id, "repair-critic", repair["critique"])
+                    self.observer(decision_id, "repair-revision", repair["final_decision"])
+
+                final, assessment = self._repair_loop(
+                    role="revision",
+                    base_data=revision_input,
+                    schema=REPEAT_REVISION_SCHEMA,
+                    context=context,
+                    initial_decision=final,
+                    initial_assessment=assessment,
+                    initial_adjudication=adjudication,
+                    stage="revision-repair",
                     turn_id=turn_id,
                     decision_id=decision_id,
+                    records=records,
+                    on_repair=observe_revision_repair,
                 )
-                self.observer(decision_id, "repair-critic", repair["critique"])
-                self.observer(decision_id, "repair-revision", repair["final_decision"])
-
-            final, assessment = self._repair_loop(
-                role="revision",
-                base_data=revision_input,
-                schema=REPEAT_REVISION_SCHEMA,
-                context=context,
-                initial_decision=final,
-                initial_assessment=assessment,
-                stage="revision-repair",
-                turn_id=turn_id,
-                decision_id=decision_id,
-                records=records,
-                on_repair=observe_revision_repair,
-            )
         else:
             self.repeat_guard.record_accepted(assessment, stage="revision", turn_id=turn_id, decision_id=decision_id)
         self.store.append_event("revision", {"decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
@@ -444,26 +582,36 @@ class FullHegelEngine(_BaseDecisionEngine):
         final = synthesis["final_decision"]
         assessment = self._assess(final, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
         records: list[Mapping[str, Any]] = [thesis, antithesis, synthesis]
-        if assessment.repeated and not assessment.justified:
-            self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
-            def observe_synthesis_repair(repair: Mapping[str, Any], repair_round: int) -> None:
-                self.observer(decision_id, "repair-synthesis", repair)
-
-            final, assessment = self._repair_loop(
-                role="synthesis",
-                base_data=synthesis_input,
-                schema=REPEAT_SYNTHESIS_SCHEMA,
-                context=context,
-                initial_decision=final,
-                initial_assessment=assessment,
-                stage="synthesis-repair",
-                turn_id=turn_id,
-                decision_id=decision_id,
-                records=records,
-                on_repair=observe_synthesis_repair,
+        if assessment.repeated:
+            adjudication = self._adjudicate(
+                context, final, assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id
             )
-            if len(records) > 3:
-                synthesis = dict(records[-1])
+            if adjudication["verdict"] == "justified":
+                final, assessment = self._apply_justified_adjudication(final, adjudication)
+                self.repeat_guard.record_accepted(
+                    assessment, stage="synthesis-adjudicated", turn_id=turn_id, decision_id=decision_id
+                )
+            else:
+                self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
+                def observe_synthesis_repair(repair: Mapping[str, Any], repair_round: int) -> None:
+                    self.observer(decision_id, "repair-synthesis", repair)
+
+                final, assessment = self._repair_loop(
+                    role="synthesis",
+                    base_data=synthesis_input,
+                    schema=REPEAT_SYNTHESIS_SCHEMA,
+                    context=context,
+                    initial_decision=final,
+                    initial_assessment=assessment,
+                    initial_adjudication=adjudication,
+                    stage="synthesis-repair",
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                    records=records,
+                    on_repair=observe_synthesis_repair,
+                )
+                if len(records) > 3:
+                    synthesis = dict(records[-1])
         else:
             self.repeat_guard.record_accepted(assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
         self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
@@ -563,6 +711,14 @@ def format_decision_stage(decision_id: str, stage: str, payload: Mapping[str, An
             [
                 f"Rejected forbidden proposal: {proposed['text']} [{proposed['kind']}]",
                 f"Repair round: {payload['repair_round']}",
+            ]
+        )
+    elif stage == "repeat-adjudication":
+        lines.extend(
+            [
+                f"Verdict: {payload['verdict']}",
+                *_format_evidence(payload.get("evidence", [])),
+                f"Reason: {payload['reason']}",
             ]
         )
     else:

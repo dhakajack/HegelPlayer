@@ -71,6 +71,18 @@ class ReportTests(unittest.TestCase):
             "input": {"kind": "line", "text": "examine wallet"}, "hypothesis_operations": [],
         }
         store.append_event("player_proposal", {"mode": "one_shot", "decision": decision, "final": True}, turn_id=0, decision_id="D0000")
+        store.append_event(
+            "repeat_adjudication_completed",
+            {
+                "stage": "one-shot",
+                "input": decision["input"],
+                "verdict": "insufficient_evidence",
+                "evidence": [],
+                "reason": "No relevant newer change was supplied.",
+            },
+            turn_id=0,
+            decision_id="D0000",
+        )
         store.append_event("human_checkpoint", {"model_proposed_input": decision["input"], "comment": None,
                            "override_input": None, "actual_input": decision["input"]}, turn_id=0, decision_id="D0000")
         store.append_event("command_executed", {"input": decision["input"], "ready_reason": "prompt"}, turn_id=1, decision_id="D0000")
@@ -92,6 +104,7 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Trusted structured-retry feedback", first)
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
+            self.assertIn("Repeat adjudicator verdict: **insufficient_evidence**", first)
             self.assertIn("future_event", first)
             self.assertEqual(1, first.count("<summary>Complete event data</summary>"))
             self.assertIn("Unknown event type; the complete canonical event follows.", first)
@@ -108,7 +121,7 @@ class ReportTests(unittest.TestCase):
             with patch.object(store, "events", wraps=store.events) as events:
                 snapshot = capture_run_snapshot(store)
             self.assertEqual(1, events.call_count)
-            self.assertEqual(snapshot.events[-1]["event_id"], "E00000010")
+            self.assertEqual(snapshot.events[-1]["event_id"], "E00000011")
 
     def test_prompt_snapshot_and_verified_old_run_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

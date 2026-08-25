@@ -120,10 +120,24 @@ class RepeatGuard:
                 decision_id=decision_id,
             )
 
-    def record_rejected(self, assessment: RepeatAssessment, *, stage: str, turn_id: int, decision_id: str) -> None:
+    def record_rejected(
+        self,
+        assessment: RepeatAssessment,
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+        reason_override: str | None = None,
+        adjudication: Mapping[str, Any] | None = None,
+    ) -> None:
+        data = assessment.as_dict(include_latest_turn=False)
+        if reason_override is not None:
+            data["reason"] = reason_override
+        if adjudication is not None:
+            data["adjudication"] = dict(adjudication)
         self.store.append_event(
             "repeat_proposal_rejected",
-            {"stage": stage, **assessment.as_dict(include_latest_turn=False)},
+            {"stage": stage, **data},
             turn_id=turn_id,
             decision_id=decision_id,
         )
