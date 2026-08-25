@@ -18,7 +18,7 @@ from tests.helpers import make_store
 
 
 ANNOTATION = {
-    "schema_version": "turn-annotation-v1", "location_label": "Outside", "entities": [], "npcs": [],
+    "schema_version": "turn-annotation-v1", "location_label": "Outside", "mentioned_objects": [], "npcs": [],
     "interaction_mode": "normal", "outcome": "informational", "observations": [],
     "apparent_state_changes": [], "hypothesis_relevance": [],
 }

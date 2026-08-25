@@ -20,7 +20,7 @@ from tests.helpers import make_store
 ANNOTATION = {
     "schema_version": "turn-annotation-v1",
     "location_label": "Hall",
-    "entities": ["wallet"],
+    "mentioned_objects": ["wallet"],
     "npcs": [],
     "interaction_mode": "normal",
     "outcome": "informational",

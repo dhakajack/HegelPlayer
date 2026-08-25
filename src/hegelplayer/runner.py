@@ -138,7 +138,7 @@ class GameRunner:
 
                 relevance_ids = [item["hypothesis_id"] for item in annotation["hypothesis_relevance"]]
                 selected_hypotheses = self.hypotheses.select(
-                    text=pending_output + " " + " ".join(annotation["entities"] + annotation["npcs"]),
+                    text=pending_output + " " + " ".join(annotation["mentioned_objects"] + annotation["npcs"]),
                     relevant_ids=relevance_ids,
                     limit=10,
                 ) if self.config.features.hypotheses else []

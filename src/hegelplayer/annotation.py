@@ -43,7 +43,7 @@ class TurnAnnotator:
             annotation = {
                 "schema_version": "turn-annotation-v1",
                 "location_label": None,
-                "entities": [],
+                "mentioned_objects": [],
                 "npcs": [],
                 "interaction_mode": "uncertain",
                 "outcome": "unknown",

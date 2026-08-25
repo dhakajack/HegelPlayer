@@ -13,10 +13,10 @@ from hegelplayer.store import TurnRecord, sha256_text
 from tests.helpers import make_store
 
 
-def turn(index: int, command: str | None, output: str, *, location: str, entities=(), outcome="informational") -> TurnRecord:
+def turn(index: int, command: str | None, output: str, *, location: str, mentioned_objects=(), outcome="informational") -> TurnRecord:
     annotation = {
         "location_label": location,
-        "entities": list(entities),
+        "mentioned_objects": list(mentioned_objects),
         "npcs": [],
         "interaction_mode": "normal",
         "outcome": outcome,
@@ -74,9 +74,9 @@ class MemoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             index = RetrievalIndex(store.retrieval_path, RetrievalConfig(max_turns=3, max_characters=10000))
-            old = turn(0, "unlock cellar door", "The brass key turns but the cellar door sticks.", location="Cellar", entities=("brass key", "cellar door"), outcome="blocked")
-            immediate = turn(1, "look", "The cellar door is here.", location="Cellar", entities=("cellar door",))
-            current = turn(2, "take key", "Taken.", location="Cellar", entities=("brass key",), outcome="success")
+            old = turn(0, "unlock cellar door", "The brass key turns but the cellar door sticks.", location="Cellar", mentioned_objects=("brass key", "cellar door"), outcome="blocked")
+            immediate = turn(1, "look", "The cellar door is here.", location="Cellar", mentioned_objects=("cellar door",))
+            current = turn(2, "take key", "Taken.", location="Cellar", mentioned_objects=("brass key",), outcome="success")
             for item in (old, immediate, current):
                 index.index_turn(item)
             result = index.search(
@@ -90,7 +90,7 @@ class MemoryTests(unittest.TestCase):
             self.assertEqual([0], [hit.turn.turn_id for hit in result.hits])
             self.assertEqual("unlock cellar door", result.hits[0].turn.command)
             self.assertIn("sticks", result.hits[0].turn.output)
-            self.assertIn("entity_npc_overlap", result.hits[0].reasons)
+            self.assertIn("object_npc_overlap", result.hits[0].reasons)
 
     def test_context_has_current_plus_two_previous_and_retrieval_separate(self) -> None:
         turns = [turn(index, "look", f"output {index}", location="Room") for index in range(4)]
@@ -104,7 +104,7 @@ class MemoryTests(unittest.TestCase):
             store = make_store(Path(temporary))
             for index, (command, output) in enumerate([(None, "A brass lantern is here."), ("take lantern", "Taken.")]):
                 store.record_game_output(turn_id=index, command=command, command_kind="line" if command else None, output=output)
-                annotation = turn(index, command, output, location="Cave", entities=("brass lantern",), outcome="success" if index else "informational").annotation
+                annotation = turn(index, command, output, location="Cave", mentioned_objects=("brass lantern",), outcome="success" if index else "informational").annotation
                 store.append_event("turn_annotation", {"annotation": annotation}, turn_id=index)
             index = RetrievalIndex(store.retrieval_path, RetrievalConfig())
             self.assertEqual(2, index.rebuild(store))
@@ -112,14 +112,28 @@ class MemoryTests(unittest.TestCase):
             index.close()
             self.assertEqual(2, count)
 
+    def test_legacy_entities_annotations_remain_rebuildable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.record_game_output(turn_id=0, command=None, command_kind=None, output="A brass lantern is here.")
+            legacy = dict(turn(0, None, "A brass lantern is here.", location="Cave").annotation or {})
+            legacy["entities"] = ["brass lantern"]
+            legacy.pop("mentioned_objects")
+            store.append_event("turn_annotation", {"annotation": legacy}, turn_id=0)
+            index = RetrievalIndex(store.retrieval_path, RetrievalConfig())
+            self.assertEqual(1, index.rebuild(store))
+            row = index.connection.execute("SELECT mentioned_objects FROM turn_fts WHERE rowid = 0").fetchone()
+            index.close()
+            self.assertEqual("brass lantern", row[0])
+
     def test_lexical_only_ablation_does_not_match_annotation_only_terms(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             config = RetrievalConfig(use_annotations=False, max_characters=10000)
             index = RetrievalIndex(store.retrieval_path, config)
-            prior = turn(0, "look", "An ordinary room.", location="Vault", entities=("sapphire",))
+            prior = turn(0, "look", "An ordinary room.", location="Vault", mentioned_objects=("sapphire",))
             index.index_turn(prior)
-            current_annotation = turn(2, "look", "Another room.", location="Vault", entities=("sapphire",)).annotation
+            current_annotation = turn(2, "look", "Another room.", location="Vault", mentioned_objects=("sapphire",)).annotation
             result = index.search(
                 current_turn_id=2,
                 current_output="Nothing unusual is visible.",

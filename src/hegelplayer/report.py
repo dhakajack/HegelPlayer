@@ -362,6 +362,9 @@ def _verify_index(path: Path, turns: Sequence[TurnRecord]) -> tuple[dict[int, Ma
         connection.row_factory = sqlite3.Row
         actual_turns = {int(row["turn_id"]): dict(row) for row in connection.execute("SELECT * FROM turns")}
         actual_fts = {int(row["rowid"]): dict(row) for row in connection.execute("SELECT rowid, * FROM turn_fts")}
+        for row in actual_fts.values():
+            if "mentioned_objects" not in row and "entities" in row:
+                row["mentioned_objects"] = row["entities"]
     except sqlite3.Error as error:
         return (
             {turn.turn_id: {"status": "verification unavailable", "error": str(error)} for turn in turns},

@@ -44,7 +44,7 @@ def add_turn(store, turn_id: int, command: str | None, output: str, *, outcome: 
             "annotation": {
                 "schema_version": "turn-annotation-v1",
                 "location_label": "Room",
-                "entities": [],
+                "mentioned_objects": [],
                 "npcs": [],
                 "interaction_mode": "normal",
                 "outcome": outcome,

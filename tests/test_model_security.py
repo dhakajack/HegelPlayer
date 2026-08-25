@@ -25,6 +25,16 @@ VALID_DECISION = {
 
 
 class ModelSecurityTests(unittest.TestCase):
+    def test_annotation_prompt_extracts_objects_independently_of_commands(self) -> None:
+        prompt = PromptRepository(ROOT / "prompts").load("annotation").text
+        self.assertIn("regardless of whether command is null", prompt)
+        self.assertIn("concrete game-world objects", prompt)
+        self.assertIn("portable items, furniture, fixtures", prompt)
+        self.assertIn("Exclude NPCs, locations, directions", prompt)
+        self.assertIn("parser or noun error does not establish it", prompt)
+        self.assertIn('mentioned_objects ["counter", "toaster", "Pop-Tart"]', prompt)
+        self.assertIn("opening room description is informational", prompt)
+
     def test_decision_and_critique_prompts_define_turn_linked_evidence(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for role in ("one-shot", "proposal", "critique", "revision", "thesis", "antithesis", "synthesis"):

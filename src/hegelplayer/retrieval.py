@@ -73,7 +73,7 @@ class RetrievalIndex:
                 annotation_json TEXT
             );
             CREATE VIRTUAL TABLE IF NOT EXISTS turn_fts USING fts5(
-                command, output, entities, npcs, observations, state_changes,
+                command, output, mentioned_objects, npcs, observations, state_changes,
                 tokenize='unicode61 remove_diacritics 2'
             );
             """
@@ -96,7 +96,7 @@ class RetrievalIndex:
             )
             self.connection.execute("DELETE FROM turn_fts WHERE rowid = ?", (turn.turn_id,))
             self.connection.execute(
-                "INSERT INTO turn_fts(rowid, command, output, entities, npcs, observations, state_changes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO turn_fts(rowid, command, output, mentioned_objects, npcs, observations, state_changes) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (turn.turn_id, *(fields[name] for name in FTS_COLUMNS)),
             )
 
@@ -140,7 +140,7 @@ class RetrievalIndex:
             (match, current_turn_id, self.config.candidate_limit),
         ).fetchall()
         current_location = annotation.get("location_label")
-        current_entity_tokens = set(_tokens(" ".join([*_strings(annotation.get("entities")), *_strings(annotation.get("npcs"))])))
+        current_object_tokens = set(_tokens(" ".join([*_mentioned_objects(annotation), *_strings(annotation.get("npcs"))])))
         ranked: list[tuple[float, RetrievalHit]] = []
         candidate_records: list[Mapping[str, Any]] = []
         exclusions: list[Mapping[str, Any]] = []
@@ -150,13 +150,13 @@ class RetrievalIndex:
                 exclusions.append({"turn_id": turn_id, "reason": "immediate_context"})
                 continue
             prior_annotation = json.loads(row["annotation_json"] or "{}")
-            prior_tokens = set(_tokens(" ".join([*_strings(prior_annotation.get("entities")), *_strings(prior_annotation.get("npcs"))])))
-            overlap = len(current_entity_tokens & prior_tokens)
+            prior_tokens = set(_tokens(" ".join([*_mentioned_objects(prior_annotation), *_strings(prior_annotation.get("npcs"))])))
+            overlap = len(current_object_tokens & prior_tokens)
             reasons: dict[str, float] = {"bm25_reciprocal_rank": 4.0 / rank}
             if self.config.use_annotations and current_location and row["location_label"] == current_location:
                 reasons["location_match"] = 1.5
             if self.config.use_annotations and overlap:
-                reasons["entity_npc_overlap"] = min(2.0, 0.5 * overlap)
+                reasons["object_npc_overlap"] = min(2.0, 0.5 * overlap)
             outcome = row["outcome"]
             if outcome in {"success", "blocked", "parser_error", "no_effect", "terminal"}:
                 reasons["information_bearing_outcome"] = 0.75
@@ -185,7 +185,7 @@ class RetrievalIndex:
                 exclusions.append({"turn_id": hit.turn.turn_id, "reason": "turn_budget"})
                 continue
             location = str((hit.turn.annotation or {}).get("location_label") or "")
-            if location and location_counts.get(location, 0) >= self.config.same_location_soft_limit and "entity_npc_overlap" not in hit.reasons:
+            if location and location_counts.get(location, 0) >= self.config.same_location_soft_limit and "object_npc_overlap" not in hit.reasons:
                 exclusions.append({"turn_id": hit.turn.turn_id, "reason": "same_location_soft_limit"})
                 continue
             if characters + hit.character_cost > self.config.max_characters:
@@ -202,11 +202,17 @@ def _strings(value: object) -> list[str]:
     return [str(item) for item in value] if isinstance(value, list) else []
 
 
+def _mentioned_objects(annotation: Mapping[str, Any]) -> list[str]:
+    """Read the current field while keeping old event artifacts rebuildable."""
+    value = annotation.get("mentioned_objects")
+    return _strings(value if isinstance(value, list) else annotation.get("entities"))
+
+
 TURN_COLUMNS = (
     "turn_id", "command", "command_kind", "output", "output_sha256", "timestamp_utc",
     "location_label", "interaction_mode", "outcome", "annotation_json",
 )
-FTS_COLUMNS = ("command", "output", "entities", "npcs", "observations", "state_changes")
+FTS_COLUMNS = ("command", "output", "mentioned_objects", "npcs", "observations", "state_changes")
 
 
 def turn_index_projection(turn: TurnRecord) -> dict[str, dict[str, Any]]:
@@ -228,7 +234,7 @@ def turn_index_projection(turn: TurnRecord) -> dict[str, dict[str, Any]]:
         "fts": {
             "command": turn.command or "",
             "output": turn.output,
-            "entities": " ".join(_strings(annotation.get("entities"))),
+            "mentioned_objects": " ".join(_mentioned_objects(annotation)),
             "npcs": " ".join(_strings(annotation.get("npcs"))),
             "observations": " ".join(_strings(annotation.get("observations"))),
             "state_changes": " ".join(_strings(annotation.get("apparent_state_changes"))),
@@ -242,7 +248,7 @@ def _tokens(value: str) -> list[str]:
 
 def _query_terms(output: str, annotation: Mapping[str, Any], hypotheses: Sequence[Mapping[str, Any]]) -> list[str]:
     weighted = [
-        *_strings(annotation.get("entities")),
+        *_mentioned_objects(annotation),
         *_strings(annotation.get("npcs")),
         str(annotation.get("location_label") or ""),
         *[str(item.get("statement", "")) for item in hypotheses],

@@ -149,7 +149,15 @@ ANNOTATION_SCHEMA = strict_schema(
         {
             "schema_version": {"type": "string", "const": "turn-annotation-v1"},
             "location_label": NULLABLE_STRING,
-            "entities": {"type": "array", "items": STRING, "maxItems": 8},
+            "mentioned_objects": {
+                "type": "array",
+                "items": STRING,
+                "maxItems": 16,
+                "description": (
+                    "Concrete parser-referable game-world objects mentioned or established by this turn; "
+                    "excludes NPCs, locations, directions, actions, events, times, and abstractions."
+                ),
+            },
             "npcs": {"type": "array", "items": STRING, "maxItems": 5},
             "interaction_mode": {"type": "string", "enum": INTERACTION_MODES},
             "outcome": {"type": "string", "enum": OUTCOMES},
@@ -168,7 +176,7 @@ ANNOTATION_SCHEMA = strict_schema(
                 ),
             },
         },
-        ["schema_version", "location_label", "entities", "npcs", "interaction_mode", "outcome", "observations", "apparent_state_changes", "hypothesis_relevance"],
+        ["schema_version", "location_label", "mentioned_objects", "npcs", "interaction_mode", "outcome", "observations", "apparent_state_changes", "hypothesis_relevance"],
     ),
 )
 

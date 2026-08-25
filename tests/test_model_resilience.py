@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALID_ANNOTATION = {
     "schema_version": "turn-annotation-v1",
     "location_label": "Bedroom",
-    "entities": ["identification card"],
+    "mentioned_objects": ["identification card"],
     "npcs": [],
     "interaction_mode": "normal",
     "outcome": "informational",
@@ -238,7 +238,7 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertEqual(400, client.calls[1]["generation"].max_tokens)
 
     def test_truncated_json_is_retained_with_metadata_then_retried(self) -> None:
-        truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","entities":['
+        truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","mentioned_objects":['
         replies = iter(
             [
                 response(truncated, completion_tokens=18),
@@ -272,7 +272,7 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertEqual(2, completed["data"]["attempt"])
 
     def test_exhausted_annotation_failures_create_degraded_advisory_record(self) -> None:
-        truncated = '{"schema_version":"turn-annotation-v1","entities":['
+        truncated = '{"schema_version":"turn-annotation-v1","mentioned_objects":['
 
         def fake_request(method, url, *, body, timeout):
             return response(truncated, completion_tokens=12)
@@ -287,7 +287,7 @@ class ModelResilienceTests(unittest.TestCase):
                 annotation = annotator.annotate(turn, [])
 
             self.assertEqual("unknown", annotation["outcome"])
-            self.assertEqual([], annotation["entities"])
+            self.assertEqual([], annotation["mentioned_objects"])
             events = list(store.events())
             self.assertEqual(2, sum(event["type"] == "model_call_failed" for event in events))
             degraded = next(event for event in events if event["type"] == "annotation_degraded")

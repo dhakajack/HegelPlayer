@@ -6,6 +6,7 @@ import unittest
 
 from hegelplayer.config import ConfigError, load_config
 from hegelplayer.schemas import (
+    ANNOTATION_SCHEMA,
     DECISION_SCHEMA,
     REPEAT_DECISION_SCHEMA,
     REPEAT_REVISION_SCHEMA,
@@ -22,6 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ConfigSchemaTests(unittest.TestCase):
+    def test_annotation_schema_uses_bounded_mentioned_objects(self) -> None:
+        properties = ANNOTATION_SCHEMA["schema"]["properties"]
+        self.assertNotIn("entities", properties)
+        self.assertEqual(16, properties["mentioned_objects"]["maxItems"])
+        self.assertIn("Concrete parser-referable", properties["mentioned_objects"]["description"])
+
     def test_default_configuration_loads_and_disables_recycling(self) -> None:
         config = load_config(ROOT / "hegelplayer.toml")
         self.assertEqual("one_shot", config.run.decision_mode)

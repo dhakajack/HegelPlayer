@@ -125,3 +125,9 @@ The constrained `key` input kind now accepts individual ASCII letters and the fo
 The decision contract previously exposed evidence as bare `turn_id` and `fact` fields while the prompts mostly said only to use supplied or explicit evidence. All decision and critique roles now define evidence as observed game facts established by the actual input or output of a cited turn supplied in current, immediate, or retrieved history. They distinguish those facts from hypotheses, prior model decisions, plans, recommendations, and unsupported inference, and include one positive and one negative example.
 
 Matching descriptions now live on the evidence array and both nested schema fields, so constrained generation and the prompt communicate the same contract. This remains sparse semantic guidance rather than extracted state or brittle textual fact validation.
+
+## 2026-08-25 - Command-independent mentioned objects
+
+The annotation field `entities` was too abstract and Gemma repeatedly treated it as objects directly targeted by a command, leaving opening and room descriptions empty even when their observations named obvious objects. It is now `mentioned_objects`: concrete parser-referable objects mentioned or established anywhere in the current turn, regardless of whether a command exists or what it targeted. NPCs and locations retain their separate classifications, and command-only nouns are not established by parser errors.
+
+The annotation prompt and schema define the category with compact positive and negative examples, explicitly treat an opening description as informational, and raise the bounded list from eight to sixteen items. Retrieval indexes and scores object/NPC overlap under the new name. This remains a local, source-linked annotation rather than global novelty detection or an accumulating object ledger; older `entities` annotations remain readable when rebuilding or verifying derived retrieval data.
