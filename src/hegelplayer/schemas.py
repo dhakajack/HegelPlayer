@@ -194,6 +194,23 @@ REPEAT_SYNTHESIS_SCHEMA = strict_schema(
 )
 
 
+_ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
+    "annotation": (ANNOTATION_SCHEMA,),
+    "one-shot": (DECISION_SCHEMA, REPEAT_DECISION_SCHEMA),
+    "proposal": (DECISION_SCHEMA,),
+    "critique": (CRITIQUE_SCHEMA,),
+    "revision": (REVISION_SCHEMA, REPEAT_REVISION_SCHEMA),
+    "thesis": (DECISION_SCHEMA,),
+    "antithesis": (CRITIQUE_SCHEMA,),
+    "synthesis": (SYNTHESIS_SCHEMA, REPEAT_SYNTHESIS_SCHEMA),
+}
+
+
+def schemas_for_role(role: str) -> tuple[Mapping[str, Any], ...]:
+    """Return every structured-output contract a versioned role may receive."""
+    return _ROLE_SCHEMAS.get(role, ())
+
+
 def validate(
     value: Any,
     schema_wrapper: Mapping[str, Any],

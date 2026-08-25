@@ -272,6 +272,10 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("z5", manifest["game"]["format"])
                 self.assertEqual(64, len(manifest["game"]["sha256"]))
                 self.assertEqual(64, len(manifest["prompts"]["annotation"]["sha256"]))
+                self.assertEqual(
+                    ["turn_annotation_v1"],
+                    [schema["name"] for schema in manifest["prompts"]["annotation"]["schemas"]],
+                )
                 snapshot = store.directory / manifest["prompts"]["annotation"]["snapshot"]
                 self.assertTrue(snapshot.is_file())
                 self.assertEqual(

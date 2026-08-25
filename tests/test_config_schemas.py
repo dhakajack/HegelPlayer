@@ -12,6 +12,7 @@ from hegelplayer.schemas import (
     REVISION_SCHEMA,
     SYNTHESIS_SCHEMA,
     SchemaError,
+    schemas_for_role,
     validate,
 )
 
@@ -55,6 +56,22 @@ class ConfigSchemaTests(unittest.TestCase):
             path.write_text(source + '\n[model.annotation.extra_body]\nresponse_format = "text"\n', encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "response_format"):
                 load_config(path)
+
+    def test_every_prompt_role_has_the_applicable_response_schemas(self) -> None:
+        expected = {
+            "annotation": ["turn_annotation_v1"],
+            "one-shot": ["decision_v1", "decision_repeat_repair_v1"],
+            "proposal": ["decision_v1"],
+            "critique": ["critique_v1"],
+            "revision": ["revision_v1", "revision_repeat_repair_v1"],
+            "thesis": ["decision_v1"],
+            "antithesis": ["critique_v1"],
+            "synthesis": ["synthesis_v1", "synthesis_repeat_repair_v1"],
+        }
+        self.assertEqual(
+            expected,
+            {role: [schema["name"] for schema in schemas_for_role(role)] for role in expected},
+        )
 
     def test_nested_final_decisions_apply_hypothesis_semantics(self) -> None:
         invalid = {

@@ -95,3 +95,9 @@ Review of run `905-20260823T185725022430Z` showed two distinct failures with the
 The three final-role repair calls now use dedicated wrappers with an explicit `replace` or `justify` resolution. Local semantic validation requires replacement to change the conservatively normalized input and use null repeat justification. Justification must preserve the rejected input, provide a nonempty explanation, and cite at least one turn newer than the latest matching execution that was present in the decision context supplied to that role. Violations enter the existing bounded structured-response retry with corrective validation feedback.
 
 This change deliberately does not add a larger recent-turn window, a new state summary, or different rejection-history selection. It tests whether making the already-requested repair choice enforceable is sufficient when relevant evidence is already available, while preserving the current two-turn immediate history and canonical retrieval design.
+
+## 2026-08-25 - Prompt schema visibility in the mechanics chronicle
+
+The prompt evidence section previously reproduced exact system-prompt text but omitted the separately supplied JSON Schema, leaving phrases such as "return the requested JSON object" unexplained to a mechanics reader. New run manifests now retain every structured-output contract applicable to each snapshotted role. The chronicle renders those contracts immediately after the corresponding prompt, including both normal and repeat-repair variants for one-shot, revision, and synthesis roles.
+
+Older artifacts did not retain response schemas. Their reports use the current role contract only as an explicitly labeled fallback rather than presenting it as exact historical evidence. Gameplay prompts and model behavior are unchanged; this is an observability and reproducibility improvement.

@@ -25,6 +25,7 @@ from .prompts import PromptRepository
 from .report import write_mechanics_report
 from .retrieval import RetrievalIndex, RetrievalResult
 from .repetition import RepeatGuard
+from .schemas import schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text, utc_now
 
 
@@ -341,6 +342,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "sha256": prompt.sha256,
             "filename": prompt.path.name,
             "snapshot": f"prompts/{prompt.path.name}",
+            "schemas": [dict(schema) for schema in schemas_for_role(role)],
         }
         for role in sorted(roles)
         for prompt in [prompts.load(role)]

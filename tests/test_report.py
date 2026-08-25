@@ -125,6 +125,13 @@ class ReportTests(unittest.TestCase):
             evidence = capture_run_snapshot(store).prompts[0]
             self.assertEqual(text, evidence.text)
             self.assertEqual("SHA-256 match", evidence.verification)
+            self.assertEqual(
+                ["decision_v1", "decision_repeat_repair_v1"],
+                [schema["name"] for schema in evidence.schemas],
+            )
+            self.assertIn("exact historical contracts were not recorded", evidence.schema_source)
+            report = render_mechanics_report(capture_run_snapshot(store))
+            self.assertLess(report.index("Exact system prompt"), report.index("Structured response schema: decision_v1"))
 
             snapshot_path.unlink()
             manifest = store.read_manifest()
@@ -139,6 +146,25 @@ class ReportTests(unittest.TestCase):
             evidence = capture_run_snapshot(store, fallback).prompts[0]
             self.assertIsNone(evidence.text)
             self.assertIn("hash mismatch", evidence.verification)
+
+    def test_report_prefers_exact_schemas_recorded_with_prompt(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            manifest = store.read_manifest()
+            manifest["prompts"] = {
+                "annotation": {
+                    "filename": "annotation-v1.system.txt",
+                    "version": "v1",
+                    "sha256": "missing",
+                    "schemas": [{"name": "historical_annotation", "strict": True, "schema": {"type": "object"}}],
+                }
+            }
+            atomic_write_json(store.manifest_path, manifest)
+            evidence = capture_run_snapshot(store).prompts[0]
+            self.assertEqual("historical_annotation", evidence.schemas[0]["name"])
+            self.assertIn("exact contracts recorded", evidence.schema_source)
+            report = render_mechanics_report(capture_run_snapshot(store))
+            self.assertIn("Structured response schema: historical_annotation", report)
 
     def test_sqlite_match_mismatch_missing_and_absent(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

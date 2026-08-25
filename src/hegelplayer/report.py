@@ -12,6 +12,7 @@ from typing import Any, Mapping, Sequence
 
 from .metrics import derive_metrics
 from .retrieval import FTS_COLUMNS, TURN_COLUMNS, turn_index_projection
+from .schemas import schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text
 
 
@@ -22,6 +23,8 @@ class PromptEvidence:
     text: str | None
     source: str
     verification: str
+    schemas: tuple[Mapping[str, Any], ...]
+    schema_source: str
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,13 @@ def render_mechanics_report(snapshot: RunSnapshot) -> str:
             lines.extend(["Exact prompt text is unavailable.", ""])
         else:
             lines.extend(_details("Exact system prompt", prompt.text, json_value=False))
+        if prompt.schemas:
+            lines.extend([f"Structured-output schema source: {_inline(prompt.schema_source)}.", ""])
+            for schema in prompt.schemas:
+                name = schema.get("name", "unnamed") if isinstance(schema, Mapping) else "unnamed"
+                lines.extend(_details(f"Structured response schema: {name}", schema))
+        else:
+            lines.extend(["Structured response schema is unavailable.", ""])
     integrity = "verified" if not snapshot.integrity_errors else "FAILED"
     lines.extend([
         "## Integrity and derived metrics",
@@ -414,7 +424,17 @@ def _prompt_evidence(
             mismatched = True
         if text is None and mismatched:
             verification = "hash mismatch; exact prompt text unavailable"
-        result.append(PromptEvidence(str(role), metadata, text, source, verification))
+        recorded_schemas = metadata.get("schemas")
+        if isinstance(recorded_schemas, list) and all(isinstance(item, dict) for item in recorded_schemas):
+            schemas = tuple(dict(item) for item in recorded_schemas)
+            schema_source = "exact contracts recorded in the run manifest"
+        else:
+            schemas = tuple(dict(item) for item in schemas_for_role(str(role)))
+            schema_source = (
+                "current HegelPlayer role contracts; exact historical contracts were not recorded"
+                if schemas else "none"
+            )
+        result.append(PromptEvidence(str(role), metadata, text, source, verification, schemas, schema_source))
     return result
 
 
