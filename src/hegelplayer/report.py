@@ -288,12 +288,25 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Critic verdict: {_inline(critique.get('verdict'))}; risk: {_inline(critique.get('risk'))}; "
             f"evidence: {_inline(critique.get('evidence'))}; recommendation: {_inline(critique.get('recommendation'))}.", "",
         ])
+    elif event_type == "repeat_command_forbidden":
+        lines.extend([
+            f"Forbidden for this decision turn: {_inline(data.get('input'))}; reason "
+            f"{_inline(data.get('reason'))}; latest matching turn "
+            f"{_inline(data.get('latest_matching_turn_id'))}; forbidden count "
+            f"{_inline(data.get('forbidden_count'))}.", "",
+        ])
+    elif event_type == "repeat_forbidden_proposal_rejected":
+        lines.extend([
+            f"Repair round {_inline(data.get('repair_round'))} proposed a command already forbidden "
+            f"for this turn: {_inline((data.get('decision') or {}).get('input'))}.", "",
+        ])
     elif event_type.startswith("repeat_"):
         assessment = data.get("assessment") or data
         lines.extend([
             f"Repeat stage {_inline(data.get('stage'))}: repeated {_inline(assessment.get('repeated'))}, "
             f"justified {_inline(assessment.get('justified'))}, latest matching turn "
-            f"{_inline(assessment.get('latest_matching_turn_id'))}; reason {_inline(assessment.get('reason'))}.", "",
+            f"{_inline(assessment.get('latest_attempt_turn_id') or assessment.get('latest_matching_turn_id'))}; "
+            f"reason {_inline(assessment.get('reason'))}.", "",
         ])
     elif event_type == "hypothesis_created":
         item = data.get("hypothesis") or {}

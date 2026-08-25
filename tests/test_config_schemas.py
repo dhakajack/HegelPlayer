@@ -7,6 +7,7 @@ import unittest
 from hegelplayer.config import ConfigError, load_config
 from hegelplayer.schemas import (
     DECISION_SCHEMA,
+    REPEAT_DECISION_SCHEMA,
     REPEAT_REVISION_SCHEMA,
     REPEAT_SYNTHESIS_SCHEMA,
     REVISION_SCHEMA,
@@ -27,6 +28,7 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertFalse(config.features.recycling)
         self.assertEqual(2, config.model.annotation.max_attempts)
         self.assertEqual(2, config.model.decision.max_attempts)
+        self.assertEqual(5, config.run.max_repeat_repair_rounds)
         with tempfile.TemporaryDirectory() as temporary:
             source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
             path = Path(temporary) / "invalid.toml"
@@ -166,6 +168,30 @@ class ConfigSchemaTests(unittest.TestCase):
                     "final_decision": repeated,
                 },
                 REPEAT_SYNTHESIS_SCHEMA,
+                context=context,
+            )
+
+    def test_repeat_repair_rejects_a_command_forbidden_for_the_current_turn(self) -> None:
+        replacement = {
+            "intent": "Try another route.",
+            "evidence": [],
+            "expected_consequence": "The game may describe another location.",
+            "repeat_justification": None,
+            "input": {"kind": "line", "text": "  LOOK  "},
+            "hypothesis_operations": [],
+        }
+        context = {
+            "context": {"current_turn": {"turn_id": 2, "output": "A room."}},
+            "repeat_repair": {
+                "rejected_decision": {**replacement, "input": {"kind": "line", "text": "north"}},
+                "assessment": {"latest_attempt_turn_id": 1},
+                "forbidden_commands": [{"input": {"kind": "LINE", "text": "look"}}],
+            },
+        }
+        with self.assertRaisesRegex(SchemaError, "forbidden for this turn"):
+            validate(
+                {"resolution": "replace", "final_decision": replacement},
+                REPEAT_DECISION_SCHEMA,
                 context=context,
             )
 

@@ -218,7 +218,11 @@ class RunnerTests(unittest.TestCase):
                 runner = GameRunner(
                     config=replace(
                         self._config(),
-                        run=RunConfig(max_turns=2, human_checkpoint=checkpoint_enabled),
+                        run=RunConfig(
+                            max_turns=2,
+                            human_checkpoint=checkpoint_enabled,
+                            max_repeat_repair_rounds=1,
+                        ),
                     ),
                     store=store,
                     session=FakeSession(),
@@ -363,7 +367,10 @@ class RunnerTests(unittest.TestCase):
             store = make_store(root / "runs")
             displayed = []
             runner = GameRunner(
-                config=replace(self._config(), run=RunConfig(max_turns=2, human_checkpoint=False)),
+                config=replace(
+                    self._config(),
+                    run=RunConfig(max_turns=2, human_checkpoint=False, max_repeat_repair_rounds=1),
+                ),
                 store=store,
                 session=FakeSession(),
                 roles=FailingRepeatRepairRoles(),
@@ -377,7 +384,7 @@ class RunnerTests(unittest.TestCase):
             self.assertNotIn("run_failed", event_types)
             self.assertEqual(2, event_types.count("human_checkpoint"))
             self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
-            self.assertTrue(any("repeat repair failed" in value for value in displayed))
+            self.assertTrue(any("repeat repair round failed" in value.lower() for value in displayed))
 
 
 if __name__ == "__main__":

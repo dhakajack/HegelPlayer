@@ -26,6 +26,7 @@ class RunConfig:
     max_turns: int = 100
     immediate_context_turns: int = 2
     human_checkpoint: bool = True
+    max_repeat_repair_rounds: int = 5
 
 
 @dataclass(frozen=True)
@@ -141,6 +142,7 @@ def load_config(path: Path) -> AppConfig:
             max_turns=int(run.get("max_turns", 100)),
             immediate_context_turns=int(run.get("immediate_context_turns", 2)),
             human_checkpoint=bool(run.get("human_checkpoint", True)),
+            max_repeat_repair_rounds=int(run.get("max_repeat_repair_rounds", 5)),
         ),
         features=FeatureConfig(
             retrieval=bool(features.get("retrieval", True)),
@@ -184,6 +186,8 @@ def _validate(config: AppConfig) -> None:
         raise ConfigError("run.max_turns must be positive")
     if config.run.immediate_context_turns < 0:
         raise ConfigError("run.immediate_context_turns must not be negative")
+    if not 1 <= config.run.max_repeat_repair_rounds <= 20:
+        raise ConfigError("run.max_repeat_repair_rounds must be between 1 and 20")
     if config.features.recycling:
         raise ConfigError("recursive decision recycling is not implemented in the baseline")
     if not config.model.model_id.strip():

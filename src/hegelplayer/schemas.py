@@ -296,6 +296,16 @@ def _validate_repeat_repair_semantics(
     resolution = response["resolution"]
     justification = final.get("repeat_justification")
 
+    forbidden_inputs = {
+        normalize_input(str(value.get("kind") or ""), str(value.get("text") or ""))
+        for item in repair.get("forbidden_commands", [])
+        if isinstance(item, Mapping)
+        for value in [item.get("input")]
+        if isinstance(value, Mapping)
+    }
+    if final_input in forbidden_inputs:
+        raise SchemaError("$.final_decision.input matches a command forbidden for this turn")
+
     if resolution == "replace":
         if final_input == original_input:
             raise SchemaError("$.final_decision must change the rejected input when resolution is replace")

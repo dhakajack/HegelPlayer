@@ -64,6 +64,7 @@ class GameRunner:
             store,
             self._show_decision_stage,
             self.repeat_guard,
+            config.run.max_repeat_repair_rounds,
         )
 
     def run(self, game_path: Path) -> str:
@@ -390,6 +391,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "hypotheses": config.features.hypotheses,
             "human_checkpoint": config.run.human_checkpoint,
             "immediate_context_turns": config.run.immediate_context_turns,
+            "max_repeat_repair_rounds": config.run.max_repeat_repair_rounds,
             "recycling": False,
             "per_run_reflection": False,
         },

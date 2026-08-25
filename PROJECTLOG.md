@@ -101,3 +101,11 @@ This change deliberately does not add a larger recent-turn window, a new state s
 The prompt evidence section previously reproduced exact system-prompt text but omitted the separately supplied JSON Schema, leaving phrases such as "return the requested JSON object" unexplained to a mechanics reader. New run manifests now retain every structured-output contract applicable to each snapshotted role. The chronicle renders those contracts immediately after the corresponding prompt, including both normal and repeat-repair variants for one-shot, revision, and synthesis roles.
 
 Older artifacts did not retain response schemas. Their reports use the current role contract only as an explicitly labeled fallback rather than presenting it as exact historical evidence. Gameplay prompts and model behavior are unchanged; this is an observability and reproducibility improvement.
+
+## 2026-08-25 - Per-turn forbidden-command replacement loop
+
+A single final-role repair could replace one unjustified repeat with a different command that was itself an unjustified historical repeat. It also allowed an invalid repair to fall through to dispatch immediately, which made the correction path brittle during unattended runs. Repeat handling now permits up to `run.max_repeat_repair_rounds` final-role calls, initially five, without restarting proposal, thesis, or critic stages.
+
+Each distinct repeated candidate receives one informed opportunity to justify itself from relevant newer supplied evidence. Once that opportunity fails or the model elects replacement, the command enters an ephemeral normalized forbidden set for the current decision turn. Later structured responses cannot select any command in that set, and every replacement is reassessed against canonical interpreter submissions. The set and every rejection are evented for live display, metrics, and `mechanics.md`, then discarded when the decision completes; no general action ledger or cross-turn world state is introduced.
+
+Exhausting all configured rounds preserves the existing continuity policy: HegelPlayer warns and reaches the normal human checkpoint, or continues under checkpoint-disabled operation. Human overrides remain authoritative. This favors long uninterrupted transcripts while preventing a model repair from cycling among commands already rejected during the same turn.

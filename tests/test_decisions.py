@@ -93,6 +93,18 @@ class DecisionTests(unittest.TestCase):
         self.assertIn("Final decision:", synthesis)
         self.assertIn("  Intent: Inspect.", synthesis)
 
+        forbidden = format_decision_stage(
+            "D0003",
+            "repeat-forbidden",
+            {
+                "input": {"kind": "line", "text": "look"},
+                "reason": "no relevant newer evidence",
+                "latest_matching_turn_id": 2,
+            },
+        )
+        self.assertIn("Forbidden for this turn: look [line]", forbidden)
+        self.assertIn("Latest matching attempt: turn 2", forbidden)
+
 
 if __name__ == "__main__":
     unittest.main()

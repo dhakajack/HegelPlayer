@@ -3,6 +3,7 @@ decision_mode = "one_shot"
 max_turns = 100
 immediate_context_turns = 2
 human_checkpoint = true
+max_repeat_repair_rounds = 5
 
 [features]
 retrieval = true

@@ -166,6 +166,35 @@ class ReportTests(unittest.TestCase):
             report = render_mechanics_report(capture_run_snapshot(store))
             self.assertIn("Structured response schema: historical_annotation", report)
 
+    def test_report_renders_per_turn_forbidden_repeat_mechanics(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.append_event(
+                "repeat_command_forbidden",
+                {
+                    "stage": "one-shot-repair",
+                    "input": {"kind": "line", "text": "look"},
+                    "reason": "no relevant newer evidence",
+                    "latest_matching_turn_id": 1,
+                    "forbidden_count": 1,
+                },
+                turn_id=2,
+                decision_id="D0002",
+            )
+            store.append_event(
+                "repeat_forbidden_proposal_rejected",
+                {
+                    "repair_round": 2,
+                    "decision": {"input": {"kind": "line", "text": "look"}},
+                    "forbidden_commands": [{"input": {"kind": "line", "text": "look"}}],
+                },
+                turn_id=2,
+                decision_id="D0002",
+            )
+            report = render_mechanics_report(capture_run_snapshot(store))
+            self.assertIn("Forbidden for this decision turn", report)
+            self.assertIn("proposed a command already forbidden", report)
+
     def test_sqlite_match_mismatch_missing_and_absent(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

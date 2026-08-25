@@ -104,23 +104,29 @@ class RepetitionTests(unittest.TestCase):
             self.assertTrue(justified.justified)
             self.assertEqual((2,), justified.newer_evidence_turn_ids)
 
-    def test_each_mode_repairs_only_its_final_role_once(self) -> None:
+    def test_each_mode_can_replace_multiple_repeated_final_commands(self) -> None:
         repeat = decision("look")
-        replacement = decision("north")
+        repeated_replacement = decision("north")
+        replacement = decision("south")
         scenarios = {
             "one_shot": (
-                {"one-shot": [repeat, {"resolution": "replace", "final_decision": replacement}]},
-                ["one-shot", "one-shot"],
+                {"one-shot": [
+                    repeat,
+                    {"resolution": "replace", "final_decision": repeated_replacement},
+                    {"resolution": "replace", "final_decision": replacement},
+                ]},
+                ["one-shot", "one-shot", "one-shot"],
             ),
             "critique_revise": (
                 {
                     "proposal": [repeat],
                     "revision": [
                         {"critique": CRITIQUE, "final_decision": repeat},
+                        {"resolution": "replace", "critique": CRITIQUE, "final_decision": repeated_replacement},
                         {"resolution": "replace", "critique": CRITIQUE, "final_decision": replacement},
                     ],
                 },
-                ["proposal", "revision", "revision"],
+                ["proposal", "revision", "revision", "revision"],
             ),
             "full_hegel": (
                 {
@@ -128,10 +134,11 @@ class RepetitionTests(unittest.TestCase):
                     "antithesis": [CRITIQUE],
                     "synthesis": [
                         {"choice": "retain", "rationale": "Try it.", "final_decision": repeat},
+                        {"resolution": "replace", "choice": "new", "rationale": "Try north.", "final_decision": repeated_replacement},
                         {"resolution": "replace", "choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
                     ],
                 },
-                ["thesis", "antithesis", "synthesis", "synthesis"],
+                ["thesis", "antithesis", "synthesis", "synthesis", "synthesis"],
             ),
         }
         for mode, (responses, expected_roles) in scenarios.items():
@@ -139,6 +146,7 @@ class RepetitionTests(unittest.TestCase):
                 store = make_store(Path(temporary), f"run-{mode}")
                 add_turn(store, 0, None, "Opening")
                 add_turn(store, 1, "look", "A plain room.")
+                add_turn(store, 2, "north", "A familiar room.")
                 roles = ScriptedRoles(responses)
                 stages = []
                 engine = create_engine(
@@ -148,13 +156,17 @@ class RepetitionTests(unittest.TestCase):
                     store,
                     lambda decision_id, stage, payload: stages.append(stage),
                 )
-                trace = engine.decide({}, turn_id=1, decision_id="D0001")
-                self.assertEqual("north", trace.final_decision["input"]["text"])
+                trace = engine.decide({}, turn_id=2, decision_id="D0002")
+                self.assertEqual("south", trace.final_decision["input"]["text"])
                 self.assertEqual(expected_roles, [role for role, _ in roles.calls])
                 event_types = [event["type"] for event in store.events()]
                 self.assertIn("repeat_proposal_rejected", event_types)
                 self.assertIn("repeat_proposal_repaired", event_types)
                 self.assertNotIn("repeat_repair_exhausted", event_types)
+                forbidden = [event for event in store.events() if event["type"] == "repeat_command_forbidden"]
+                self.assertEqual(["look", "north"], [event["data"]["input"]["text"] for event in forbidden])
+                repair_calls = [data for role, data in roles.calls if "repeat_repair" in data]
+                self.assertEqual("look", repair_calls[1]["repeat_repair"]["forbidden_commands"][0]["input"]["text"])
                 if mode == "critique_revise":
                     revision_data = next(data for role, data in roles.calls if role == "revision")
                     self.assertTrue(revision_data["repeat_assessment"]["repeated"])
@@ -177,6 +189,7 @@ class RepetitionTests(unittest.TestCase):
                 GenerationConfig(),
                 store,
                 lambda decision_id, stage, payload: stages.append(stage),
+                max_repeat_repair_rounds=1,
             ).decide({}, turn_id=0, decision_id="D0000")
             self.assertEqual("look", trace.final_decision["input"]["text"])
             self.assertIn("repeat-warning", stages)
@@ -213,12 +226,38 @@ class RepetitionTests(unittest.TestCase):
                     GenerationConfig(),
                     store,
                     lambda decision_id, stage, payload: stages.append(stage),
+                    max_repeat_repair_rounds=1,
                 ).decide({}, turn_id=0, decision_id="D0000")
                 self.assertEqual("look", trace.final_decision["input"]["text"])
                 event_types = [event["type"] for event in store.events()]
                 self.assertIn("repeat_repair_failed", event_types)
                 self.assertNotIn("run_failed", event_types)
                 self.assertIn("repeat-repair-failed", stages)
+
+    def test_forbidden_command_cannot_cycle_back_during_the_same_turn(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, "look", "A plain room.")
+            add_turn(store, 1, "north", "Another plain room.")
+            roles = ScriptedRoles({
+                "one-shot": [
+                    decision("look"),
+                    {"resolution": "replace", "final_decision": decision("north")},
+                    {"resolution": "replace", "final_decision": decision("look")},
+                    {"resolution": "replace", "final_decision": decision("south")},
+                ]
+            })
+            trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                {}, turn_id=1, decision_id="D0001"
+            )
+            self.assertEqual("south", trace.final_decision["input"]["text"])
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("repeat_forbidden_proposal_rejected", event_types)
+            final_repair = roles.calls[-1][1]["repeat_repair"]
+            self.assertEqual(
+                {"look", "north"},
+                {item["input"]["text"] for item in final_repair["forbidden_commands"]},
+            )
 
     def test_repeat_repair_references_latest_turn_already_in_context(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

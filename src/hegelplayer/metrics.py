@@ -82,9 +82,12 @@ def derive_metrics(
         "repeat_proposals_justified": sum(event.get("type") == "repeat_proposal_accepted" for event in events),
         "repeat_proposals_rejected": sum(event.get("type") == "repeat_proposal_rejected" for event in events),
         "repeat_proposals_repaired": sum(event.get("type") == "repeat_proposal_repaired" for event in events),
-        "repeat_repairs_exhausted": sum(
-            event.get("type") in {"repeat_repair_exhausted", "repeat_repair_failed"} for event in events
+        "repeat_repair_rounds_started": sum(event.get("type") == "repeat_repair_started" for event in events),
+        "repeat_commands_forbidden": sum(event.get("type") == "repeat_command_forbidden" for event in events),
+        "forbidden_repeat_proposals_rejected": sum(
+            event.get("type") == "repeat_forbidden_proposal_rejected" for event in events
         ),
+        "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
         "repeat_repairs_failed": sum(event.get("type") == "repeat_repair_failed" for event in events),
         "hypotheses_created": hypotheses_created,
         "hypothesis_status_changes": hypotheses_changed,
