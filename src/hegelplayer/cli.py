@@ -46,7 +46,9 @@ def main() -> int:
         print(f"Run: {store.run_id}\nArtifacts: {store.directory}")
         status = runner.run(args.game.resolve())
         print(f"Run ended: {status}\nArtifacts retained: {store.directory}")
-        return 0 if status in {"terminal", "max_turns", "interrupted", "interpreter_terminated"} else 1
+        return 0 if status in {
+            "terminal", "max_turns", "interrupted", "interpreter_terminated", "human_quit"
+        } else 1
     except (ConfigError, OSError, RuntimeError, ValueError) as error:
         print(f"hegel-play: {error}", file=sys.stderr)
         return 1

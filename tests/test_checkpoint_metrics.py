@@ -27,6 +27,23 @@ class CheckpointMetricsTests(unittest.TestCase):
         self.assertEqual("open door", result.model_proposed_input.text)
         self.assertEqual("open red door", result.override_input.text)
         self.assertEqual("open red door", result.actual_input.text)
+        self.assertFalse(result.end_run_requested)
+
+    def test_quit_override_ends_run_but_an_accepted_model_quit_does_not(self) -> None:
+        override_answers = iter(["stop here", "  QuIt  "])
+        checkpoint = ConsoleCheckpoint(True, lambda prompt: next(override_answers))
+        with redirect_stdout(io.StringIO()):
+            stopped = checkpoint.review(InterpreterInput("look"))
+        self.assertTrue(stopped.end_run_requested)
+        self.assertEqual("  QuIt  ", stopped.override_input.text)
+        self.assertIsNone(stopped.actual_input)
+
+        accepted_answers = iter(["", ""])
+        checkpoint = ConsoleCheckpoint(True, lambda prompt: next(accepted_answers))
+        with redirect_stdout(io.StringIO()):
+            accepted = checkpoint.review(InterpreterInput("quit"))
+        self.assertFalse(accepted.end_run_requested)
+        self.assertEqual(InterpreterInput("quit"), accepted.actual_input)
 
     def test_metrics_are_derived_from_events(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -52,6 +69,7 @@ class CheckpointMetricsTests(unittest.TestCase):
             store.append_event("repeat_repair_exhausted", {})
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["human_overrides"])
+            self.assertEqual(0, metrics["human_quit_requests"])
             self.assertEqual(1, metrics["consecutive_exact_command_repeats"])
             self.assertEqual(12, metrics["reported_total_tokens"])
             self.assertEqual(3, metrics["model_attempts"])

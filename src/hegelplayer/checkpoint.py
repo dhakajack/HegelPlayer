@@ -14,8 +14,9 @@ class CheckpointResult:
     model_proposed_input: InterpreterInput
     comment: str | None
     override_input: InterpreterInput | None
-    actual_input: InterpreterInput
+    actual_input: InterpreterInput | None
     enabled: bool
+    end_run_requested: bool = False
 
     def as_dict(self) -> dict[str, object]:
         def value(item: InterpreterInput | None) -> dict[str, str] | None:
@@ -26,6 +27,7 @@ class CheckpointResult:
             "override_input": value(self.override_input),
             "actual_input": value(self.actual_input),
             "enabled": self.enabled,
+            "end_run_requested": self.end_run_requested,
         }
 
 
@@ -40,9 +42,11 @@ class ConsoleCheckpoint:
             return CheckpointResult(proposed, None, None, proposed, False)
         print(f"\nModel proposes: {proposed.text}")
         comment_raw = self.input_function("Comment [optional]: ")
-        override_raw = self.input_function("Command [Enter = use model command]: ")
+        override_raw = self.input_function("Command [Enter = use model command; quit = end run]: ")
         comment = comment_raw if comment_raw else None
         override = self._parse_override(override_raw) if override_raw else None
+        if override is not None and override.kind == "line" and override.text.strip().casefold() == "quit":
+            return CheckpointResult(proposed, comment, override, None, True, True)
         actual = override or proposed
         actual.validate()
         return CheckpointResult(proposed, comment, override, actual, True)

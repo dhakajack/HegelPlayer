@@ -11,6 +11,7 @@ from unittest.mock import patch
 from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import AppConfig, GenerationConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
+from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import StructuredModelError
 from hegelplayer.runner import GameRunner
 from hegelplayer.runner import create_run
@@ -257,6 +258,38 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("max_turns", runner.run(story))
             self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
             self.assertNotIn("repeat_proposal_detected", [event["type"] for event in store.events()])
+
+    def test_human_quit_override_finalizes_without_dispatching_to_interpreter(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            session = FakeSession()
+            answers = iter(["end this run", " quit "])
+            displayed = []
+            runner = GameRunner(
+                config=replace(self._config(), run=RunConfig(max_turns=5, human_checkpoint=True)),
+                store=store,
+                session=session,
+                roles=FakeRoles(),
+                checkpoint=ConsoleCheckpoint(True, lambda prompt: next(answers)),
+                runtime=None,
+                output_function=displayed.append,
+            )
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual("human_quit", runner.run(story))
+            self.assertEqual([], session.inputs)
+            self.assertTrue(session.closed)
+            self.assertEqual("human_quit", store.read_manifest()["status"])
+            self.assertIn("Manifest status: human_quit", store.mechanics_path.read_text(encoding="utf-8"))
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("human_checkpoint", event_types)
+            self.assertIn("human_quit_requested", event_types)
+            self.assertNotIn("command_selected", event_types)
+            self.assertNotIn("command_executed", event_types)
+            self.assertEqual(1, derive_metrics(store)["human_quit_requests"])
+            self.assertTrue(any("ending the run" in item for item in displayed))
 
     def test_create_run_manifest_hashes_game_and_prompts_and_disables_reflection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

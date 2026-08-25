@@ -74,6 +74,7 @@ def derive_metrics(
         "human_checkpoints": len(checkpoints),
         "human_comments": sum(event.get("data", {}).get("comment") is not None for event in checkpoints),
         "human_overrides": sum(event.get("data", {}).get("override_input") is not None for event in checkpoints),
+        "human_quit_requests": sum(event.get("type") == "human_quit_requested" for event in events),
         "consecutive_exact_command_repeats": repeats,
         "executed_command_recurrences": recurrence_count,
         "distinct_repeated_commands": sum(count > 1 for count in command_counts.values()),

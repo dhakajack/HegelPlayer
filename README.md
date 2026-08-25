@@ -109,6 +109,8 @@ Ordinary interpreter inputs must be one printable line of at most 200 characters
 
 At a checkpoint, bracket syntax selects a human key override—for example `[q]`, `[A]`, `[SPACE]`, or `[LEFT]`. Comments are preserved exactly. Model proposal, optional comment, optional override, and actual input remain separate event fields.
 
+Entering `quit` as the human command override ends the HegelPlayer run immediately without sending `quit` to the interpreter. Matching ignores surrounding whitespace and letter case. The run then follows normal cleanup: the interpreter and managed model are stopped, lifecycle events and final manifest status are recorded, and `mechanics.md` is generated. Accepting a model-proposed `quit` by pressing Enter is different—it remains ordinary game input.
+
 ## Main modules
 
 - `store.py` — append-only events, hashed raw outputs, transcript, atomic manifest

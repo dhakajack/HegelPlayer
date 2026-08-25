@@ -373,18 +373,22 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         lines.extend([f"Rejected hypothesis operation: {_inline(data.get('error'))}.", ""])
         lines.extend(_details("Rejected operations", data.get("operations")))
     elif event_type == "human_checkpoint":
-        consumed.update({"model_proposed_input", "comment", "override_input", "actual_input", "enabled"})
+        consumed.update({
+            "model_proposed_input", "comment", "override_input", "actual_input", "enabled",
+            "end_run_requested",
+        })
         lines.extend([
             f"Checkpoint enabled {_inline(data.get('enabled'))}; proposed {_inline(data.get('model_proposed_input'))}; "
             f"comment {_inline(data.get('comment'))}; "
-            f"override {_inline(data.get('override_input'))}; actual {_inline(data.get('actual_input'))}.", "",
+            f"override {_inline(data.get('override_input'))}; actual {_inline(data.get('actual_input'))}; "
+            f"end run requested {_inline(data.get('end_run_requested', False))}.", "",
         ])
     elif event_type in {"command_selected", "command_dispatch_started", "command_dispatch_blocked", "command_executed"}:
         consumed.update(data)
         lines.extend([f"Command flow: {_inline(data)}.", ""])
     elif event_type in {
         "run_started", "model_preflight_passed", "model_loaded", "interpreter_started", "run_failed",
-        "run_interrupted", "interpreter_terminated", "interpreter_cleanup_failed", "model_unloaded",
+        "run_interrupted", "human_quit_requested", "interpreter_terminated", "interpreter_cleanup_failed", "model_unloaded",
         "model_unload_failed", "run_ended",
     }:
         consumed.update(data)

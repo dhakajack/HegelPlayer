@@ -173,6 +173,18 @@ class GameRunner:
                 proposed.validate()
                 reviewed = self.checkpoint.review(proposed)
                 self.store.append_event("human_checkpoint", reviewed.as_dict(), turn_id=turn_id, decision_id=decision_id)
+                if reviewed.end_run_requested:
+                    self.store.append_event(
+                        "human_quit_requested",
+                        {"override_input": reviewed.as_dict()["override_input"]},
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
+                    self.output_function("\nHuman quit override received; ending the run.")
+                    status = "human_quit"
+                    break
+                if reviewed.actual_input is None:
+                    raise RunError("checkpoint returned no interpreter input")
                 self.store.append_event(
                     "command_selected",
                     {

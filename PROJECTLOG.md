@@ -149,3 +149,9 @@ Full event JSON remains the fallback for unknown or malformed event types so for
 The Gemma configuration previously relied on the oMLX/model chat-template default to keep thinking disabled. That made nominally identical HegelPlayer configurations sensitive to a server-side default that was neither sent with each request nor preserved as an intended request parameter.
 
 Both annotation and decision generation settings now send `chat_template_kwargs.enable_thinking = false` through the existing `extra_body` mechanism. oMLX applies this nested request field as a per-call override of its global thinking setting. The exact nested field is already copied into each run manifest with the rest of the generation configuration, so subsequent runs state the intended no-thinking mode independently for every role. This improves reproducibility without changing temperature or token budgets; bit-for-bit deterministic generation still depends on the server, model artifacts, and backend.
+
+## 2026-08-25 - Human quit as a run-control override
+
+Typing `quit` in the human command-override field now ends HegelPlayer itself instead of dispatching that text to the game. The checkpoint records the exact override and an explicit end-run signal, while leaving actual interpreter input null; the runner records `human_quit_requested`, uses the successful `human_quit` terminal status, and proceeds through ordinary interpreter/model cleanup, `run_ended`, manifest finalization, and mechanics-report generation.
+
+The control is limited to an explicit human override and matches after whitespace trimming and case-folding. A model-proposed `quit` accepted with an empty override remains literal game input. This preserves the model/interpreter boundary and avoids silently changing autonomous gameplay semantics.
