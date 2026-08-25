@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
-from hegelplayer.config import AppConfig, ModelConfig, RunConfig
+from hegelplayer.config import AppConfig, GenerationConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.model import StructuredModelError
 from hegelplayer.runner import GameRunner
@@ -264,9 +264,20 @@ class RunnerTests(unittest.TestCase):
             story = root / "story.z5"
             story.write_text("fixture story", encoding="utf-8")
             prompts = Path(__file__).resolve().parents[1] / "prompts"
+            no_think = GenerationConfig(
+                extra_body={"chat_template_kwargs": {"enable_thinking": False}}
+            )
+            config = replace(
+                self._config(),
+                model=replace(
+                    self._config().model,
+                    annotation=no_think,
+                    decision=replace(no_think, temperature=0.2),
+                ),
+            )
             store, runner = create_run(
                 game_path=story,
-                config=self._config(),
+                config=config,
                 runs_root=root / "runs",
                 prompts_path=prompts,
                 checkpoint=ConsoleCheckpoint(False),
@@ -287,6 +298,18 @@ class RunnerTests(unittest.TestCase):
                     snapshot.read_text(encoding="utf-8"),
                 )
                 self.assertFalse(manifest["features"]["per_run_reflection"])
+                self.assertEqual(
+                    {"enable_thinking": False},
+                    manifest["model"]["generation"]["annotation"]["extra_body"][
+                        "chat_template_kwargs"
+                    ],
+                )
+                self.assertEqual(
+                    {"enable_thinking": False},
+                    manifest["model"]["generation"]["decision"]["extra_body"][
+                        "chat_template_kwargs"
+                    ],
+                )
             finally:
                 runner.retrieval.close()
 

@@ -22,10 +22,16 @@ temperature = 0.0
 max_tokens = 400
 max_attempts = 2
 
+[model.annotation.extra_body.chat_template_kwargs]
+enable_thinking = false
+
 [model.decision]
 temperature = 0.2
 max_tokens = 400
 max_attempts = 2
+
+[model.decision.extra_body.chat_template_kwargs]
+enable_thinking = false
 
 [interpreter]
 backend = "tmux-dfrotz"

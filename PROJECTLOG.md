@@ -143,3 +143,9 @@ The 32-term query budget is allocated deterministically in priority order across
 The chronicle previously appended the complete canonical event JSON after every specialized human-readable rendering. For known events this repeated model contexts, responses, annotations, retrieval records, and other large payloads without contributing to deterministic regeneration, which reads canonical artifacts directly. Known event renderers now account for each relevant field once and include only genuinely unhandled fields in an `Additional event data` block.
 
 Full event JSON remains the fallback for unknown or malformed event types so forward compatibility does not become silent omission. Compact event identity stays in each heading, and `events.jsonl` remains the exact canonical source. This reduces derived-report volume without changing gameplay, retained mechanics, or regeneration authority.
+
+## 2026-08-25 - Explicit per-request Gemma thinking mode
+
+The Gemma configuration previously relied on the oMLX/model chat-template default to keep thinking disabled. That made nominally identical HegelPlayer configurations sensitive to a server-side default that was neither sent with each request nor preserved as an intended request parameter.
+
+Both annotation and decision generation settings now send `chat_template_kwargs.enable_thinking = false` through the existing `extra_body` mechanism. oMLX applies this nested request field as a per-call override of its global thinking setting. The exact nested field is already copied into each run manifest with the rest of the generation configuration, so subsequent runs state the intended no-thinking mode independently for every role. This improves reproducibility without changing temperature or token budgets; bit-for-bit deterministic generation still depends on the server, model artifacts, and backend.

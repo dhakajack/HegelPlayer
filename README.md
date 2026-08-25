@@ -28,6 +28,8 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 
 Other feature switches and budgets live in `hegelplayer.toml`. In particular, `features.hypotheses`, `run.immediate_context_turns`, and `retrieval.use_annotations` allow hypothesis-free, context-window, and raw-lexical retrieval comparisons without code changes.
 
+Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
+
 Run data is written under `runs/<run-id>/`:
 
 ```text

@@ -35,6 +35,14 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertFalse(config.features.recycling)
         self.assertEqual(2, config.model.annotation.max_attempts)
         self.assertEqual(2, config.model.decision.max_attempts)
+        self.assertEqual(
+            {"chat_template_kwargs": {"enable_thinking": False}},
+            config.model.annotation.extra_body,
+        )
+        self.assertEqual(
+            {"chat_template_kwargs": {"enable_thinking": False}},
+            config.model.decision.extra_body,
+        )
         self.assertEqual(5, config.run.max_repeat_repair_rounds)
         with tempfile.TemporaryDirectory() as temporary:
             source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
