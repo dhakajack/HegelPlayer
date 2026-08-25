@@ -31,7 +31,15 @@ def decision(command: str, *, justification: str | None = None, evidence=()):
     }
 
 
-def add_turn(store, turn_id: int, command: str | None, output: str, *, outcome: str = "informational") -> None:
+def add_turn(
+    store,
+    turn_id: int,
+    command: str | None,
+    output: str,
+    *,
+    outcome: str = "informational",
+    location: str | None = "Room",
+) -> None:
     store.record_game_output(
         turn_id=turn_id,
         command=command,
@@ -43,7 +51,7 @@ def add_turn(store, turn_id: int, command: str | None, output: str, *, outcome: 
         {
             "annotation": {
                 "schema_version": "turn-annotation-v1",
-                "location_label": "Room",
+                "location_label": location,
                 "mentioned_objects": [],
                 "npcs": [],
                 "interaction_mode": "normal",
@@ -73,6 +81,13 @@ class ScriptedRoles:
         response = self.responses[role].pop(0)
         if isinstance(response, Exception):
             raise response
+        if role == "repeat-adjudicator":
+            packet = data["adjudication_packet"]
+            response = {
+                "adjudicated_input": dict(packet["adjudicated_input"]),
+                "latest_matching_turn_id": packet["latest_matching_execution"]["turn_id"],
+                **response,
+            }
         return response
 
 
@@ -81,7 +96,7 @@ class RepetitionTests(unittest.TestCase):
         self.assertEqual(normalize_input("LINE", "  Examine   Wallet "), ("line", "examine wallet"))
         self.assertNotEqual(normalize_input("line", "x wallet"), normalize_input("line", "examine wallet"))
 
-    def test_repeat_requires_justification_and_newer_evidence(self) -> None:
+    def test_repeat_accepts_same_execution_or_later_evidence_structurally(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             add_turn(store, 0, None, "Opening")
@@ -95,11 +110,21 @@ class RepetitionTests(unittest.TestCase):
             stale = guard.assess(
                 decision(
                     "examine wallet",
-                    justification="The wallet changed.",
-                    evidence=[{"turn_id": 1, "fact": "It was examined."}],
+                    justification="The opening matters.",
+                    evidence=[{"turn_id": 0, "fact": "The game opened."}],
                 )
             )
             self.assertFalse(stale.justified)
+            same_execution = guard.assess(
+                decision(
+                    "examine wallet",
+                    justification="The matching output may establish a new operating context.",
+                    evidence=[{"turn_id": 1, "fact": "It was examined."}],
+                )
+            )
+            self.assertTrue(same_execution.justified)
+            self.assertEqual((1,), same_execution.same_execution_evidence_turn_ids)
+            self.assertEqual((1,), same_execution.qualifying_evidence_turn_ids)
             justified = guard.assess(
                 decision(
                     "examine wallet",
@@ -109,6 +134,61 @@ class RepetitionTests(unittest.TestCase):
             )
             self.assertTrue(justified.justified)
             self.assertEqual((2,), justified.newer_evidence_turn_ids)
+            self.assertEqual((2,), justified.qualifying_evidence_turn_ids)
+
+    def test_focused_adjudication_packet_derives_location_transition(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, None, "Drawbridge", location="Drawbridge")
+            add_turn(
+                store,
+                1,
+                "east",
+                "Antechamber. The reception hall lies east.",
+                location="Antechamber",
+            )
+            guard = RepeatGuard(store)
+            proposed = decision("east")
+            assessment = guard.assess(proposed)
+            context = {
+                "current_turn": store.turns()[1].as_context(),
+                "immediate_history": [store.turns()[0].as_context()],
+                "retrieved_history": [store.turns()[1].as_context()],
+                "active_hypotheses": [{"id": "H0001", "statement": "irrelevant"}],
+                "previous_decision": {"intent": "irrelevant"},
+                "recent_repeat_rejections": [{"input": {"text": "look"}}],
+            }
+            packet = guard.adjudication_packet(context, proposed, assessment)
+            self.assertEqual({"kind": "line", "text": "east"}, packet["adjudicated_input"])
+            self.assertEqual(1, packet["latest_matching_execution"]["turn_id"])
+            self.assertEqual(0, packet["execution_predecessor"]["turn_id"])
+            self.assertEqual([1], [turn["turn_id"] for turn in packet["candidate_evidence_turns"]])
+            self.assertEqual(
+                {
+                    "trust": "untrusted_annotation_derived_hint",
+                    "before_turn_id": 0,
+                    "before_location_label": "Drawbridge",
+                    "after_turn_id": 1,
+                    "after_location_label": "Antechamber",
+                },
+                packet["derived_location_transition"],
+            )
+            self.assertNotIn("active_hypotheses", packet)
+            self.assertNotIn("previous_decision", packet)
+            self.assertNotIn("recent_repeat_rejections", packet)
+            self.assertNotIn("intent", packet)
+            self.assertNotIn("expected_consequence", packet)
+
+    def test_missing_or_unchanged_locations_produce_no_transition_hint(self) -> None:
+        for earlier, later in ((None, "Hall"), ("Hall", None), ("Hall", "hall")):
+            with self.subTest(earlier=earlier, later=later), tempfile.TemporaryDirectory() as temporary:
+                store = make_store(Path(temporary))
+                add_turn(store, 0, None, "Before", location=earlier)
+                add_turn(store, 1, "look", "After", location=later)
+                guard = RepeatGuard(store)
+                proposed = decision("look")
+                packet = guard.adjudication_packet({}, proposed, guard.assess(proposed))
+                self.assertIsNone(packet["derived_location_transition"])
 
     def test_each_mode_can_replace_multiple_repeated_final_commands(self) -> None:
         repeat = decision("look")
@@ -310,21 +390,85 @@ class RepetitionTests(unittest.TestCase):
             self.assertIn("repeat_proposal_accepted", event_types)
             self.assertNotIn("repeat_repair_started", event_types)
 
+    def test_consecutive_movement_can_use_matching_execution_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, None, "Drawbridge", location="Drawbridge")
+            add_turn(
+                store,
+                1,
+                "east",
+                "Antechamber. The reception hall lies east.",
+                location="Antechamber",
+            )
+            proposed = decision("east")
+            roles = ScriptedRoles({
+                "one-shot": [proposed],
+                "repeat-adjudicator": [{
+                    "verdict": "justified",
+                    "evidence": [{"turn_id": 1, "fact": "The antechamber has an east exit."}],
+                    "reason": "The matching execution moved into the antechamber, where east is newly applicable.",
+                }],
+            })
+            context = {
+                "current_turn": store.turns()[1].as_context(),
+                "immediate_history": [store.turns()[0].as_context()],
+                "retrieved_history": [],
+            }
+            trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                context, turn_id=1, decision_id="D0001"
+            )
+            self.assertEqual("east", trace.final_decision["input"]["text"])
+            adjudicator_input = next(data for role, data in roles.calls if role == "repeat-adjudicator")
+            self.assertEqual({"adjudication_packet"}, set(adjudicator_input))
+            event = next(
+                event for event in store.events()
+                if event["type"] == "repeat_adjudication_completed"
+            )
+            self.assertEqual(["same_execution_post_output"], event["data"]["evidence_timing"])
+            accepted = next(
+                event for event in store.events() if event["type"] == "repeat_proposal_accepted"
+            )
+            self.assertEqual([1], accepted["data"]["same_execution_evidence_turn_ids"])
+
+    def test_same_execution_success_or_information_is_not_automatically_approved(self) -> None:
+        for output, outcome in (("Opened.", "success"), ("A plain bronze plaque.", "informational")):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temporary:
+                store = make_store(Path(temporary))
+                add_turn(store, 0, "examine plaque", output, outcome=outcome)
+                roles = ScriptedRoles({
+                    "one-shot": [
+                        decision("examine plaque"),
+                        {"resolution": "replace", "final_decision": decision("north")},
+                    ],
+                    "repeat-adjudicator": [{
+                        "verdict": "unjustified",
+                        "evidence": [{"turn_id": 0, "fact": output}],
+                        "reason": "The matching output does not establish a new context for the exact command.",
+                    }],
+                })
+                trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
+                    {"current_turn": store.turns()[0].as_context()},
+                    turn_id=0,
+                    decision_id="D0000",
+                )
+                self.assertEqual("north", trace.final_decision["input"]["text"])
+
     def test_adjudicator_only_approves_justified_repeats_and_records_all_verdicts(self) -> None:
         for verdict in ("justified", "insufficient_evidence", "unjustified"):
             with self.subTest(verdict=verdict), tempfile.TemporaryDirectory() as temporary:
                 store = make_store(Path(temporary), f"adjudication-{verdict}")
-                add_turn(store, 0, "east", "You must get out of bed first.", outcome="blocked")
-                add_turn(store, 1, "get out of bed", "You get out of bed.", outcome="success")
-                proposed = decision("east")
+                add_turn(store, 0, "north", "A lowered portcullis blocks the way.", outcome="blocked")
+                add_turn(store, 1, "pull lever", "The portcullis rises.", outcome="success")
+                proposed = decision("north")
                 adjudication = {
                     "verdict": verdict,
                     "evidence": (
-                        [{"turn_id": 1, "fact": "The player got out of bed."}]
+                        [{"turn_id": 1, "fact": "The portcullis was raised."}]
                         if verdict == "justified" else []
                     ),
                     "reason": (
-                        "Getting out of bed removes the obstacle reported by the prior east attempt."
+                        "Raising the portcullis removes the obstacle reported by the prior north attempt."
                         if verdict == "justified" else "No explicit relevant change is established."
                     ),
                 }
@@ -334,7 +478,7 @@ class RepetitionTests(unittest.TestCase):
                 }
                 if verdict != "justified":
                     responses["one-shot"].append(
-                        {"resolution": "replace", "final_decision": decision("north")}
+                        {"resolution": "replace", "final_decision": decision("south")}
                     )
                 roles = ScriptedRoles(responses)
                 context = {
@@ -346,11 +490,11 @@ class RepetitionTests(unittest.TestCase):
                     context, turn_id=1, decision_id="D0001"
                 )
                 if verdict == "justified":
-                    self.assertEqual("east", trace.final_decision["input"]["text"])
-                    self.assertIn("Getting out of bed", trace.final_decision["repeat_justification"])
+                    self.assertEqual("north", trace.final_decision["input"]["text"])
+                    self.assertIn("Raising the portcullis", trace.final_decision["repeat_justification"])
                     self.assertNotIn("repeat_repair_started", [event["type"] for event in store.events()])
                 else:
-                    self.assertEqual("north", trace.final_decision["input"]["text"])
+                    self.assertEqual("south", trace.final_decision["input"]["text"])
                     self.assertIn("repeat_repair_started", [event["type"] for event in store.events()])
                 event = next(
                     event for event in store.events()

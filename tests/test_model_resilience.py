@@ -11,7 +11,7 @@ from hegelplayer.config import GenerationConfig
 from hegelplayer.model import ModelRoleRunner, OpenAICompatibleClient
 from hegelplayer.prompts import PromptRepository
 from hegelplayer.schemas import ANNOTATION_SCHEMA
-from hegelplayer.schemas import DECISION_SCHEMA, REPEAT_DECISION_SCHEMA
+from hegelplayer.schemas import DECISION_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPEAT_DECISION_SCHEMA
 from hegelplayer.store import TurnRecord
 from tests.helpers import make_store
 
@@ -58,7 +58,7 @@ class ModelResilienceTests(unittest.TestCase):
         valid = {"resolution": "replace", "final_decision": replacement}
         repair_input = {
             "context": {
-                "current_turn": {"turn_id": 3, "output": "You get out of bed."},
+                "current_turn": {"turn_id": 3, "output": "The portcullis rises."},
                 "immediate_history": [],
                 "retrieved_history": [],
             },
@@ -93,12 +93,12 @@ class ModelResilienceTests(unittest.TestCase):
         }
         justified = {
             **rejected,
-            "evidence": [{"turn_id": 3, "fact": "The player got out of bed."}],
-            "repeat_justification": "The player is no longer in bed, so movement may now succeed.",
+            "evidence": [{"turn_id": 3, "fact": "The portcullis was raised."}],
+            "repeat_justification": "The raised portcullis removes the obstruction, so movement may now succeed.",
         }
         repair_input = {
             "context": {
-                "current_turn": {"turn_id": 3, "output": "You get out of bed."},
+                "current_turn": {"turn_id": 3, "output": "The portcullis rises."},
                 "immediate_history": [],
                 "retrieved_history": [],
             },
@@ -145,11 +145,54 @@ class ModelResilienceTests(unittest.TestCase):
                 QueueClient([{"resolution": "justify", "final_decision": invented}]),
                 PromptRepository(ROOT / "prompts"), store,
             )
-            with self.assertRaisesRegex(Exception, "must cite a supplied turn newer"):
+            with self.assertRaisesRegex(Exception, "post-command output or a supplied later turn"):
                 roles.call(
                     "one-shot", repair_input, REPEAT_DECISION_SCHEMA,
                     GenerationConfig(max_attempts=1), turn_id=3,
                 )
+
+    def test_repeat_adjudicator_retries_target_or_turn_mismatch(self) -> None:
+        packet = {
+            "adjudicated_input": {"kind": "line", "text": "east"},
+            "normalized_input": {"kind": "line", "text": "east"},
+            "proposed_repeat_justification": None,
+            "proposed_evidence": [],
+            "latest_matching_execution": {"turn_id": 2, "command": "east", "output": "Antechamber."},
+            "execution_predecessor": {"turn_id": 1, "output": "Drawbridge."},
+            "derived_location_transition": None,
+            "candidate_evidence_turns": [{"turn_id": 2, "output": "Antechamber."}],
+        }
+        invalid = {
+            "adjudicated_input": {"kind": "line", "text": "west"},
+            "latest_matching_turn_id": 1,
+            "verdict": "unjustified",
+            "evidence": [],
+            "reason": "No relevant change.",
+        }
+        valid = {
+            **invalid,
+            "adjudicated_input": {"kind": "line", "text": "east"},
+            "latest_matching_turn_id": 2,
+        }
+        from tests.helpers import QueueClient
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            client = QueueClient([invalid, valid])
+            roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
+            result = roles.call(
+                "repeat-adjudicator",
+                {"adjudication_packet": packet},
+                REPEAT_ADJUDICATION_SCHEMA,
+                GenerationConfig(max_attempts=2),
+                turn_id=2,
+            )
+            self.assertEqual(valid, result)
+            self.assertEqual(2, len(client.calls))
+            self.assertIn(
+                "does not match the requested repeat target",
+                client.calls[1]["validation_feedback"]["error"],
+            )
 
     def test_length_failure_doubles_only_the_retry_output_allowance(self) -> None:
         bodies = []

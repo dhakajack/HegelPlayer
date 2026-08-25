@@ -96,30 +96,61 @@ class ConfigSchemaTests(unittest.TestCase):
             {role: [schema["name"] for schema in schemas_for_role(role)] for role in expected},
         )
 
-    def test_repeat_adjudicator_requires_newer_supplied_evidence_to_justify(self) -> None:
+    def test_repeat_adjudicator_requires_matching_target_and_qualifying_evidence(self) -> None:
         context = {
-            "context": {
-                "current_turn": {"turn_id": 3, "output": "You get out of bed."},
-                "immediate_history": [],
-                "retrieved_history": [],
+            "adjudication_packet": {
+                "adjudicated_input": {"kind": "line", "text": "east"},
+                "latest_matching_execution": {"turn_id": 2, "output": "Antechamber"},
+                "execution_predecessor": {"turn_id": 1, "output": "Drawbridge"},
+                "candidate_evidence_turns": [
+                    {"turn_id": 2, "output": "Antechamber; reception hall east."},
+                    {"turn_id": 3, "output": "The portcullis rises."},
+                ],
             },
-            "repeat_assessment": {"latest_attempt_turn_id": 2},
         }
         validate(
             {
+                "adjudicated_input": {"kind": "line", "text": "east"},
+                "latest_matching_turn_id": 2,
                 "verdict": "justified",
-                "evidence": [{"turn_id": 3, "fact": "The player got out of bed."}],
-                "reason": "The newer turn removes the obstacle reported by the prior attempt.",
+                "evidence": [{"turn_id": 2, "fact": "The resulting room has another east exit."}],
+                "reason": "The matching execution moved into a new room where east is newly applicable.",
             },
             REPEAT_ADJUDICATION_SCHEMA,
             context=context,
         )
-        with self.assertRaisesRegex(SchemaError, "newer than"):
+        with self.assertRaisesRegex(SchemaError, "post-command output"):
             validate(
                 {
+                    "adjudicated_input": {"kind": "line", "text": "east"},
+                    "latest_matching_turn_id": 2,
                     "verdict": "justified",
                     "evidence": [],
                     "reason": "It might work.",
+                },
+                REPEAT_ADJUDICATION_SCHEMA,
+                context=context,
+            )
+        with self.assertRaisesRegex(SchemaError, "does not match the requested repeat target"):
+            validate(
+                {
+                    "adjudicated_input": {"kind": "line", "text": "west"},
+                    "latest_matching_turn_id": 2,
+                    "verdict": "unjustified",
+                    "evidence": [],
+                    "reason": "No change.",
+                },
+                REPEAT_ADJUDICATION_SCHEMA,
+                context=context,
+            )
+        with self.assertRaisesRegex(SchemaError, "does not match the supplied latest execution"):
+            validate(
+                {
+                    "adjudicated_input": {"kind": "line", "text": "east"},
+                    "latest_matching_turn_id": 1,
+                    "verdict": "unjustified",
+                    "evidence": [],
+                    "reason": "No change.",
                 },
                 REPEAT_ADJUDICATION_SCHEMA,
                 context=context,
@@ -250,6 +281,29 @@ class ConfigSchemaTests(unittest.TestCase):
                 REPEAT_DECISION_SCHEMA,
                 context=context,
             )
+
+    def test_repeat_repair_can_cite_matching_execution_post_output(self) -> None:
+        repeated = {
+            "intent": "Continue through the next room.",
+            "evidence": [{"turn_id": 2, "fact": "The antechamber has an east exit."}],
+            "expected_consequence": "The player enters the reception hall.",
+            "repeat_justification": "The prior east moved into a new room with another east exit.",
+            "input": {"kind": "line", "text": "east"},
+            "hypothesis_operations": [],
+        }
+        context = {
+            "context": {"current_turn": {"turn_id": 2, "output": "Antechamber; east exit."}},
+            "repeat_repair": {
+                "rejected_decision": {**repeated, "repeat_justification": None, "evidence": []},
+                "assessment": {"latest_attempt_turn_id": 2},
+                "forbidden_commands": [],
+            },
+        }
+        validate(
+            {"resolution": "justify", "final_decision": repeated},
+            REPEAT_DECISION_SCHEMA,
+            context=context,
+        )
 
 
 if __name__ == "__main__":

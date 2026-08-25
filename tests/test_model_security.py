@@ -32,6 +32,11 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn("insufficient_evidence", prompt)
         self.assertIn("Do not choose or recommend another command", prompt)
         self.assertIn("Raw game input/output is authoritative", prompt)
+        self.assertIn("drawbridge", prompt)
+        self.assertIn("reception hall", prompt)
+        self.assertIn("take sword from stone", prompt)
+        self.assertNotIn("Pop-Tart", prompt)
+        self.assertNotIn("toaster", prompt)
 
     def test_annotation_prompt_extracts_objects_independently_of_commands(self) -> None:
         prompt = PromptRepository(ROOT / "prompts").load("annotation").text

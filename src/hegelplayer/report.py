@@ -362,8 +362,13 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
     elif event_type in {"repeat_adjudication_completed", "repeat_adjudication_failed"}:
         consumed.update(data)
         lines.extend([
-            f"Repeat adjudicator verdict: **{_inline(data.get('verdict'))}**; "
-            f"evidence {_inline(data.get('evidence'))}; reason {_inline(data.get('reason'))}.", "",
+            f"Repeat adjudicator target: {_inline(data.get('adjudicated_input') or data.get('input'))}; "
+            f"latest matching turn {_inline(data.get('latest_matching_turn_id'))}; "
+            f"verdict **{_inline(data.get('verdict'))}**.",
+            f"Evidence timing: {_inline(data.get('evidence_timing'))}; evidence "
+            f"{_inline(data.get('evidence'))}; reason {_inline(data.get('reason'))}.",
+            f"Derived location transition (non-authoritative): "
+            f"{_inline(data.get('derived_location_transition'))}.", "",
         ])
         if event_type == "repeat_adjudication_failed":
             lines.extend([

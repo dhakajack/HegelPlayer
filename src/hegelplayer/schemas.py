@@ -125,7 +125,7 @@ DECISION_OBJECT = _strict_object(
         "repeat_justification": {
             "type": ["string", "null"],
             "maxLength": 300,
-            "description": "Null for a new input; for an exact repeat, why newer evidence makes a different result plausible.",
+            "description": "Null for a new input; for an exact repeat, why post-execution or later evidence makes a different result plausible.",
         },
         "input": INPUT_ITEM,
         "hypothesis_operations": {"type": "array", "items": HYPOTHESIS_OPERATION, "maxItems": 2},
@@ -202,6 +202,8 @@ REPEAT_ADJUDICATION_SCHEMA = strict_schema(
     "repeat_adjudication_v1",
     _strict_object(
         {
+            "adjudicated_input": INPUT_ITEM,
+            "latest_matching_turn_id": {"type": "integer", "minimum": 0},
             "verdict": {
                 "type": "string",
                 "enum": ["justified", "insufficient_evidence", "unjustified"],
@@ -212,17 +214,17 @@ REPEAT_ADJUDICATION_SCHEMA = strict_schema(
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 300,
-                "description": "Why the newer evidence does or does not change the prior command result; possibility alone is insufficient.",
+                "description": "Why qualifying post-execution or later evidence does or does not change the prior command result; possibility alone is insufficient.",
             },
         },
-        ["verdict", "evidence", "reason"],
+        ["adjudicated_input", "latest_matching_turn_id", "verdict", "evidence", "reason"],
     ),
 )
 
 REPEAT_RESOLUTION = {
     "type": "string",
     "enum": ["replace", "justify"],
-    "description": "Replace the rejected command, or retain it with a valid newer-evidence justification.",
+    "description": "Replace the rejected command, or retain it with a valid post-execution-or-later-evidence justification.",
 }
 REPEAT_DECISION_SCHEMA = strict_schema(
     "decision_repeat_repair_v1",
@@ -307,11 +309,22 @@ def _validate_repeat_adjudication_semantics(
 ) -> None:
     if context is None:
         raise SchemaError("repeat adjudication validation requires supplied context")
-    assessment = context.get("repeat_assessment")
-    decision_context = context.get("context")
-    if not isinstance(assessment, Mapping) or not isinstance(decision_context, Mapping):
-        raise SchemaError("repeat adjudication input is missing assessment or decision context")
-    supplied_ids = _supplied_turn_ids(decision_context)
+    packet = context.get("adjudication_packet")
+    if not isinstance(packet, Mapping):
+        raise SchemaError("repeat adjudication input is missing its focused packet")
+    latest = packet.get("latest_matching_execution")
+    target = packet.get("adjudicated_input")
+    if not isinstance(latest, Mapping) or not isinstance(target, Mapping):
+        raise SchemaError("repeat adjudication packet is missing its target or latest execution")
+    latest_turn_id = latest.get("turn_id")
+    if not isinstance(latest_turn_id, int):
+        raise SchemaError("repeat adjudication packet has no latest matching turn ID")
+    echoed = response.get("adjudicated_input")
+    if not isinstance(echoed, Mapping) or dict(echoed) != dict(target):
+        raise SchemaError("$.adjudicated_input does not match the requested repeat target")
+    if response.get("latest_matching_turn_id") != latest_turn_id:
+        raise SchemaError("$.latest_matching_turn_id does not match the supplied latest execution")
+    supplied_ids = _adjudication_packet_turn_ids(packet)
     evidence_ids = {
         item.get("turn_id")
         for item in response.get("evidence", [])
@@ -322,12 +335,9 @@ def _validate_repeat_adjudication_semantics(
         raise SchemaError(f"$.evidence references unsupplied turns: {sorted(unknown)}")
     if response.get("verdict") != "justified":
         return
-    latest_turn_id = assessment.get("latest_attempt_turn_id")
-    if not isinstance(latest_turn_id, int):
-        raise SchemaError("repeat adjudication assessment is missing latest_attempt_turn_id")
-    if not any(turn_id > latest_turn_id for turn_id in evidence_ids):
+    if not any(turn_id >= latest_turn_id for turn_id in evidence_ids):
         raise SchemaError(
-            "$.evidence must cite a supplied turn newer than the latest matching execution for a justified verdict"
+            "$.evidence must cite the matching execution's post-command output or a supplied later turn for a justified verdict"
         )
 
 
@@ -421,10 +431,10 @@ def _validate_repeat_repair_semantics(
         for item in final.get("evidence", [])
         if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
     }
-    supplied_ids = _supplied_turn_ids(context.get("context"))
-    if not any(turn_id > latest_turn_id and turn_id in supplied_ids for turn_id in evidence_ids):
+    supplied_ids = _repeat_repair_supplied_turn_ids(context)
+    if not any(turn_id >= latest_turn_id and turn_id in supplied_ids for turn_id in evidence_ids):
         raise SchemaError(
-            "$.final_decision.evidence must cite a supplied turn newer than the latest matching execution"
+            "$.final_decision.evidence must cite the matching execution's post-command output or a supplied later turn"
         )
 
 
@@ -450,6 +460,38 @@ def _supplied_turn_ids(value: Any) -> set[int]:
                 for turn in turns
                 if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int)
             )
+    return result
+
+
+def _adjudication_packet_turn_ids(packet: Mapping[str, Any]) -> set[int]:
+    result: set[int] = set()
+    for field in ("latest_matching_execution", "execution_predecessor"):
+        turn = packet.get(field)
+        if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int):
+            result.add(turn["turn_id"])
+    candidates = packet.get("candidate_evidence_turns")
+    if isinstance(candidates, list):
+        result.update(
+            turn["turn_id"]
+            for turn in candidates
+            if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int)
+        )
+    return result
+
+
+def _repeat_repair_supplied_turn_ids(context: Mapping[str, Any]) -> set[int]:
+    result = _supplied_turn_ids(context.get("context"))
+    repair = context.get("repeat_repair")
+    if not isinstance(repair, Mapping):
+        return result
+    assessment = repair.get("assessment")
+    if isinstance(assessment, Mapping):
+        latest = assessment.get("latest_attempt")
+        if isinstance(latest, Mapping) and isinstance(latest.get("turn_id"), int):
+            result.add(latest["turn_id"])
+        latest_id = assessment.get("latest_attempt_turn_id")
+        if isinstance(latest_id, int):
+            result.add(latest_id)
     return result
 
 

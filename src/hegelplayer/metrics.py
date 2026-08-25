@@ -51,6 +51,7 @@ def derive_metrics(
     adjudication_verdicts = Counter(
         str(event.get("data", {}).get("verdict")) for event in adjudications
     )
+    repair_failures = [event for event in events if event.get("type") == "repeat_repair_failed"]
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
@@ -96,9 +97,22 @@ def derive_metrics(
             event.get("type") == "repeat_forbidden_proposal_rejected" for event in events
         ),
         "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
-        "repeat_repairs_failed": sum(event.get("type") == "repeat_repair_failed" for event in events),
+        "repeat_repairs_failed": len(repair_failures),
+        "repeat_repair_failures_unchanged_input": sum(
+            "must change the rejected input" in str(event.get("data", {}).get("error", ""))
+            for event in repair_failures
+        ),
+        "repeat_repair_failures_forbidden_input": sum(
+            "matches a command forbidden for this turn" in str(event.get("data", {}).get("error", ""))
+            for event in repair_failures
+        ),
         "repeat_adjudications": len(adjudications),
         "repeat_adjudications_justified": adjudication_verdicts["justified"],
+        "repeat_adjudications_justified_same_execution": sum(
+            event.get("data", {}).get("verdict") == "justified"
+            and "same_execution_post_output" in event.get("data", {}).get("evidence_timing", [])
+            for event in adjudications
+        ),
         "repeat_adjudications_insufficient_evidence": adjudication_verdicts["insufficient_evidence"],
         "repeat_adjudications_unjustified": adjudication_verdicts["unjustified"],
         "repeat_adjudication_failures": sum(

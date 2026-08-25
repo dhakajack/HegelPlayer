@@ -46,7 +46,7 @@ class ContextBuilder:
             ),
             "recent_repeat_rejections": [dict(item) for item in recent_repeat_rejections[:10]],
             "operational_heuristic": (
-                "Do not repeat an action whose result is already known unless newer evidence gives a "
-                "reasonable basis for expecting a different result or the repetition tests a distinct possibility."
+                "Do not repeat an action whose result is already known unless its post-command output or "
+                "later evidence establishes a relevant change that supports expecting a different result."
             ),
         }

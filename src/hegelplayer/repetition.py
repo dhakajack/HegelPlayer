@@ -14,6 +14,52 @@ def normalize_input(kind: str, text: str) -> tuple[str, str]:
     return kind.casefold().strip(), re.sub(r"\s+", " ", text.casefold().strip())
 
 
+def _context_turns(context: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    result: list[Mapping[str, Any]] = []
+    current = context.get("current_turn")
+    if isinstance(current, Mapping):
+        result.append(current)
+    for field in ("immediate_history", "retrieved_history"):
+        values = context.get(field)
+        if isinstance(values, list):
+            result.extend(item for item in values if isinstance(item, Mapping))
+    return result
+
+
+def _location_label(turn: TurnRecord | None) -> str | None:
+    if turn is None or not isinstance(turn.annotation, Mapping):
+        return None
+    value = turn.annotation.get("location_label")
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _location_transition(before: TurnRecord | None, after: TurnRecord) -> dict[str, Any] | None:
+    before_label = _location_label(before)
+    after_label = _location_label(after)
+    if (
+        before is None
+        or before_label is None
+        or after_label is None
+        or before_label.casefold() == after_label.casefold()
+    ):
+        return None
+    return {
+        "trust": "untrusted_annotation_derived_hint",
+        "before_turn_id": before.turn_id,
+        "before_location_label": before_label,
+        "after_turn_id": after.turn_id,
+        "after_location_label": after_label,
+    }
+
+
+def _focused_turn(value: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        name: value[name]
+        for name in ("turn_id", "command", "command_kind", "output", "annotation")
+        if name in value
+    }
+
+
 @dataclass(frozen=True)
 class RepeatAssessment:
     input_kind: str
@@ -27,6 +73,8 @@ class RepeatAssessment:
     repeat_justification: str | None
     cited_evidence: tuple[Mapping[str, Any], ...]
     newer_evidence_turn_ids: tuple[int, ...]
+    same_execution_evidence_turn_ids: tuple[int, ...]
+    qualifying_evidence_turn_ids: tuple[int, ...]
 
     def as_dict(self, *, include_latest_turn: bool = True) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -39,6 +87,8 @@ class RepeatAssessment:
             "repeat_justification": self.repeat_justification,
             "cited_evidence": [dict(item) for item in self.cited_evidence],
             "newer_evidence_turn_ids": list(self.newer_evidence_turn_ids),
+            "same_execution_evidence_turn_ids": list(self.same_execution_evidence_turn_ids),
+            "qualifying_evidence_turn_ids": list(self.qualifying_evidence_turn_ids),
         }
         if include_latest_turn and self.latest_attempt is not None:
             data["latest_attempt"] = {
@@ -78,7 +128,7 @@ class RepeatGuard:
         if latest is None:
             return RepeatAssessment(
                 kind, text, normalized_kind, normalized_text, False, True,
-                "input has not previously been submitted", None, justification, cited_evidence, (),
+                "input has not previously been submitted", None, justification, cited_evidence, (), (), (),
             )
         known_turn_ids = {turn.turn_id for turn in turns}
         newer_evidence = tuple(
@@ -91,11 +141,25 @@ class RepeatGuard:
                 }
             )
         )
+        same_execution_evidence = tuple(
+            sorted(
+                {
+                    int(item["turn_id"])
+                    for item in cited_evidence
+                    if int(item["turn_id"]) in known_turn_ids
+                    and int(item["turn_id"]) == latest.turn_id
+                }
+            )
+        )
+        qualifying_evidence = tuple(sorted({*same_execution_evidence, *newer_evidence}))
         reasons: list[str] = []
         if not justification:
             reasons.append("repeat_justification is missing")
-        if not newer_evidence:
-            reasons.append(f"no cited evidence is newer than the latest matching attempt at turn {latest.turn_id}")
+        if not qualifying_evidence:
+            reasons.append(
+                "no cited evidence comes from the matching execution's post-command output "
+                f"or a later turn after turn {latest.turn_id}"
+            )
         justified = not reasons
         return RepeatAssessment(
             kind,
@@ -109,7 +173,57 @@ class RepeatGuard:
             justification,
             cited_evidence,
             newer_evidence,
+            same_execution_evidence,
+            qualifying_evidence,
         )
+
+    def adjudication_packet(
+        self,
+        context: Mapping[str, Any],
+        decision: Mapping[str, Any],
+        assessment: RepeatAssessment,
+    ) -> dict[str, Any]:
+        """Build a bounded, planning-free view of canonical repeat evidence."""
+        latest = assessment.latest_attempt
+        if latest is None:
+            raise ValueError("repeat adjudication requires a latest matching execution")
+        turns = self.store.turns()
+        previous = next(
+            (
+                turns[index - 1]
+                for index, turn in enumerate(turns)
+                if turn.turn_id == latest.turn_id and index > 0
+            ),
+            None,
+        )
+        candidates: dict[int, dict[str, Any]] = {}
+        for value in _context_turns(context):
+            turn_id = value.get("turn_id")
+            if isinstance(turn_id, int) and turn_id >= latest.turn_id:
+                candidates[turn_id] = {
+                    "trust": "untrusted_historical_game_data",
+                    **_focused_turn(value),
+                }
+        candidates.setdefault(
+            latest.turn_id,
+            {"trust": "untrusted_historical_game_data", **latest.as_context()},
+        )
+        return {
+            "adjudicated_input": {"kind": assessment.input_kind, "text": assessment.input_text},
+            "normalized_input": {"kind": assessment.normalized_kind, "text": assessment.normalized_text},
+            "proposed_repeat_justification": decision.get("repeat_justification"),
+            "proposed_evidence": [dict(item) for item in assessment.cited_evidence],
+            "latest_matching_execution": {
+                "trust": "untrusted_historical_game_data",
+                **latest.as_context(),
+            },
+            "execution_predecessor": (
+                {"trust": "untrusted_historical_game_data", **previous.as_context()}
+                if previous is not None else None
+            ),
+            "derived_location_transition": _location_transition(previous, latest),
+            "candidate_evidence_turns": [candidates[key] for key in sorted(candidates)],
+        }
 
     def record_detected(self, assessment: RepeatAssessment, *, stage: str, turn_id: int, decision_id: str) -> None:
         if assessment.repeated:

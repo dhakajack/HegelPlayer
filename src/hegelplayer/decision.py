@@ -114,24 +114,32 @@ class _BaseDecisionEngine(DecisionEngine):
         turn_id: int,
         decision_id: str,
     ) -> dict[str, Any]:
-        data = {
-            "context": dict(context),
-            "proposed_decision": dict(decision),
-            "repeat_assessment": assessment.as_dict(),
-        }
+        packet = self.repeat_guard.adjudication_packet(context, decision, assessment)
+        data = {"adjudication_packet": packet}
         try:
             result = self._call(
                 "repeat-adjudicator", data, REPEAT_ADJUDICATION_SCHEMA, turn_id, decision_id
             )
         except (ModelError, OSError, ValueError) as error:
             result = {
+                "adjudicated_input": dict(packet["adjudicated_input"]),
+                "latest_matching_turn_id": packet["latest_matching_execution"]["turn_id"],
                 "verdict": "insufficient_evidence",
                 "evidence": [],
                 "reason": f"adjudicator failed closed: {type(error).__name__}: {error}",
             }
             self.store.append_event(
                 "repeat_adjudication_failed",
-                {"stage": stage, "error_type": type(error).__name__, "error": str(error), **result},
+                {
+                    "stage": stage,
+                    "input": dict(packet["adjudicated_input"]),
+                    "normalized_input": dict(packet["normalized_input"]),
+                    "derived_location_transition": packet["derived_location_transition"],
+                    "evidence_timing": [],
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                    **result,
+                },
                 turn_id=turn_id,
                 decision_id=decision_id,
             )
@@ -141,6 +149,14 @@ class _BaseDecisionEngine(DecisionEngine):
                 {
                     "stage": stage,
                     "input": {"kind": assessment.input_kind, "text": assessment.input_text},
+                    "normalized_input": {
+                        "kind": assessment.normalized_kind,
+                        "text": assessment.normalized_text,
+                    },
+                    "derived_location_transition": packet["derived_location_transition"],
+                    "evidence_timing": _adjudication_evidence_timing(
+                        result, assessment.latest_attempt.turn_id
+                    ),
                     **result,
                 },
                 turn_id=turn_id,
@@ -616,6 +632,22 @@ class FullHegelEngine(_BaseDecisionEngine):
             self.repeat_guard.record_accepted(assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
         self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
         return DecisionTrace(decision_id, self.mode, final, tuple(records))
+
+
+def _adjudication_evidence_timing(
+    adjudication: Mapping[str, Any], latest_turn_id: int
+) -> list[str]:
+    evidence_ids = {
+        item.get("turn_id")
+        for item in adjudication.get("evidence", [])
+        if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+    }
+    timing: list[str] = []
+    if latest_turn_id in evidence_ids:
+        timing.append("same_execution_post_output")
+    if any(turn_id > latest_turn_id for turn_id in evidence_ids):
+        timing.append("later_turn")
+    return timing
 
 
 def create_engine(

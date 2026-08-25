@@ -76,6 +76,10 @@ class ReportTests(unittest.TestCase):
             {
                 "stage": "one-shot",
                 "input": decision["input"],
+                "adjudicated_input": decision["input"],
+                "latest_matching_turn_id": 0,
+                "evidence_timing": [],
+                "derived_location_transition": None,
                 "verdict": "insufficient_evidence",
                 "evidence": [],
                 "reason": "No relevant newer change was supplied.",
@@ -104,7 +108,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Trusted structured-retry feedback", first)
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
-            self.assertIn("Repeat adjudicator verdict: **insufficient_evidence**", first)
+            self.assertIn("verdict **insufficient_evidence**", first)
+            self.assertIn("Derived location transition (non-authoritative)", first)
             self.assertIn("future_event", first)
             self.assertEqual(1, first.count("<summary>Complete event data</summary>"))
             self.assertIn("Unknown event type; the complete canonical event follows.", first)
