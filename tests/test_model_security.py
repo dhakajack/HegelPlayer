@@ -25,6 +25,33 @@ VALID_DECISION = {
 
 
 class ModelSecurityTests(unittest.TestCase):
+    def test_http_transport_retains_only_diagnostic_headers(self) -> None:
+        class FakeResponse:
+            headers = {
+                "Warning": "schema fallback",
+                "X-Request-ID": "request-123",
+                "Server": "not-retained",
+                "Set-Cookie": "not-retained",
+            }
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return None
+
+            def read(self):
+                return b'{"ok":true}'
+
+        with patch("hegelplayer.model.urlopen", return_value=FakeResponse()):
+            result = OpenAICompatibleClient._request(
+                "GET", "http://127.0.0.1:1/test", body=None, timeout=1.0
+            )
+        self.assertEqual(
+            {"warning": "schema fallback", "x-request-id": "request-123"},
+            result["_hegelplayer_http"],
+        )
+
     def test_repeat_adjudicator_prompt_is_narrow_and_rejection_biased(self) -> None:
         prompt = PromptRepository(ROOT / "prompts").load("repeat-adjudicator").text
         self.assertIn("Be rejection-biased", prompt)
@@ -143,6 +170,52 @@ class ModelSecurityTests(unittest.TestCase):
             {"enable_thinking": False},
             captured["chat_template_kwargs"],
         )
+
+    def test_omlx_native_schema_request_is_fail_closed(self) -> None:
+        captured = {}
+        response = {
+            "choices": [{"message": {"content": json.dumps(VALID_DECISION)}, "finish_reason": "stop"}],
+            "usage": {},
+        }
+
+        def fake_request(method, url, *, body, timeout):
+            captured.update(body)
+            return response
+
+        client = OpenAICompatibleClient(
+            "http://127.0.0.1:1/v1",
+            "test",
+            require_native_schema_enforcement=True,
+        )
+        with patch.object(client, "_request", side_effect=fake_request):
+            completion = client.complete_structured(
+                system_prompt="SYSTEM CONTROL",
+                data={},
+                schema=DECISION_SCHEMA,
+                generation=GenerationConfig(),
+            )
+        self.assertEqual({"json": DECISION_SCHEMA["schema"]}, captured["structured_outputs"])
+        self.assertEqual("omlx_native_structured_outputs", completion.schema_enforcement)
+
+    def test_required_native_schema_rejects_server_enforcement_warning(self) -> None:
+        response = {
+            "_hegelplayer_http": {"warning": "schema was not enforced"},
+            "choices": [{"message": {"content": json.dumps(VALID_DECISION)}, "finish_reason": "stop"}],
+            "usage": {},
+        }
+        client = OpenAICompatibleClient(
+            "http://127.0.0.1:1/v1",
+            "test",
+            require_native_schema_enforcement=True,
+        )
+        with patch.object(client, "_request", return_value=response):
+            with self.assertRaisesRegex(Exception, "required schema enforcement was not honored"):
+                client.complete_structured(
+                    system_prompt="SYSTEM CONTROL",
+                    data={},
+                    schema=DECISION_SCHEMA,
+                    generation=GenerationConfig(),
+                )
 
     def test_retry_feedback_is_separate_and_rejected_output_stays_out_of_system_prompt(self) -> None:
         captured = {}

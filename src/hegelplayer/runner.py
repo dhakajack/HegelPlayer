@@ -334,7 +334,12 @@ def create_run(
     store = RunStore.create(runs_root.resolve(), run_id, manifest)
     _snapshot_prompts(store, source_prompts, manifest["prompts"])
     prompts = PromptRepository(store.directory / "prompts")
-    client = OpenAICompatibleClient(config.model.base_url, config.model.model_id, config.model.timeout_seconds)
+    client = OpenAICompatibleClient(
+        config.model.base_url,
+        config.model.model_id,
+        config.model.timeout_seconds,
+        require_native_schema_enforcement=config.model.backend == "omlx",
+    )
     roles = ModelRoleRunner(client, prompts, store)
     session_name = f"hegel-{re.sub(r'[^a-z0-9-]', '-', run_id.casefold())[-60:]}"
     session = TmuxDfrotzSession(config.interpreter, session_name)
@@ -396,6 +401,11 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "model_version": None,
             "quantization": None,
             "managed": config.model.managed,
+            "schema_enforcement": (
+                "omlx_native_structured_outputs"
+                if config.model.backend == "omlx"
+                else "response_format_json_schema"
+            ),
             "generation": {"annotation": asdict(config.model.annotation), "decision": asdict(config.model.decision)},
             "seed": (
                 config.model.annotation.extra_body.get("seed")

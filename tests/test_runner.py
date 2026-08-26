@@ -373,6 +373,10 @@ class RunnerTests(unittest.TestCase):
                         "chat_template_kwargs"
                     ],
                 )
+                self.assertEqual(
+                    "omlx_native_structured_outputs",
+                    manifest["model"]["schema_enforcement"],
+                )
             finally:
                 runner.retrieval.close()
 

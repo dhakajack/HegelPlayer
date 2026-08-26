@@ -78,6 +78,9 @@ class ConfigSchemaTests(unittest.TestCase):
             path.write_text(source + '\n[model.annotation.extra_body]\nresponse_format = "text"\n', encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "response_format"):
                 load_config(path)
+            path.write_text(source + '\n[model.annotation.extra_body]\nstructured_outputs = "unsafe"\n', encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "structured_outputs"):
+                load_config(path)
 
     def test_every_prompt_role_has_the_applicable_response_schemas(self) -> None:
         expected = {

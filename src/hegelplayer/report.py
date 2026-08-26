@@ -242,6 +242,7 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             "role", "attempt", "max_attempts", "prompt_version", "prompt_sha256", "duration_seconds",
             "prompt_tokens", "completion_tokens", "total_tokens", "finish_reason", "configured_max_tokens",
             "effective_max_tokens", "input", "raw_response",
+            "schema_enforcement", "http_diagnostics",
         })
         outcome = "completed" if event_type.endswith("completed") else "failed"
         lines.extend([
@@ -253,7 +254,10 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"= {_inline(data.get('total_tokens'))} total.", "",
             f"Output allowance: {_inline(data.get('effective_max_tokens'))} tokens "
             f"(configured {_inline(data.get('configured_max_tokens'))}).", "",
+            f"Structured-output enforcement: {_inline(data.get('schema_enforcement') or 'not recorded')}.", "",
         ])
+        if data.get("http_diagnostics"):
+            lines.extend(_details("Selected HTTP diagnostics", data.get("http_diagnostics")))
         if event_type == "model_call_failed":
             consumed.update({"error_type", "error", "will_retry", "next_attempt_max_tokens"})
             lines.extend([f"Error: {_inline(data.get('error_type'))}: {_inline(data.get('error'))}. "

@@ -44,6 +44,8 @@ class ReportTests(unittest.TestCase):
                 "parsed_response": ANNOTATION, "raw_response": json.dumps(ANNOTATION),
                 "validation_feedback": {"error": "prior response was invalid", "previous_response": "{}"},
                 "duration_seconds": 0.2, "prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+                "schema_enforcement": "omlx_native_structured_outputs",
+                "http_diagnostics": {"x-request-id": "request-123"},
             },
             turn_id=0,
         )
@@ -106,6 +108,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Point-in-time active-run snapshot", first)
             self.assertIn("Exact model input/context", first)
             self.assertIn("Trusted structured-retry feedback", first)
+            self.assertIn("Structured-output enforcement: omlx_native_structured_outputs", first)
+            self.assertIn("Selected HTTP diagnostics", first)
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
             self.assertIn("verdict **insufficient_evidence**", first)

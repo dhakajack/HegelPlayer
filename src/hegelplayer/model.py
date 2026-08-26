@@ -31,6 +31,8 @@ class StructuredModelError(ModelError):
         completion_tokens: int | None = None,
         total_tokens: int | None = None,
         duration_seconds: float | None = None,
+        schema_enforcement: str | None = None,
+        http_diagnostics: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.raw_content = raw_content
@@ -39,6 +41,8 @@ class StructuredModelError(ModelError):
         self.completion_tokens = completion_tokens
         self.total_tokens = total_tokens
         self.duration_seconds = duration_seconds
+        self.schema_enforcement = schema_enforcement
+        self.http_diagnostics = dict(http_diagnostics or {})
 
 
 @dataclass(frozen=True)
@@ -50,13 +54,23 @@ class ModelCompletion:
     completion_tokens: int | None
     total_tokens: int | None
     duration_seconds: float
+    schema_enforcement: str = "response_format_json_schema"
+    http_diagnostics: Mapping[str, str] | None = None
 
 
 class OpenAICompatibleClient:
-    def __init__(self, base_url: str, model_id: str, timeout_seconds: float = 600.0) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        model_id: str,
+        timeout_seconds: float = 600.0,
+        *,
+        require_native_schema_enforcement: bool = False,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model_id = model_id
         self.timeout_seconds = timeout_seconds
+        self.require_native_schema_enforcement = require_native_schema_enforcement
 
     def complete_structured(
         self,
@@ -87,9 +101,26 @@ class OpenAICompatibleClient:
             "response_format": {"type": "json_schema", "json_schema": dict(schema)},
             **dict(generation.extra_body),
         }
+        schema_enforcement = "response_format_json_schema"
+        if self.require_native_schema_enforcement:
+            inner_schema = schema.get("schema")
+            if not isinstance(inner_schema, Mapping):
+                raise ModelError("structured response contract did not contain an object schema")
+            # oMLX's native structured_outputs path fails closed if xgrammar is
+            # unavailable or the schema cannot compile. response_format remains
+            # present for exact request observability and compatible metadata.
+            payload["structured_outputs"] = {"json": dict(inner_schema)}
+            schema_enforcement = "omlx_native_structured_outputs"
         started = time.monotonic()
         response = self._request("POST", f"{self.base_url}/chat/completions", body=payload, timeout=self.timeout_seconds)
         duration = time.monotonic() - started
+        diagnostics_value = response.get("_hegelplayer_http") if isinstance(response, dict) else None
+        http_diagnostics = dict(diagnostics_value) if isinstance(diagnostics_value, Mapping) else {}
+        if self.require_native_schema_enforcement and "warning" in http_diagnostics:
+            raise ModelError(
+                "model server warned that required schema enforcement was not honored: "
+                f"{http_diagnostics['warning']}"
+            )
         try:
             choice = response["choices"][0]
             raw = choice["message"]["content"]
@@ -105,6 +136,8 @@ class OpenAICompatibleClient:
             "completion_tokens": _optional_int(usage.get("completion_tokens")),
             "total_tokens": _optional_int(usage.get("total_tokens")),
             "duration_seconds": duration,
+            "schema_enforcement": schema_enforcement,
+            "http_diagnostics": http_diagnostics,
         }
         try:
             content = json.loads(raw)
@@ -132,6 +165,7 @@ class OpenAICompatibleClient:
         try:
             with urlopen(request, timeout=timeout) as response:
                 raw = response.read().decode("utf-8", "replace")
+                diagnostics = _diagnostic_http_headers(response.headers)
         except HTTPError as error:
             detail = error.read().decode("utf-8", "replace").strip()
             raise ModelError(f"{method} {url} failed with HTTP {error.code}{': ' + detail if detail else ''}") from error
@@ -140,9 +174,13 @@ class OpenAICompatibleClient:
         except TimeoutError as error:
             raise ModelError(f"timed out contacting model server at {url}") from error
         try:
-            return json.loads(raw) if raw.strip() else {}
+            payload = json.loads(raw) if raw.strip() else {}
         except json.JSONDecodeError as error:
             raise ModelError(f"model server returned non-JSON data from {url}") from error
+        if diagnostics and isinstance(payload, dict):
+            payload = dict(payload)
+            payload["_hegelplayer_http"] = diagnostics
+        return payload
 
 
 class OMLXRuntime:
@@ -296,6 +334,20 @@ def _optional_int(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+def _diagnostic_http_headers(headers: Any) -> dict[str, str]:
+    """Retain a narrow, non-content-bearing header allowlist for diagnostics."""
+    retained: dict[str, str] = {}
+    exact = {
+        "warning", "x-request-id", "request-id", "openai-request-id",
+        "server-timing", "retry-after",
+    }
+    for raw_name, raw_value in headers.items():
+        name = str(raw_name).casefold()
+        if name in exact or name.startswith("x-ratelimit-") or name.startswith("x-omlx-"):
+            retained[name] = str(raw_value)
+    return retained
+
+
 def _make_validation_feedback(
     error: Exception,
     completion: ModelCompletion | None,
@@ -322,22 +374,30 @@ def _finish_reason(error: Exception, completion: ModelCompletion | None) -> str 
 
 
 def _completion_metadata(completion: ModelCompletion) -> dict[str, Any]:
-    return {
+    result = {
         "raw_response": completion.raw_content,
         "finish_reason": completion.finish_reason,
         "prompt_tokens": completion.prompt_tokens,
         "completion_tokens": completion.completion_tokens,
         "total_tokens": completion.total_tokens,
         "duration_seconds": completion.duration_seconds,
+        "schema_enforcement": completion.schema_enforcement,
     }
+    if completion.http_diagnostics:
+        result["http_diagnostics"] = dict(completion.http_diagnostics)
+    return result
 
 
 def _structured_error_metadata(error: StructuredModelError) -> dict[str, Any]:
-    return {
+    result = {
         "raw_response": error.raw_content,
         "finish_reason": error.finish_reason,
         "prompt_tokens": error.prompt_tokens,
         "completion_tokens": error.completion_tokens,
         "total_tokens": error.total_tokens,
         "duration_seconds": error.duration_seconds,
+        "schema_enforcement": error.schema_enforcement,
     }
+    if error.http_diagnostics:
+        result["http_diagnostics"] = dict(error.http_diagnostics)
+    return result

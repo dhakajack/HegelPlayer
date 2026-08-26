@@ -28,7 +28,7 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 
 Other feature switches and budgets live in `hegelplayer.toml`. In particular, `features.hypotheses`, `run.immediate_context_turns`, and `retrieval.use_annotations` allow hypothesis-free, context-window, and raw-lexical retrieval comparisons without code changes.
 
-Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
+Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. oMLX calls additionally use its native `structured_outputs` JSON-schema path: missing grammar support or schema-compilation failure is an HTTP error and cannot silently degrade to prompt-only JSON guidance. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table, except fields HegelPlayer owns for schema enforcement. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
 
 Run data is written under `runs/<run-id>/`:
 
@@ -52,7 +52,7 @@ hegel-report runs/<run-id>
 hegel-report runs/<run-id> --output /tmp/review.md
 ```
 
-`mechanics.md` is also generated automatically after every completed, maximum-turn, interrupted, or failed run. It interleaves raw game exchanges with annotation attempts, retrieval selection and complete selected turns, exact model contexts and responses, decision stages, repeat handling, hypothesis changes, checkpoints, command dispatch, lifecycle events, and a post-turn active-hypothesis snapshot. Known events render each relevant field once; only unhandled fields receive an additional-data block. Complete canonical event JSON is retained only for unknown or malformed event types. Missing stages are stated explicitly.
+`mechanics.md` is also generated automatically after every completed, maximum-turn, interrupted, or failed run. It interleaves raw game exchanges with annotation attempts, retrieval selection and complete selected turns, exact model contexts and responses, decision stages, repeat handling, hypothesis changes, checkpoints, command dispatch, lifecycle events, and a post-turn active-hypothesis snapshot. Model-call entries state the schema-enforcement path and show selected HTTP diagnostics only when present. HegelPlayer retains `Warning`, request-ID, server-timing, retry/rate-limit, and oMLX-specific diagnostic headers rather than copying routine or potentially sensitive headers into canonical events. Known events render each relevant field once; only unhandled fields receive an additional-data block. Complete canonical event JSON is retained only for unknown or malformed event types. Missing stages are stated explicitly.
 
 The chronicle is deterministic reporting, not reflection: it makes no model calls, contributes no behavioral memory, and can be deleted and regenerated from canonical artifacts. It also compares the canonical projection of each turn with `retrieval.sqlite` using a read-only connection. An active run can be reported as a point-in-time snapshot; its manifest status and final included event identify that it is incomplete.
 
@@ -65,7 +65,7 @@ They also distinguish adjacent repeats from recurrence anywhere in the run and r
 
 For each opening or command response, HegelPlayer appends the exact output, performs one sparse annotation call, indexes the completed turn for future retrieval, constructs immediate plus retrieved context, and invokes the selected decision mode. The final model proposal then passes through the optional user checkpoint before literal interpreter submission.
 
-Structured model calls are attempted up to `max_attempts` times (two by default for both annotation and decision roles). Every failed attempt retains the raw response, parse/schema error, finish reason, token usage, duration, configured output allowance, and effective output allowance when the server supplied them. A retry receives the exact validator error and rejected response in a separate application-controlled field, so it can correct the failure instead of repeating an identical request. The rejected response remains explicitly untrusted diagnostic data. When an attempt ends because of `finish_reason: length`, only its next bounded attempt receives twice the configured output allowance; ordinary calls and non-length retries keep the configured limit. If all annotation attempts fail, the run records an explicit degraded annotation with empty derived fields and continues from the authoritative raw game text. Exhausted primary decision failures still stop the run because there is no validated command that is safe to submit.
+Structured model calls are attempted up to `max_attempts` times (two by default for both annotation and decision roles). Every failed attempt retains the raw response, parse/schema error, finish reason, token usage, duration, configured output allowance, effective output allowance, and declared enforcement path when the server supplied them. For the oMLX backend, every call requires native grammar-constrained JSON Schema; an enforcement warning is treated as an error even though the native endpoint should fail earlier. A retry receives the exact validator error and rejected response in a separate application-controlled field, so it can correct the failure instead of repeating an identical request. The rejected response remains explicitly untrusted diagnostic data. When an attempt ends because of `finish_reason: length`, only its next bounded attempt receives twice the configured output allowance; ordinary calls and non-length retries keep the configured limit. If all annotation attempts fail, the run records an explicit degraded annotation with empty derived fields and continues from the authoritative raw game text. Exhausted primary decision failures still stop the run because there is no validated command that is safe to submit.
 
 Each validated decision stage is also printed as soon as it completes. One-shot and proposal/thesis stages show intent, evidence, expected consequence, and proposed interpreter input. Critic/antithesis stages show verdict, identified risk, evidence, and recommendation. Synthesis shows its choice and rationale followed by the complete final decision. This live trace appears before the comment/override checkpoint so the user can respond to the model's current understanding.
 
@@ -148,8 +148,16 @@ The implementation uses the Python standard library and `unittest`. External run
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 -m compileall -q src tests
+python3 -m compileall -q src tests scripts
 git diff --check
 ```
 
 The fake-model/fake-interpreter suite exercises complete runs without requiring a server. A real Lost Pig transport smoke requires permission to access the host tmux socket. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.
+
+To replay a retained failed one-shot context across the structured-output ablations used during development:
+
+```sh
+.venv/bin/python -u scripts/benchmark_decision_ablation.py RUN_DIRECTORY --event-id EVENT_ID --trials 10
+```
+
+The utility loads the configured model once, uses matched explicit seeds across variants, prints per-trial progress and a final JSON summary, and unloads the model. `--variant native_full` restricts a longer reliability sample to one contract.
