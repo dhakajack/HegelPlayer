@@ -15,7 +15,7 @@ from typing import Any, Mapping
 from hegelplayer.config import GenerationConfig, load_config
 from hegelplayer.model import ModelError, OMLXRuntime, OpenAICompatibleClient, StructuredModelError
 from hegelplayer.schemas import DECISION_SCHEMA, SchemaError, validate
-from hegelplayer.store import RunStore
+from hegelplayer.store import RunStore, atomic_write_text
 
 
 def _arguments() -> argparse.Namespace:
@@ -26,6 +26,8 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--trials", type=int, default=10)
     parser.add_argument("--seed-start", type=int, default=1101)
     parser.add_argument("--variant", action="append", default=[], help="run only this named variant; repeatable")
+    parser.add_argument("--output", type=Path, default=None, help="write complete JSON results atomically")
+    parser.add_argument("--progress-every", type=int, default=1)
     return parser.parse_args()
 
 
@@ -80,6 +82,8 @@ def main() -> None:
     args = _arguments()
     if args.trials < 1:
         raise SystemExit("--trials must be positive")
+    if args.progress_every < 1:
+        raise SystemExit("--progress-every must be positive")
     config = load_config(args.config)
     run_directory = args.run_directory.resolve()
     store = RunStore(run_directory)
@@ -153,6 +157,8 @@ def main() -> None:
                         "input": completion.content.get("input"),
                         "hypothesis_operation_count": len(completion.content.get("hypothesis_operations", [])),
                     })
+                    if completion.http_diagnostics:
+                        trial["http_diagnostics"] = dict(completion.http_diagnostics)
                 except (ModelError, SchemaError, OSError, ValueError) as error:
                     trial.update({"status": "failed", "error_type": type(error).__name__, "error": str(error)})
                     if completion is not None:
@@ -163,6 +169,8 @@ def main() -> None:
                             "duration_seconds": round(completion.duration_seconds, 3),
                             "raw_response": completion.raw_content,
                         })
+                        if completion.http_diagnostics:
+                            trial["http_diagnostics"] = dict(completion.http_diagnostics)
                     elif isinstance(error, StructuredModelError):
                         trial.update({
                             "finish_reason": error.finish_reason,
@@ -171,12 +179,15 @@ def main() -> None:
                             "duration_seconds": error.duration_seconds,
                             "raw_response": error.raw_content,
                         })
+                        if error.http_diagnostics:
+                            trial["http_diagnostics"] = dict(error.http_diagnostics)
                 trials.append(trial)
-                print(
-                    f"  {name} seed={seed}: {trial['status']} "
-                    f"finish={trial.get('finish_reason')} completion={trial.get('completion_tokens')}",
-                    flush=True,
-                )
+                if trial["status"] != "valid" or (offset + 1) % args.progress_every == 0:
+                    print(
+                        f"  {name} {offset + 1}/{args.trials} seed={seed}: {trial['status']} "
+                        f"finish={trial.get('finish_reason')} completion={trial.get('completion_tokens')}",
+                        flush=True,
+                    )
             failures = [trial for trial in trials if trial["status"] != "valid"]
             results[name] = {
                 "native_schema_enforcement": native,
@@ -189,6 +200,13 @@ def main() -> None:
                 "mean_completion_tokens": _mean([trial.get("completion_tokens") for trial in trials]),
                 "mean_duration_seconds": _mean([trial.get("duration_seconds") for trial in trials]),
                 "commands": dict(Counter(json.dumps(trial.get("input"), sort_keys=True) for trial in trials if trial.get("input"))),
+                "responses_with_http_diagnostics": sum(bool(trial.get("http_diagnostics")) for trial in trials),
+                "warning_headers": [
+                    trial["http_diagnostics"]["warning"]
+                    for trial in trials
+                    if isinstance(trial.get("http_diagnostics"), Mapping)
+                    and "warning" in trial["http_diagnostics"]
+                ],
                 "trial_details": trials,
             }
     finally:
@@ -203,8 +221,19 @@ def main() -> None:
         "seed_start": args.seed_start,
         "results": results,
     }
-    print("ABLATION JSON FOLLOWS", flush=True)
-    json.dump(summary, sys.stdout, indent=2, sort_keys=True)
+    rendered = json.dumps(summary, indent=2, sort_keys=True) + "\n"
+    if args.output is not None:
+        output = args.output.resolve()
+        atomic_write_text(output, rendered)
+        print(f"Complete JSON written to {output}", flush=True)
+        display = deepcopy(summary)
+        for result in display["results"].values():
+            result.pop("trial_details", None)
+        print("ABLATION SUMMARY FOLLOWS", flush=True)
+        json.dump(display, sys.stdout, indent=2, sort_keys=True)
+    else:
+        print("ABLATION JSON FOLLOWS", flush=True)
+        sys.stdout.write(rendered)
     print()
 
 
