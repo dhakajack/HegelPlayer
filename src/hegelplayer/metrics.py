@@ -52,6 +52,8 @@ def derive_metrics(
         str(event.get("data", {}).get("verdict")) for event in adjudications
     )
     repair_failures = [event for event in events if event.get("type") == "repeat_repair_failed"]
+    role_fallbacks = [event for event in events if event.get("type") == "model_role_fallback_used"]
+    fallback_roles = Counter(str(event.get("data", {}).get("role")) for event in role_fallbacks)
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
@@ -79,6 +81,12 @@ def derive_metrics(
         "degraded_annotations": sum(event.get("type") == "annotation_degraded" for event in events),
         "degraded_hypothesis_maintenance": sum(
             event.get("type") == "hypothesis_maintenance_degraded" for event in events
+        ),
+        "model_role_fallbacks": len(role_fallbacks),
+        "model_role_fallbacks_by_role": dict(sorted(fallback_roles.items())),
+        "deterministic_decision_fallbacks": sum(
+            event.get("data", {}).get("fallback_source") == "deterministic_interaction_input"
+            for event in role_fallbacks
         ),
         "reported_total_tokens": tokens,
         "model_latency_seconds": round(latency, 6),

@@ -361,6 +361,14 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Hypothesis maintenance degraded after {_inline(data.get('error_type'))}: "
             f"{_inline(data.get('error'))}. Command selection continued.", "",
         ])
+    elif event_type == "model_role_fallback_used":
+        consumed.update({"role", "error_type", "error", "fallback_source", "fallback"})
+        lines.extend([
+            f"Model role {_inline(data.get('role'))} exhausted its structured attempts after "
+            f"{_inline(data.get('error_type'))}: {_inline(data.get('error'))}.",
+            f"Run continued using {_inline(data.get('fallback_source'))}.", "",
+        ])
+        lines.extend(_details("Complete fallback value", data.get("fallback")))
     elif event_type == "repeat_command_forbidden":
         consumed.update(data)
         lines.extend([

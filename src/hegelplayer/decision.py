@@ -57,6 +57,36 @@ class _BaseDecisionEngine(DecisionEngine):
     def _call(self, role: str, data: Mapping[str, Any], schema: Mapping[str, Any], turn_id: int, decision_id: str) -> dict[str, Any]:
         return self.roles.call(role, data, schema, self.generation, turn_id=turn_id, decision_id=decision_id)
 
+    def _call_or_fallback(
+        self,
+        role: str,
+        data: Mapping[str, Any],
+        schema: Mapping[str, Any],
+        fallback: Mapping[str, Any],
+        *,
+        fallback_source: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> dict[str, Any]:
+        try:
+            return self._call(role, data, schema, turn_id, decision_id)
+        except (ModelError, SchemaError, OSError, ValueError) as error:
+            event_data = {
+                "role": role,
+                "error_type": type(error).__name__,
+                "error": str(error),
+                "fallback_source": fallback_source,
+                "fallback": dict(fallback),
+            }
+            self.store.append_event(
+                "model_role_fallback_used",
+                event_data,
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            self.observer(decision_id, "role-fallback", event_data)
+            return dict(fallback)
+
     def _assess(
         self,
         decision: Mapping[str, Any],
@@ -261,7 +291,7 @@ class _BaseDecisionEngine(DecisionEngine):
     ) -> dict[str, Any] | None:
         try:
             return self._call(role, data, schema, turn_id, decision_id)
-        except (ModelError, SchemaError) as error:
+        except (ModelError, SchemaError, OSError, ValueError) as error:
             event_data = {
                 "stage": stage,
                 "error_type": type(error).__name__,
@@ -470,7 +500,15 @@ class OneShotEngine(_BaseDecisionEngine):
     mode = "one_shot"
 
     def decide(self, context: Mapping[str, Any], *, turn_id: int, decision_id: str) -> DecisionTrace:
-        decision = self._call("one-shot", context, DECISION_SCHEMA, turn_id, decision_id)
+        decision = self._call_or_fallback(
+            "one-shot",
+            context,
+            DECISION_SCHEMA,
+            _deterministic_decision(context),
+            fallback_source="deterministic_interaction_input",
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
         self.observer(decision_id, "one-shot", decision)
         assessment = self._assess(decision, stage="one-shot", turn_id=turn_id, decision_id=decision_id)
         records: list[Mapping[str, Any]] = [decision]
@@ -511,12 +549,31 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
     mode = "critique_revise"
 
     def decide(self, context: Mapping[str, Any], *, turn_id: int, decision_id: str) -> DecisionTrace:
-        proposal = self._call("proposal", context, DECISION_SCHEMA, turn_id, decision_id)
+        proposal = self._call_or_fallback(
+            "proposal",
+            context,
+            DECISION_SCHEMA,
+            _deterministic_decision(context),
+            fallback_source="deterministic_interaction_input",
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
         self.store.append_event("player_proposal", {"mode": self.mode, "decision": proposal, "final": False}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "proposal", proposal)
         proposal_assessment = self._assess(proposal, stage="proposal", turn_id=turn_id, decision_id=decision_id)
         revision_input = {"context": context, "proposal": proposal, "repeat_assessment": proposal_assessment.as_dict()}
-        revision = self._call("revision", revision_input, REVISION_SCHEMA, turn_id, decision_id)
+        revision = self._call_or_fallback(
+            "revision",
+            revision_input,
+            REVISION_SCHEMA,
+            {
+                "critique": _fallback_critique("Revision role exhausted; retaining the validated proposal."),
+                "final_decision": dict(proposal),
+            },
+            fallback_source="validated_proposal",
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
         self.store.append_event("critique", {"critique": revision["critique"]}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "critic", revision["critique"])
         final = revision["final_decision"]
@@ -568,16 +625,26 @@ class FullHegelEngine(_BaseDecisionEngine):
     mode = "full_hegel"
 
     def decide(self, context: Mapping[str, Any], *, turn_id: int, decision_id: str) -> DecisionTrace:
-        thesis = self._call("thesis", context, DECISION_SCHEMA, turn_id, decision_id)
+        thesis = self._call_or_fallback(
+            "thesis",
+            context,
+            DECISION_SCHEMA,
+            _deterministic_decision(context),
+            fallback_source="deterministic_interaction_input",
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
         self.store.append_event("thesis", {"decision": thesis}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "thesis", thesis)
         thesis_assessment = self._assess(thesis, stage="thesis", turn_id=turn_id, decision_id=decision_id)
-        antithesis = self._call(
+        antithesis = self._call_or_fallback(
             "antithesis",
             {"context": context, "thesis": thesis, "repeat_assessment": thesis_assessment.as_dict()},
             CRITIQUE_SCHEMA,
-            turn_id,
-            decision_id,
+            _fallback_critique("Antithesis role exhausted; no validated criticism is available."),
+            fallback_source="retain_validated_thesis",
+            turn_id=turn_id,
+            decision_id=decision_id,
         )
         self.store.append_event("antithesis", {"critique": antithesis}, turn_id=turn_id, decision_id=decision_id)
         self.observer(decision_id, "antithesis", antithesis)
@@ -587,12 +654,18 @@ class FullHegelEngine(_BaseDecisionEngine):
             "antithesis": antithesis,
             "repeat_assessment": thesis_assessment.as_dict(),
         }
-        synthesis = self._call(
+        synthesis = self._call_or_fallback(
             "synthesis",
             synthesis_input,
             SYNTHESIS_SCHEMA,
-            turn_id,
-            decision_id,
+            {
+                "choice": "retain",
+                "rationale": "Synthesis role exhausted; retaining the validated thesis.",
+                "final_decision": dict(thesis),
+            },
+            fallback_source="validated_thesis",
+            turn_id=turn_id,
+            decision_id=decision_id,
         )
         self.observer(decision_id, "synthesis", synthesis)
         final = synthesis["final_decision"]
@@ -648,6 +721,53 @@ def _adjudication_evidence_timing(
     if any(turn_id > latest_turn_id for turn_id in evidence_ids):
         timing.append("later_turn")
     return timing
+
+
+def _deterministic_decision(context: Mapping[str, Any]) -> dict[str, Any]:
+    current = context.get("current_turn")
+    annotation = current.get("annotation") if isinstance(current, Mapping) else None
+    interaction_mode = annotation.get("interaction_mode") if isinstance(annotation, Mapping) else None
+    choices = {
+        "yes_no": (
+            {"kind": "line", "text": "no"},
+            "Decline the pending confirmation conservatively.",
+            "The game will cancel the pending action or report that the response is invalid.",
+        ),
+        "menu": (
+            {"kind": "line", "text": "1"},
+            "Select the first offered menu entry.",
+            "The game will select the first entry or report that the input is invalid.",
+        ),
+        "continue": (
+            {"kind": "key", "text": "SPACE"},
+            "Advance the pending continuation.",
+            "The game will display the next pending passage or prompt.",
+        ),
+    }
+    proposed, intent, consequence = choices.get(
+        str(interaction_mode),
+        (
+            {"kind": "line", "text": "look"},
+            "Recover orientation after model-role exhaustion.",
+            "The game will describe the current situation or report that looking is unavailable.",
+        ),
+    )
+    return {
+        "intent": intent,
+        "evidence": [],
+        "expected_consequence": consequence,
+        "repeat_justification": None,
+        "input": proposed,
+    }
+
+
+def _fallback_critique(reason: str) -> dict[str, Any]:
+    return {
+        "verdict": "keep",
+        "identified_risk": reason,
+        "evidence": [],
+        "recommended_change": None,
+    }
 
 
 def create_engine(
@@ -753,6 +873,18 @@ def format_decision_stage(decision_id: str, stage: str, payload: Mapping[str, An
                 f"Reason: {payload['reason']}",
             ]
         )
+    elif stage == "role-fallback":
+        fallback = payload.get("fallback")
+        decision = fallback.get("final_decision", fallback) if isinstance(fallback, Mapping) else None
+        lines.extend(
+            [
+                f"WARNING: {payload.get('role')} exhausted its structured attempts.",
+                f"Error: {payload.get('error_type')}: {payload.get('error')}",
+                f"Continuing with: {payload.get('fallback_source')}",
+            ]
+        )
+        if isinstance(decision, Mapping) and isinstance(decision.get("input"), Mapping):
+            lines.extend(["Fallback decision:", *_format_decision(decision, indent="  ")])
     else:
         lines.extend(_format_decision(payload))
     return "\n".join(lines)

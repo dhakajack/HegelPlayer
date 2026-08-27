@@ -188,6 +188,17 @@ class HypothesisRoles(FakeRoles):
         raise AssertionError(role)
 
 
+class ExhaustedDecisionRoles(FakeRoles):
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "one-shot":
+            self.calls.append(role)
+            raise ModelError("one-shot attempts exhausted")
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
+
+
 class RunnerTests(unittest.TestCase):
     def _config(self):
         return AppConfig(run=RunConfig(max_turns=5, human_checkpoint=False), model=ModelConfig(model_id="test", managed=False))
@@ -262,6 +273,26 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual("terminal", runner.run(story))
             self.assertIn("hypothesis_maintenance_degraded", [event["type"] for event in store.events()])
             self.assertEqual(1, derive_metrics(store)["degraded_hypothesis_maintenance"])
+
+    def test_exhausted_primary_decision_continues_and_dispatches_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            displayed = []
+            session = FakeSession()
+            runner = GameRunner(
+                config=self._config(), store=store, session=session,
+                roles=ExhaustedDecisionRoles(), checkpoint=ConsoleCheckpoint(False),
+                runtime=None, output_function=displayed.append,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(["look"], [item.text for item in session.inputs])
+            self.assertEqual(1, derive_metrics(store)["deterministic_decision_fallbacks"])
+            mechanics = store.mechanics_path.read_text(encoding="utf-8")
+            self.assertIn("Run continued using deterministic_interaction_input", mechanics)
+            self.assertTrue(any("one-shot exhausted its structured attempts" in item for item in displayed))
 
     def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
