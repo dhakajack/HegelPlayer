@@ -236,10 +236,12 @@ REPEAT_ADJUDICATION_SCHEMA = strict_schema(
     ),
 )
 
+# Legacy contracts remain importable so existing run snapshots and older tests/tools
+# can still identify them. New repair calls use the replacement-only contract below.
 REPEAT_RESOLUTION = {
     "type": "string",
     "enum": ["replace", "justify"],
-    "description": "Replace the rejected command, or retain it with a valid post-execution-or-later-evidence justification.",
+    "description": "Legacy repeat-repair resolution.",
 }
 REPEAT_DECISION_SCHEMA = strict_schema(
     "decision_repeat_repair_v1",
@@ -272,21 +274,26 @@ REPEAT_SYNTHESIS_SCHEMA = strict_schema(
     ),
 )
 
+REPLACEMENT_DECISION_SCHEMA = strict_schema(
+    "replacement_decision_v1",
+    DECISION_OBJECT,
+)
+
 
 _ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
     "annotation": (ANNOTATION_SCHEMA,),
     "hypothesis-maintenance": (HYPOTHESIS_MAINTENANCE_SCHEMA,),
     "repeat-adjudicator": (REPEAT_ADJUDICATION_SCHEMA,),
     "one-shot": (DECISION_SCHEMA,),
-    "one-shot-repair": (REPEAT_DECISION_SCHEMA,),
+    "one-shot-repair": (REPLACEMENT_DECISION_SCHEMA,),
     "proposal": (DECISION_SCHEMA,),
     "critique": (CRITIQUE_SCHEMA,),
     "revision": (REVISION_SCHEMA,),
-    "revision-repair": (REPEAT_REVISION_SCHEMA,),
+    "revision-repair": (REPLACEMENT_DECISION_SCHEMA,),
     "thesis": (DECISION_SCHEMA,),
     "antithesis": (CRITIQUE_SCHEMA,),
     "synthesis": (SYNTHESIS_SCHEMA,),
-    "synthesis-repair": (REPEAT_SYNTHESIS_SCHEMA,),
+    "synthesis-repair": (REPLACEMENT_DECISION_SCHEMA,),
 }
 
 
@@ -311,6 +318,8 @@ def validate(
         "synthesis_repeat_repair_v1",
     }:
         _validate_repeat_repair_semantics(value, context)
+    elif name == "replacement_decision_v1":
+        _validate_replacement_decision_semantics(value, context)
     elif name == "repeat_adjudication_v1":
         _validate_repeat_adjudication_semantics(value, context)
     elif name == "hypothesis_maintenance_v1":
@@ -460,6 +469,30 @@ def _validate_repeat_repair_semantics(
         raise SchemaError(
             "$.final_decision.evidence must cite the matching execution's post-command output or a supplied later turn"
         )
+
+
+def _validate_replacement_decision_semantics(
+    response: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+) -> None:
+    if context is None:
+        raise SchemaError("replacement validation requires supplied application control")
+    control = context.get("application_control")
+    if not isinstance(control, Mapping) or control.get("required_action") != "choose_replacement":
+        raise SchemaError("replacement input is missing trusted choose_replacement control")
+    if response.get("repeat_justification") is not None:
+        raise SchemaError("$.repeat_justification must be null for a replacement command")
+    candidate = _normalized_input(response)
+    for item in control.get("forbidden_inputs", []):
+        if not isinstance(item, Mapping):
+            continue
+        forbidden = normalize_input(
+            str(item.get("kind") or ""),
+            str(item.get("normalized_text") or ""),
+        )
+        if candidate == forbidden:
+            identifier = str(item.get("id") or "<unknown>")
+            raise SchemaError(f"$.input matches forbidden input {identifier}; choose a different input")
 
 
 def _normalized_input(decision: Mapping[str, Any]) -> tuple[str, str]:

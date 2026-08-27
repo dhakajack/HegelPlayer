@@ -114,7 +114,10 @@ def derive_metrics(
             for event in repair_failures
         ),
         "repeat_repair_failures_forbidden_input": sum(
-            "matches a command forbidden for this turn" in str(event.get("data", {}).get("error", ""))
+            (
+                "matches a command forbidden for this turn" in str(event.get("data", {}).get("error", ""))
+                or "matches forbidden input" in str(event.get("data", {}).get("error", ""))
+            )
             for event in repair_failures
         ),
         "repeat_adjudications": len(adjudications),

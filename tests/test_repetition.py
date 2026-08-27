@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -203,8 +204,8 @@ class RepetitionTests(unittest.TestCase):
             "one_shot": (
                 {"one-shot": [
                     repeat,
-                    {"resolution": "replace", "final_decision": repeated_replacement},
-                    {"resolution": "replace", "final_decision": replacement},
+                    repeated_replacement,
+                    replacement,
                 ]},
                 ["one-shot", "repeat-adjudicator", "one-shot-repair", "repeat-adjudicator", "one-shot-repair"],
             ),
@@ -213,8 +214,8 @@ class RepetitionTests(unittest.TestCase):
                     "proposal": [repeat],
                     "revision": [
                         {"critique": CRITIQUE, "final_decision": repeat},
-                        {"resolution": "replace", "critique": CRITIQUE, "final_decision": repeated_replacement},
-                        {"resolution": "replace", "critique": CRITIQUE, "final_decision": replacement},
+                        repeated_replacement,
+                        replacement,
                     ],
                 },
                 ["proposal", "revision", "repeat-adjudicator", "revision-repair", "repeat-adjudicator", "revision-repair"],
@@ -225,8 +226,8 @@ class RepetitionTests(unittest.TestCase):
                     "antithesis": [CRITIQUE],
                     "synthesis": [
                         {"choice": "retain", "rationale": "Try it.", "final_decision": repeat},
-                        {"resolution": "replace", "choice": "new", "rationale": "Try north.", "final_decision": repeated_replacement},
-                        {"resolution": "replace", "choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
+                        repeated_replacement,
+                        replacement,
                     ],
                 },
                 ["thesis", "antithesis", "synthesis", "repeat-adjudicator", "synthesis-repair", "repeat-adjudicator", "synthesis-repair"],
@@ -256,8 +257,11 @@ class RepetitionTests(unittest.TestCase):
                 self.assertNotIn("repeat_repair_exhausted", event_types)
                 forbidden = [event for event in store.events() if event["type"] == "repeat_command_forbidden"]
                 self.assertEqual(["look", "north"], [event["data"]["input"]["text"] for event in forbidden])
-                repair_calls = [data for role, data in roles.calls if "repeat_repair" in data]
-                self.assertEqual("look", repair_calls[1]["repeat_repair"]["forbidden_commands"][0]["input"]["text"])
+                repair_calls = [data for role, data in roles.calls if "application_control" in data]
+                self.assertEqual(
+                    "look",
+                    repair_calls[1]["application_control"]["forbidden_inputs"][0]["normalized_text"],
+                )
                 if mode == "critique_revise":
                     revision_data = next(data for role, data in roles.calls if role == "revision")
                     self.assertTrue(revision_data["repeat_assessment"]["repeated"])
@@ -271,7 +275,7 @@ class RepetitionTests(unittest.TestCase):
             add_turn(store, 0, "look", "A plain room.")
             repeated = decision("look")
             roles = ScriptedRoles({
-                "one-shot": [repeated, {"resolution": "justify", "final_decision": repeated}]
+                "one-shot": [repeated, repeated]
             })
             stages = []
             trace = create_engine(
@@ -333,9 +337,9 @@ class RepetitionTests(unittest.TestCase):
             roles = ScriptedRoles({
                 "one-shot": [
                     decision("look"),
-                    {"resolution": "replace", "final_decision": decision("north")},
-                    {"resolution": "replace", "final_decision": decision("look")},
-                    {"resolution": "replace", "final_decision": decision("south")},
+                    decision("north"),
+                    decision("look"),
+                    decision("south"),
                 ]
             })
             trace = create_engine("one_shot", roles, GenerationConfig(), store).decide(
@@ -344,10 +348,10 @@ class RepetitionTests(unittest.TestCase):
             self.assertEqual("south", trace.final_decision["input"]["text"])
             event_types = [event["type"] for event in store.events()]
             self.assertIn("repeat_forbidden_proposal_rejected", event_types)
-            final_repair = roles.calls[-1][1]["repeat_repair"]
+            final_repair = roles.calls[-1][1]["application_control"]
             self.assertEqual(
                 {"look", "north"},
-                {item["input"]["text"] for item in final_repair["forbidden_commands"]},
+                {item["normalized_text"] for item in final_repair["forbidden_inputs"]},
             )
 
     def test_repeat_repair_references_latest_turn_already_in_context(self) -> None:
@@ -356,17 +360,34 @@ class RepetitionTests(unittest.TestCase):
             add_turn(store, 0, "look", "A plain room.")
             repeated = decision("look")
             roles = ScriptedRoles({
-                "one-shot": [repeated, {"resolution": "replace", "final_decision": decision("north")}]
+                "one-shot": [repeated, decision("north")]
             })
             current = store.turns()[0].as_context()
             create_engine("one_shot", roles, GenerationConfig(), store).decide(
-                {"current_turn": current}, turn_id=0, decision_id="D0000"
+                {
+                    "current_turn": current,
+                    "immediate_history": [current],
+                    "retrieved_history": [current],
+                    "previous_decision": repeated,
+                    "recent_repeat_rejections": [{"input": {"kind": "line", "text": "look"}}],
+                },
+                turn_id=0,
+                decision_id="D0000",
             )
-            repair_input = next(data for role, data in roles.calls if "repeat_repair" in data)
-            assessment = repair_input["repeat_repair"]["assessment"]
-            self.assertEqual("context.current_turn", assessment["latest_attempt_reference"])
-            self.assertNotIn("latest_attempt", assessment)
-            self.assertEqual("A plain room.", repair_input["context"]["current_turn"]["output"])
+            repair_input = next(data for role, data in roles.calls if "application_control" in data)
+            self.assertEqual(
+                "look",
+                repair_input["application_control"]["forbidden_inputs"][0]["normalized_text"],
+            )
+            redacted = repair_input["untrusted_game_context"]["current_turn"]
+            self.assertEqual("F1", redacted["command_ref"])
+            self.assertNotIn("command", redacted)
+            self.assertEqual("A plain room.", redacted["output"])
+            self.assertEqual("F1", repair_input["untrusted_game_context"]["immediate_history"][0]["command_ref"])
+            self.assertEqual("F1", repair_input["untrusted_game_context"]["retrieved_history"][0]["command_ref"])
+            self.assertNotIn("previous_decision", repair_input["untrusted_game_context"])
+            self.assertNotIn("recent_repeat_rejections", repair_input["untrusted_game_context"])
+            self.assertEqual(1, json.dumps(repair_input).count('"look"'))
 
     def test_justified_repeat_is_accepted_without_repair(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -444,7 +465,7 @@ class RepetitionTests(unittest.TestCase):
                 roles = ScriptedRoles({
                     "one-shot": [
                         decision("examine plaque"),
-                        {"resolution": "replace", "final_decision": decision("north")},
+                        decision("north"),
                     ],
                     "repeat-adjudicator": [{
                         "verdict": "unjustified",
@@ -482,9 +503,7 @@ class RepetitionTests(unittest.TestCase):
                     "repeat-adjudicator": [adjudication],
                 }
                 if verdict != "justified":
-                    responses["one-shot"].append(
-                        {"resolution": "replace", "final_decision": decision("south")}
-                    )
+                    responses["one-shot"].append(decision("south"))
                 roles = ScriptedRoles(responses)
                 context = {
                     "current_turn": store.turns()[1].as_context(),
@@ -514,7 +533,7 @@ class RepetitionTests(unittest.TestCase):
             roles = ScriptedRoles({
                 "one-shot": [
                     decision("look"),
-                    {"resolution": "replace", "final_decision": decision("north")},
+                    decision("north"),
                 ],
                 "repeat-adjudicator": [SchemaError("invalid adjudication")],
             })

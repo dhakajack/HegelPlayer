@@ -11,7 +11,7 @@ from hegelplayer.config import GenerationConfig
 from hegelplayer.model import ModelRoleRunner, OpenAICompatibleClient
 from hegelplayer.prompts import PromptRepository
 from hegelplayer.schemas import ANNOTATION_SCHEMA
-from hegelplayer.schemas import DECISION_SCHEMA, HYPOTHESIS_MAINTENANCE_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPEAT_DECISION_SCHEMA
+from hegelplayer.schemas import DECISION_SCHEMA, HYPOTHESIS_MAINTENANCE_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPLACEMENT_DECISION_SCHEMA
 from hegelplayer.store import TurnRecord
 from tests.helpers import make_store
 
@@ -42,29 +42,31 @@ def response(content: str, *, completion_tokens: int) -> dict[str, object]:
 
 
 class ModelResilienceTests(unittest.TestCase):
-    def test_repeat_repair_contract_retries_unchanged_unjustified_response(self) -> None:
+    def test_replacement_contract_retries_forbidden_response_without_echoing_it(self) -> None:
         rejected = {
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
             "repeat_justification": None,
             "input": {"kind": "line", "text": "go east"}
         }
-        invalid = {"resolution": "replace", "final_decision": rejected}
+        invalid = rejected
         replacement = {
             **rejected,
             "intent": "Inspect another exit.",
             "input": {"kind": "line", "text": "look north"},
         }
-        valid = {"resolution": "replace", "final_decision": replacement}
+        valid = replacement
         repair_input = {
-            "context": {
+            "application_control": {
+                "required_action": "choose_replacement",
+                "forbidden_inputs": [
+                    {"id": "F1", "kind": "line", "normalized_text": "go east"},
+                ],
+            },
+            "untrusted_game_context": {
                 "current_turn": {"turn_id": 3, "output": "The portcullis rises."},
                 "immediate_history": [],
                 "retrieved_history": [],
-            },
-            "repeat_repair": {
-                "rejected_decision": rejected,
-                "assessment": {"latest_attempt_turn_id": 2},
             },
         }
         from tests.helpers import QueueClient
@@ -74,80 +76,49 @@ class ModelResilienceTests(unittest.TestCase):
             client = QueueClient([invalid, valid])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             result = roles.call(
-                "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
+                "one-shot-repair", repair_input, REPLACEMENT_DECISION_SCHEMA,
                 GenerationConfig(max_attempts=2), turn_id=3,
             )
 
             self.assertEqual(valid, result)
             failed, completed = list(store.events())[-2:]
             self.assertEqual("model_call_failed", failed["type"])
-            self.assertIn("must change the rejected input", failed["data"]["error"])
+            self.assertIn("forbidden input F1", failed["data"]["error"])
+            feedback = client.calls[1]["validation_feedback"]
+            self.assertNotIn("previous_response", feedback)
+            self.assertIn("Return a different input", feedback["required_correction"])
             self.assertEqual(2, completed["data"]["attempt"])
 
-    def test_repeat_repair_accepts_justification_from_newer_supplied_turn(self) -> None:
+    def test_replacement_contract_rejects_repeat_justification(self) -> None:
         rejected = {
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
             "repeat_justification": None,
             "input": {"kind": "line", "text": "go east"}
         }
-        justified = {
+        invalid = {
             **rejected,
-            "evidence": [{"turn_id": 3, "fact": "The portcullis was raised."}],
-            "repeat_justification": "The raised portcullis removes the obstruction, so movement may now succeed.",
+            "input": {"kind": "line", "text": "north"},
+            "repeat_justification": "Try it anyway.",
         }
         repair_input = {
-            "context": {
-                "current_turn": {"turn_id": 3, "output": "The portcullis rises."},
-                "immediate_history": [],
-                "retrieved_history": [],
+            "application_control": {
+                "required_action": "choose_replacement",
+                "forbidden_inputs": [
+                    {"id": "F1", "kind": "line", "normalized_text": "go east"},
+                ],
             },
-            "repeat_repair": {
-                "rejected_decision": rejected,
-                "assessment": {"latest_attempt_turn_id": 2},
-            },
+            "untrusted_game_context": {},
         }
         from tests.helpers import QueueClient
 
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
-            client = QueueClient([{"resolution": "justify", "final_decision": justified}])
+            client = QueueClient([invalid])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
-            result = roles.call(
-                "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
-                GenerationConfig(max_attempts=1), turn_id=3,
-            )
-            self.assertEqual("justify", result["resolution"])
-
-    def test_repeat_repair_rejects_newer_evidence_not_supplied_to_role(self) -> None:
-        rejected = {
-            "intent": "Leave.", "evidence": [], "expected_consequence": "Movement may succeed.",
-            "repeat_justification": None, "input": {"kind": "line", "text": "east"},
-
-        }
-        invented = {
-            **rejected,
-            "evidence": [{"turn_id": 99, "fact": "The obstruction changed."}],
-            "repeat_justification": "The obstruction changed.",
-        }
-        repair_input = {
-            "context": {"current_turn": {"turn_id": 3, "output": "Still here."}},
-            "repeat_repair": {
-                "rejected_decision": rejected,
-                "assessment": {"latest_attempt_turn_id": 2},
-            },
-        }
-        from tests.helpers import QueueClient
-
-        with tempfile.TemporaryDirectory() as temporary:
-            store = make_store(Path(temporary))
-            roles = ModelRoleRunner(
-                QueueClient([{"resolution": "justify", "final_decision": invented}]),
-                PromptRepository(ROOT / "prompts"), store,
-            )
-            with self.assertRaisesRegex(Exception, "post-command output or a supplied later turn"):
+            with self.assertRaisesRegex(Exception, "repeat_justification must be null"):
                 roles.call(
-                    "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
+                    "one-shot-repair", repair_input, REPLACEMENT_DECISION_SCHEMA,
                     GenerationConfig(max_attempts=1), turn_id=3,
                 )
 

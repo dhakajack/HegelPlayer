@@ -99,7 +99,7 @@ class RepeatingRoles(FakeRoles):
                 "reason": "No relevant changed circumstance is supplied.",
             }
         if role == "one-shot-repair":
-            return {"resolution": "justify", "final_decision": dict(DECISION)}
+            return dict(DECISION)
         if role == "one-shot":
             return dict(DECISION)
         raise AssertionError(role)
@@ -467,7 +467,7 @@ class RunnerTests(unittest.TestCase):
                     [schema["name"] for schema in manifest["prompts"]["hypothesis-maintenance"]["schemas"]],
                 )
                 self.assertEqual(
-                    ["decision_repeat_repair_v1"],
+                    ["replacement_decision_v1"],
                     [schema["name"] for schema in manifest["prompts"]["one-shot-repair"]["schemas"]],
                 )
                 self.assertEqual(

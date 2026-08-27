@@ -9,10 +9,8 @@ from hegelplayer.schemas import (
     ANNOTATION_SCHEMA,
     DECISION_SCHEMA,
     HYPOTHESIS_MAINTENANCE_SCHEMA,
-    REPEAT_DECISION_SCHEMA,
     REPEAT_ADJUDICATION_SCHEMA,
-    REPEAT_REVISION_SCHEMA,
-    REPEAT_SYNTHESIS_SCHEMA,
+    REPLACEMENT_DECISION_SCHEMA,
     REVISION_SCHEMA,
     SYNTHESIS_SCHEMA,
     SchemaError,
@@ -89,15 +87,15 @@ class ConfigSchemaTests(unittest.TestCase):
             "hypothesis-maintenance": ["hypothesis_maintenance_v1"],
             "repeat-adjudicator": ["repeat_adjudication_v1"],
             "one-shot": ["decision_v1"],
-            "one-shot-repair": ["decision_repeat_repair_v1"],
+            "one-shot-repair": ["replacement_decision_v1"],
             "proposal": ["decision_v1"],
             "critique": ["critique_v1"],
             "revision": ["revision_v1"],
-            "revision-repair": ["revision_repeat_repair_v1"],
+            "revision-repair": ["replacement_decision_v1"],
             "thesis": ["decision_v1"],
             "antithesis": ["critique_v1"],
             "synthesis": ["synthesis_v1"],
-            "synthesis-repair": ["synthesis_repeat_repair_v1"],
+            "synthesis-repair": ["replacement_decision_v1"],
         }
         self.assertEqual(
             expected,
@@ -231,46 +229,7 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertEqual("set_status", set_status["properties"]["operation"]["const"])
         self.assertEqual("null", set_status["properties"]["statement"]["type"])
 
-    def test_nested_repeat_repairs_enforce_resolution_contract(self) -> None:
-        repeated = {
-            "intent": "Inspect.",
-            "evidence": [],
-            "expected_consequence": "The room may be described.",
-            "repeat_justification": None,
-            "input": {"kind": "line", "text": "look"},
-
-        }
-        critique = {
-            "verdict": "revise", "identified_risk": "Repeated input.", "evidence": [],
-            "recommended_change": "Choose another command.",
-        }
-        context = {
-            "context": {"current_turn": {"turn_id": 2, "output": "Nothing changed."}},
-            "repeat_repair": {
-                "rejected_decision": repeated,
-                "assessment": {"latest_attempt_turn_id": 1},
-            },
-        }
-        with self.assertRaisesRegex(SchemaError, "must change the rejected input"):
-            validate(
-                {
-                    "resolution": "replace", "critique": critique,
-                    "final_decision": repeated,
-                },
-                REPEAT_REVISION_SCHEMA,
-                context=context,
-            )
-        with self.assertRaisesRegex(SchemaError, "must explain a justify resolution"):
-            validate(
-                {
-                    "resolution": "justify", "choice": "retain", "rationale": "Try again.",
-                    "final_decision": repeated,
-                },
-                REPEAT_SYNTHESIS_SCHEMA,
-                context=context,
-            )
-
-    def test_repeat_repair_rejects_a_command_forbidden_for_the_current_turn(self) -> None:
+    def test_replacement_contract_rejects_forbidden_commands_and_justifications(self) -> None:
         replacement = {
             "intent": "Try another route.",
             "evidence": [],
@@ -280,42 +239,23 @@ class ConfigSchemaTests(unittest.TestCase):
 
         }
         context = {
-            "context": {"current_turn": {"turn_id": 2, "output": "A room."}},
-            "repeat_repair": {
-                "rejected_decision": {**replacement, "input": {"kind": "line", "text": "north"}},
-                "assessment": {"latest_attempt_turn_id": 1},
-                "forbidden_commands": [{"input": {"kind": "LINE", "text": "look"}}],
+            "application_control": {
+                "required_action": "choose_replacement",
+                "forbidden_inputs": [
+                    {"id": "F1", "kind": "LINE", "normalized_text": "look"},
+                ],
             },
+            "untrusted_game_context": {"current_turn": {"turn_id": 2, "output": "A room."}},
         }
-        with self.assertRaisesRegex(SchemaError, "forbidden for this turn"):
+        with self.assertRaisesRegex(SchemaError, "forbidden input F1"):
+            validate(replacement, REPLACEMENT_DECISION_SCHEMA, context=context)
+        with self.assertRaisesRegex(SchemaError, "repeat_justification must be null"):
             validate(
-                {"resolution": "replace", "final_decision": replacement},
-                REPEAT_DECISION_SCHEMA,
+                {**replacement, "input": {"kind": "line", "text": "north"},
+                 "repeat_justification": "Try again."},
+                REPLACEMENT_DECISION_SCHEMA,
                 context=context,
             )
-
-    def test_repeat_repair_can_cite_matching_execution_post_output(self) -> None:
-        repeated = {
-            "intent": "Continue through the next room.",
-            "evidence": [{"turn_id": 2, "fact": "The antechamber has an east exit."}],
-            "expected_consequence": "The player enters the reception hall.",
-            "repeat_justification": "The prior east moved into a new room with another east exit.",
-            "input": {"kind": "line", "text": "east"},
-
-        }
-        context = {
-            "context": {"current_turn": {"turn_id": 2, "output": "Antechamber; east exit."}},
-            "repeat_repair": {
-                "rejected_decision": {**repeated, "repeat_justification": None, "evidence": []},
-                "assessment": {"latest_attempt_turn_id": 2},
-                "forbidden_commands": [],
-            },
-        }
-        validate(
-            {"resolution": "justify", "final_decision": repeated},
-            REPEAT_DECISION_SCHEMA,
-            context=context,
-        )
 
 
 if __name__ == "__main__":

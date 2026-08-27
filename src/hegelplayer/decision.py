@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
@@ -12,9 +13,7 @@ from .schemas import (
     CRITIQUE_SCHEMA,
     DECISION_SCHEMA,
     REPEAT_ADJUDICATION_SCHEMA,
-    REPEAT_DECISION_SCHEMA,
-    REPEAT_REVISION_SCHEMA,
-    REPEAT_SYNTHESIS_SCHEMA,
+    REPLACEMENT_DECISION_SCHEMA,
     REVISION_SCHEMA,
     SYNTHESIS_SCHEMA,
     SchemaError,
@@ -312,7 +311,6 @@ class _BaseDecisionEngine(DecisionEngine):
         self,
         *,
         role: str,
-        base_data: Mapping[str, Any],
         schema: Mapping[str, Any],
         context: Mapping[str, Any],
         initial_decision: Mapping[str, Any],
@@ -337,20 +335,23 @@ class _BaseDecisionEngine(DecisionEngine):
                 decision_id=decision_id,
                 adjudication=adjudication,
             )
+            self._forbid(
+                forbidden,
+                assessment,
+                repair_round=repair_round,
+                stage=stage,
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
             repair = self._repair_call(
                 role,
-                {
-                    **dict(base_data),
-                    "repeat_repair": self._repair_input(
-                        context,
-                        current,
-                        assessment,
-                        forbidden,
-                        repair_round,
-                        self.max_repeat_repair_rounds,
-                        adjudication,
-                    ),
-                },
+                self._repair_input(
+                    context,
+                    forbidden,
+                    repair_round,
+                    self.max_repeat_repair_rounds,
+                    adjudication,
+                ),
                 schema,
                 current,
                 assessment,
@@ -359,29 +360,11 @@ class _BaseDecisionEngine(DecisionEngine):
                 decision_id=decision_id,
             )
             if repair is None:
-                self._forbid(
-                    forbidden,
-                    assessment,
-                    repair_round=repair_round,
-                    stage=stage,
-                    turn_id=turn_id,
-                    decision_id=decision_id,
-                )
                 continue
 
             records.append(repair)
             on_repair(repair, repair_round)
-            resolution = str(repair["resolution"])
-            if resolution == "replace":
-                self._forbid(
-                    forbidden,
-                    assessment,
-                    repair_round=repair_round,
-                    stage=stage,
-                    turn_id=turn_id,
-                    decision_id=decision_id,
-                )
-            current = dict(repair["final_decision"])
+            current = dict(repair)
             current_is_forbidden = self._is_forbidden(current, forbidden)
             assessment = self._assess(
                 current,
@@ -389,34 +372,6 @@ class _BaseDecisionEngine(DecisionEngine):
                 turn_id=turn_id,
                 decision_id=decision_id,
             )
-            if not current_is_forbidden and not assessment.repeated:
-                self._accept_repair(
-                    assessment,
-                    current,
-                    stage=f"{stage}-round-{repair_round}",
-                    turn_id=turn_id,
-                    decision_id=decision_id,
-                )
-                return current, assessment
-            if not current_is_forbidden:
-                adjudication = self._adjudicate(
-                    context,
-                    current,
-                    assessment,
-                    stage=f"{stage}-round-{repair_round}",
-                    turn_id=turn_id,
-                    decision_id=decision_id,
-                )
-                if adjudication["verdict"] == "justified":
-                    current, assessment = self._apply_justified_adjudication(current, adjudication)
-                    self._accept_repair(
-                        assessment,
-                        current,
-                        stage=f"{stage}-round-{repair_round}",
-                        turn_id=turn_id,
-                        decision_id=decision_id,
-                    )
-                    return current, assessment
             if current_is_forbidden:
                 event_data = {
                     "stage": stage,
@@ -431,21 +386,39 @@ class _BaseDecisionEngine(DecisionEngine):
                     decision_id=decision_id,
                 )
                 self.observer(decision_id, "repeat-forbidden-rejected", event_data)
-            if resolution == "justify":
-                self._forbid(
-                    forbidden,
-                    assessment,
-                    repair_round=repair_round,
-                    stage=stage,
-                    turn_id=turn_id,
-                    decision_id=decision_id,
-                )
-            if current_is_forbidden:
                 adjudication = {
                     "verdict": "unjustified",
                     "evidence": [],
                     "reason": "the command is already forbidden for this decision turn",
                 }
+                continue
+            if not assessment.repeated:
+                self._accept_repair(
+                    assessment,
+                    current,
+                    stage=f"{stage}-round-{repair_round}",
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                return current, assessment
+            adjudication = self._adjudicate(
+                context,
+                current,
+                assessment,
+                stage=f"{stage}-round-{repair_round}",
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            if adjudication["verdict"] == "justified":
+                current, assessment = self._apply_justified_adjudication(current, adjudication)
+                self._accept_repair(
+                    assessment,
+                    current,
+                    stage=f"{stage}-round-{repair_round}",
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                return current, assessment
 
         self._forbid(
             forbidden,
@@ -474,25 +447,30 @@ class _BaseDecisionEngine(DecisionEngine):
     @staticmethod
     def _repair_input(
         context: Mapping[str, Any],
-        decision: Mapping[str, Any],
-        assessment: RepeatAssessment,
         forbidden: list[dict[str, Any]],
         repair_round: int,
         max_repair_rounds: int,
         adjudication: Mapping[str, Any],
     ) -> dict[str, Any]:
-        assessment_data = assessment.as_dict()
-        reference = _turn_reference(context, assessment_data.get("latest_attempt_turn_id"))
-        if reference is not None:
-            assessment_data.pop("latest_attempt", None)
-            assessment_data["latest_attempt_reference"] = reference
+        control_forbidden = [
+            {
+                "id": f"F{index}",
+                "kind": item["normalized_input"]["kind"],
+                "normalized_text": item["normalized_input"]["text"],
+            }
+            for index, item in enumerate(forbidden, start=1)
+        ]
         return {
-            "rejected_decision": dict(decision),
-            "assessment": assessment_data,
-            "forbidden_commands": [dict(item) for item in forbidden],
-            "repair_round": repair_round,
-            "max_repair_rounds": max_repair_rounds,
-            "adjudication": dict(adjudication),
+            "application_control": {
+                "required_action": "choose_replacement",
+                "forbidden_inputs": control_forbidden,
+                "repair_round": repair_round,
+                "max_repair_rounds": max_repair_rounds,
+                "last_rejection": {
+                    "verdict": adjudication.get("verdict"),
+                },
+            },
+            "untrusted_game_context": _redact_repair_context(context, control_forbidden),
         }
 
 
@@ -525,8 +503,7 @@ class OneShotEngine(_BaseDecisionEngine):
                 self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": False}, turn_id=turn_id, decision_id=decision_id)
                 decision, assessment = self._repair_loop(
                     role="one-shot-repair",
-                    base_data={"context": context},
-                    schema=REPEAT_DECISION_SCHEMA,
+                    schema=REPLACEMENT_DECISION_SCHEMA,
                     context=context,
                     initial_decision=decision,
                     initial_assessment=assessment,
@@ -536,7 +513,7 @@ class OneShotEngine(_BaseDecisionEngine):
                     decision_id=decision_id,
                     records=records,
                     on_repair=lambda repair, repair_round: self.observer(
-                        decision_id, "repeat-repair", repair["final_decision"]
+                        decision_id, "repeat-repair", repair
                     ),
                 )
         else:
@@ -592,19 +569,11 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
             else:
                 self.store.append_event("revision", {"decision": final, "final": False}, turn_id=turn_id, decision_id=decision_id)
                 def observe_revision_repair(repair: Mapping[str, Any], repair_round: int) -> None:
-                    self.store.append_event(
-                        "critique",
-                        {"critique": repair["critique"], "repair": True, "repair_round": repair_round},
-                        turn_id=turn_id,
-                        decision_id=decision_id,
-                    )
-                    self.observer(decision_id, "repair-critic", repair["critique"])
-                    self.observer(decision_id, "repair-revision", repair["final_decision"])
+                    self.observer(decision_id, "repair-revision", repair)
 
                 final, assessment = self._repair_loop(
                     role="revision-repair",
-                    base_data=revision_input,
-                    schema=REPEAT_REVISION_SCHEMA,
+                    schema=REPLACEMENT_DECISION_SCHEMA,
                     context=context,
                     initial_decision=final,
                     initial_assessment=assessment,
@@ -687,8 +656,7 @@ class FullHegelEngine(_BaseDecisionEngine):
 
                 final, assessment = self._repair_loop(
                     role="synthesis-repair",
-                    base_data=synthesis_input,
-                    schema=REPEAT_SYNTHESIS_SCHEMA,
+                    schema=REPLACEMENT_DECISION_SCHEMA,
                     context=context,
                     initial_decision=final,
                     initial_assessment=assessment,
@@ -700,7 +668,11 @@ class FullHegelEngine(_BaseDecisionEngine):
                     on_repair=observe_synthesis_repair,
                 )
                 if len(records) > 3:
-                    synthesis = dict(records[-1])
+                    synthesis = {
+                        "choice": "new",
+                        "rationale": "Replacement-only repeat repair selected a different command.",
+                        "final_decision": dict(final),
+                    }
         else:
             self.repeat_guard.record_accepted(assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id)
         self.store.append_event("synthesis", {"choice": synthesis["choice"], "rationale": synthesis["rationale"], "decision": final, "final": True}, turn_id=turn_id, decision_id=decision_id)
@@ -721,6 +693,44 @@ def _adjudication_evidence_timing(
     if any(turn_id > latest_turn_id for turn_id in evidence_ids):
         timing.append("later_turn")
     return timing
+
+
+def _redact_repair_context(
+    context: Mapping[str, Any],
+    forbidden_inputs: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Keep useful game evidence while replacing forbidden structured command fields with IDs."""
+    forbidden = {
+        normalize_input(str(item["kind"]), str(item["normalized_text"])): str(item["id"])
+        for item in forbidden_inputs
+    }
+
+    def redact_turn(value: Any) -> Any:
+        if not isinstance(value, Mapping):
+            return deepcopy(value)
+        result = deepcopy(dict(value))
+        command = result.get("command")
+        kind = result.get("command_kind")
+        if isinstance(command, str) and isinstance(kind, str):
+            reference = forbidden.get(normalize_input(kind, command))
+            if reference is not None:
+                result.pop("command", None)
+                result.pop("command_kind", None)
+                result["command_ref"] = reference
+        return result
+
+    filtered: dict[str, Any] = {}
+    current = context.get("current_turn")
+    if current is not None:
+        filtered["current_turn"] = redact_turn(current)
+    for key in ("immediate_history", "retrieved_history"):
+        values = context.get(key)
+        if isinstance(values, list):
+            filtered[key] = [redact_turn(value) for value in values]
+    hypotheses = context.get("active_hypotheses")
+    if isinstance(hypotheses, list):
+        filtered["active_hypotheses"] = deepcopy(hypotheses)
+    return filtered
 
 
 def _deterministic_decision(context: Mapping[str, Any]) -> dict[str, Any]:

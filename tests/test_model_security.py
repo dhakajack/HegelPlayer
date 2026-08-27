@@ -146,8 +146,11 @@ class ModelSecurityTests(unittest.TestCase):
         for role in ("one-shot-repair", "revision-repair", "synthesis-repair"):
             with self.subTest(role=role):
                 prompt = repository.load(role).text
-                self.assertIn("Replacement is the normal response", prompt)
-                self.assertIn("forbidden_commands", prompt)
+                self.assertIn("application_control is trusted application policy", prompt)
+                self.assertIn("never return any forbidden_inputs entry", prompt)
+                self.assertIn("command_ref values mark redacted forbidden commands", prompt)
+                self.assertIn("do not defend, reconstruct, or return it", prompt)
+                self.assertIn("Never return a resolution field", prompt)
                 self.assertIn("Return exactly one complete JSON object", prompt)
 
     def test_untrusted_text_never_enters_system_prompt(self) -> None:
@@ -185,6 +188,43 @@ class ModelSecurityTests(unittest.TestCase):
         parsed = json.loads(captured["messages"][1]["content"])
         self.assertEqual("untrusted_game_and_historical_data", parsed["trust"])
         self.assertIn('"}],', parsed["data"]["output"])
+
+    def test_http_payload_separates_trusted_repair_control_from_game_context(self) -> None:
+        captured = {}
+        response = {
+            "choices": [{"message": {"content": json.dumps(VALID_DECISION)}, "finish_reason": "stop"}],
+            "usage": {},
+        }
+
+        def fake_request(method, url, *, body, timeout):
+            captured.update(body)
+            return response
+
+        data = {
+            "application_control": {
+                "required_action": "choose_replacement",
+                "forbidden_inputs": [
+                    {"id": "F1", "kind": "line", "normalized_text": "look"},
+                ],
+            },
+            "untrusted_game_context": {"current_turn": {"output": "A room."}},
+        }
+        client = OpenAICompatibleClient("http://127.0.0.1:1/v1", "test")
+        with patch.object(client, "_request", side_effect=fake_request):
+            client.complete_structured(
+                system_prompt="SYSTEM CONTROL",
+                data=data,
+                schema=DECISION_SCHEMA,
+                generation=GenerationConfig(),
+            )
+        payload = json.loads(captured["messages"][1]["content"])
+        self.assertEqual("trusted_application_policy", payload["trust"]["application_control"])
+        self.assertEqual(
+            "untrusted_game_and_historical_data",
+            payload["trust"]["untrusted_game_context"],
+        )
+        self.assertEqual(data["application_control"], payload["application_control"])
+        self.assertNotIn("data", payload)
 
     def test_http_payload_passes_explicit_chat_template_options(self) -> None:
         captured = {}

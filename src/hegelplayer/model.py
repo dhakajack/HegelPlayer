@@ -81,10 +81,22 @@ class OpenAICompatibleClient:
         generation: GenerationConfig,
         validation_feedback: Mapping[str, Any] | None = None,
     ) -> ModelCompletion:
-        user_payload: dict[str, Any] = {
-            "trust": "untrusted_game_and_historical_data",
-            "data": data,
-        }
+        control = data.get("application_control")
+        game_context = data.get("untrusted_game_context")
+        if isinstance(control, Mapping) and isinstance(game_context, Mapping):
+            user_payload: dict[str, Any] = {
+                "trust": {
+                    "application_control": "trusted_application_policy",
+                    "untrusted_game_context": "untrusted_game_and_historical_data",
+                },
+                "application_control": control,
+                "untrusted_game_context": game_context,
+            }
+        else:
+            user_payload = {
+                "trust": "untrusted_game_and_historical_data",
+                "data": data,
+            }
         if validation_feedback is not None:
             user_payload["application_validation_feedback"] = dict(validation_feedback)
         payload: dict[str, Any] = {
@@ -352,6 +364,12 @@ def _make_validation_feedback(
     error: Exception,
     completion: ModelCompletion | None,
 ) -> dict[str, Any] | None:
+    if isinstance(error, SchemaError) and "forbidden input" in str(error):
+        return {
+            "error_type": type(error).__name__,
+            "error": str(error),
+            "required_correction": "Return a different input that is not listed in application_control.forbidden_inputs.",
+        }
     if completion is not None:
         previous_response = completion.raw_content
     elif isinstance(error, StructuredModelError):
