@@ -124,7 +124,11 @@ DECISION_OBJECT = _strict_object(
             "type": "string",
             "minLength": 1,
             "maxLength": 240,
-            "description": "The immediate game response or observable change predicted from the exact proposed input.",
+            "description": (
+                "The best simple-future prediction of the immediate observable game response caused by the exact "
+                "input; uncertainty belongs in what the response will reveal, not modal hedging, and this never "
+                "describes what the player will or should do next."
+            ),
         },
         "repeat_justification": {
             "type": ["string", "null"],

@@ -110,6 +110,21 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("one concise base-verb sentence", prompt)
                 self.assertIn("merely restate the command", prompt)
 
+    def test_every_decision_output_prompt_uses_indicative_expected_consequences(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        roles = (
+            "one-shot", "proposal", "revision", "thesis", "synthesis",
+            "one-shot-repair", "revision-repair", "synthesis-repair",
+        )
+        for role in roles:
+            with self.subTest(role=role):
+                prompt = repository.load(role).text
+                self.assertIn("simple future indicative", prompt)
+                self.assertIn("The game will describe the camera's visible features.", prompt)
+                self.assertIn("The player should examine the camera next.", prompt)
+                self.assertIn("not with `should`, `may`, `might`, or `probably`", prompt)
+                self.assertIn("Never describe what the player will or should do next", prompt)
+
     def test_every_focused_prompt_reinforces_complete_object_output(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for path in (ROOT / "prompts").glob("*-v1.system.txt"):
@@ -125,8 +140,8 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("screen them against", prompt)
                 self.assertNotIn("repeat_repair is supplied", prompt)
                 self.assertIn("do not imitate their commands", prompt)
-                self.assertEqual(2, prompt.count("GOOD:"))
-                self.assertEqual(2, prompt.count("BAD:"))
+                self.assertEqual(3, prompt.count("GOOD:"))
+                self.assertEqual(3, prompt.count("BAD:"))
                 self.assertIn("Return exactly one complete JSON object", prompt)
         for role in ("one-shot-repair", "revision-repair", "synthesis-repair"):
             with self.subTest(role=role):
