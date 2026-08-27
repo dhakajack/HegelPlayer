@@ -95,6 +95,21 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("UP, DOWN, LEFT, or RIGHT", prompt)
                 self.assertIn("Letter case is significant", prompt)
 
+    def test_every_decision_output_prompt_defines_concise_progress_intent(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        roles = (
+            "one-shot", "proposal", "revision", "thesis", "synthesis",
+            "one-shot-repair", "revision-repair", "synthesis-repair",
+        )
+        for role in roles:
+            with self.subTest(role=role):
+                prompt = repository.load(role).text
+                self.assertIn("immediate useful purpose of the exact input", prompt)
+                self.assertIn("Learn why the telephone is ringing.", prompt)
+                self.assertIn("The player wants to answer the telephone.", prompt)
+                self.assertIn("one concise base-verb sentence", prompt)
+                self.assertIn("merely restate the command", prompt)
+
     def test_every_focused_prompt_reinforces_complete_object_output(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for path in (ROOT / "prompts").glob("*-v1.system.txt"):

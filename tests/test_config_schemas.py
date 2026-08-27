@@ -170,6 +170,22 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertIn("supplied game turn", evidence["items"]["properties"]["turn_id"]["description"])
         self.assertIn("not a plan", evidence["items"]["properties"]["fact"]["description"])
 
+    def test_intent_schema_requires_a_bounded_progress_statement(self) -> None:
+        intent = DECISION_SCHEMA["schema"]["properties"]["intent"]
+        self.assertEqual(120, intent["maxLength"])
+        self.assertIn("immediate useful progress", intent["description"])
+        self.assertIn("decision-relevant information", intent["description"])
+        valid = {
+            "intent": "Learn why the telephone is ringing.",
+            "evidence": [],
+            "expected_consequence": "The game identifies the caller or reason for the call.",
+            "repeat_justification": None,
+            "input": {"kind": "line", "text": "answer telephone"},
+        }
+        validate(valid, DECISION_SCHEMA)
+        with self.assertRaisesRegex(SchemaError, "intent is too long"):
+            validate({**valid, "intent": "x" * 121}, DECISION_SCHEMA)
+
     def test_hypothesis_maintenance_applies_operation_semantics(self) -> None:
         invalid = {"operations": [
                 {

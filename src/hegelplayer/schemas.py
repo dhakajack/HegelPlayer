@@ -112,8 +112,12 @@ DECISION_OBJECT = _strict_object(
         "intent": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200,
-            "description": "The goal served by the proposed input, not a narrative plan.",
+            "maxLength": 120,
+            "description": (
+                "One concise base-verb sentence stating the immediate useful progress sought from the exact input: "
+                "a state change, obstacle resolution, prompt response, or decision-relevant information; not "
+                "player-desire narration, history, rationale, a command paraphrase, or a later plan."
+            ),
         },
         "evidence": EVIDENCE_ARRAY,
         "expected_consequence": {
