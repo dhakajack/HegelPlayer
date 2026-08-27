@@ -20,12 +20,12 @@ from .context import ContextBuilder
 from .decision import DecisionEngine, create_engine, format_decision_stage
 from .hypotheses import HypothesisError, HypothesisManager
 from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClientError, TmuxDfrotzSession
-from .model import ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
+from .model import ModelError, ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
 from .report import write_mechanics_report
 from .retrieval import QUERY_SOURCE_LIMITS, QUERY_TERM_LIMIT, RetrievalIndex, RetrievalResult
 from .repetition import RepeatGuard
-from .schemas import schemas_for_role
+from .schemas import HYPOTHESIS_MAINTENANCE_SCHEMA, SchemaError, schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text, utc_now
 
 
@@ -122,7 +122,7 @@ class GameRunner:
                     output_sha256=event["data"]["output_sha256"],
                     timestamp_utc=event["timestamp_utc"],
                 )
-                annotation = self.annotator.annotate(turn, [item.as_dict() for item in self.hypotheses.active()][:10])
+                annotation = self.annotator.annotate(turn, self.hypotheses.active_context())
                 turn = replace(turn, annotation=annotation)
                 turns.append(turn)
                 self.retrieval.index_turn(turn)
@@ -136,6 +136,9 @@ class GameRunner:
                     status = "max_turns"
                     break
 
+                decision_id = f"D{turn_id:04d}"
+                self._maintain_hypotheses(turn, decision_id, turns)
+
                 relevance_ids = [item["hypothesis_id"] for item in annotation["hypothesis_relevance"]]
                 selected_hypotheses = self.hypotheses.select(
                     text=pending_output + " " + " ".join(annotation["mentioned_objects"] + annotation["npcs"]),
@@ -143,7 +146,6 @@ class GameRunner:
                     limit=10,
                 ) if self.config.features.hypotheses else []
                 retrieval_result = self._retrieve(turn, annotation, selected_hypotheses)
-                decision_id = f"D{turn_id:04d}"
                 context = self.context.build(
                     turns=turns,
                     retrieved=retrieval_result.hits,
@@ -154,21 +156,6 @@ class GameRunner:
                 trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
                 final = dict(trace.final_decision)
                 _validate_decision_evidence(final, {item.turn_id for item in turns})
-                if self.config.features.hypotheses:
-                    try:
-                        self.hypotheses.apply_operations(
-                            final.get("hypothesis_operations", []),
-                            turn_id=turn_id,
-                            decision_id=decision_id,
-                            known_turn_ids=(item.turn_id for item in turns),
-                        )
-                    except HypothesisError as error:
-                        self.store.append_event(
-                            "hypothesis_operation_rejected",
-                            {"operations": final.get("hypothesis_operations", []), "error": str(error)},
-                            turn_id=turn_id,
-                            decision_id=decision_id,
-                        )
                 proposed = InterpreterInput(final["input"]["text"], final["input"]["kind"])
                 proposed.validate()
                 reviewed = self.checkpoint.review(proposed)
@@ -270,6 +257,54 @@ class GameRunner:
     def _show_decision_stage(self, decision_id: str, stage: str, payload: Mapping[str, Any]) -> None:
         self.output_function(format_decision_stage(decision_id, stage, payload))
 
+    def _maintain_hypotheses(
+        self,
+        turn: TurnRecord,
+        decision_id: str,
+        turns: list[TurnRecord],
+    ) -> None:
+        if not self.config.features.hypotheses:
+            return
+        data = {
+            "current_turn": {"trust": "untrusted_game_data", **turn.as_context()},
+            "active_hypotheses": [
+                {"trust": "untrusted_derived_memory", **item}
+                for item in self.hypotheses.active_context()
+            ],
+        }
+        try:
+            result = self.roles.call(
+                "hypothesis-maintenance",
+                data,
+                HYPOTHESIS_MAINTENANCE_SCHEMA,
+                self.config.model.decision,
+                turn_id=turn.turn_id,
+                decision_id=decision_id,
+            )
+            applied = self.hypotheses.apply_operations(
+                result["operations"],
+                turn_id=turn.turn_id,
+                decision_id=decision_id,
+                known_turn_ids=(item.turn_id for item in turns),
+            )
+        except (ModelError, SchemaError, HypothesisError, OSError, ValueError) as error:
+            self.store.append_event(
+                "hypothesis_maintenance_degraded",
+                {"error_type": type(error).__name__, "error": str(error)},
+                turn_id=turn.turn_id,
+                decision_id=decision_id,
+            )
+            self.output_function(
+                f"\nWARNING: hypothesis maintenance degraded on turn {turn.turn_id}: {error}"
+            )
+            return
+        self.store.append_event(
+            "hypothesis_maintenance_completed",
+            {"operations": result["operations"], "applied": applied},
+            turn_id=turn.turn_id,
+            decision_id=decision_id,
+        )
+
     def _retrieve(
         self,
         turn: TurnRecord,
@@ -356,11 +391,13 @@ def create_run(
 
 
 def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptRepository) -> dict[str, Any]:
-    roles = {"annotation", "one-shot", "repeat-adjudicator"}
+    roles = {"annotation", "hypothesis-maintenance", "one-shot", "one-shot-repair", "repeat-adjudicator"}
     if config.run.decision_mode == "critique_revise":
-        roles = {"annotation", "proposal", "repeat-adjudicator", "revision"}
+        roles = {"annotation", "hypothesis-maintenance", "proposal", "repeat-adjudicator", "revision", "revision-repair"}
     elif config.run.decision_mode == "full_hegel":
-        roles = {"annotation", "thesis", "antithesis", "repeat-adjudicator", "synthesis"}
+        roles = {"annotation", "hypothesis-maintenance", "thesis", "antithesis", "repeat-adjudicator", "synthesis", "synthesis-repair"}
+    if not config.features.hypotheses:
+        roles.discard("hypothesis-maintenance")
     prompt_data = {
         role: {
             "version": "v1",

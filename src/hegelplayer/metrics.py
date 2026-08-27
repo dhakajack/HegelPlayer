@@ -77,6 +77,9 @@ def derive_metrics(
             for event in attempts
         ),
         "degraded_annotations": sum(event.get("type") == "annotation_degraded" for event in events),
+        "degraded_hypothesis_maintenance": sum(
+            event.get("type") == "hypothesis_maintenance_degraded" for event in events
+        ),
         "reported_total_tokens": tokens,
         "model_latency_seconds": round(latency, 6),
         "human_checkpoints": len(checkpoints),

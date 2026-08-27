@@ -12,7 +12,7 @@ from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import AppConfig, GenerationConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
-from hegelplayer.model import StructuredModelError
+from hegelplayer.model import ModelError, StructuredModelError
 from hegelplayer.runner import GameRunner
 from hegelplayer.runner import create_run
 from tests.helpers import make_store
@@ -26,7 +26,7 @@ ANNOTATION = {
 DECISION = {
     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game may describe nearby details.",
     "repeat_justification": None,
-    "input": {"kind": "line", "text": "look"}, "hypothesis_operations": [],
+    "input": {"kind": "line", "text": "look"}
 }
 
 
@@ -78,6 +78,8 @@ class FakeRoles:
             if turn_id == 1:
                 result["outcome"] = "terminal"
             return result
+        if role == "hypothesis-maintenance":
+            return {"operations": []}
         if role == "one-shot":
             return dict(DECISION)
         raise AssertionError(role)
@@ -88,15 +90,17 @@ class RepeatingRoles(FakeRoles):
         self.calls.append(role)
         if role == "annotation":
             return dict(ANNOTATION)
+        if role == "hypothesis-maintenance":
+            return {"operations": []}
         if role == "repeat-adjudicator":
             return {
                 "verdict": "insufficient_evidence",
                 "evidence": [],
                 "reason": "No relevant changed circumstance is supplied.",
             }
+        if role == "one-shot-repair":
+            return {"resolution": "justify", "final_decision": dict(DECISION)}
         if role == "one-shot":
-            if isinstance(data, dict) and "repeat_repair" in data:
-                return {"resolution": "justify", "final_decision": dict(DECISION)}
             return dict(DECISION)
         raise AssertionError(role)
 
@@ -110,6 +114,9 @@ class SequenceDecisionRoles(RepeatingRoles):
         if role == "annotation":
             self.calls.append(role)
             return dict(ANNOTATION)
+        if role == "hypothesis-maintenance":
+            self.calls.append(role)
+            return {"operations": []}
         if role == "repeat-adjudicator":
             self.calls.append(role)
             return {
@@ -132,6 +139,9 @@ class FailingRepeatRepairRoles(RepeatingRoles):
         if role == "annotation":
             self.calls.append(role)
             return dict(ANNOTATION)
+        if role == "hypothesis-maintenance":
+            self.calls.append(role)
+            return {"operations": []}
         if role == "repeat-adjudicator":
             self.calls.append(role)
             return {
@@ -139,11 +149,41 @@ class FailingRepeatRepairRoles(RepeatingRoles):
                 "evidence": [],
                 "reason": "No relevant changed circumstance is supplied.",
             }
-        if role == "one-shot":
+        if role in {"one-shot", "one-shot-repair"}:
             self.calls.append(role)
             self.decision_calls += 1
             if self.decision_calls == 3:
                 raise StructuredModelError("structured completion must be a JSON object", "[]", finish_reason="length")
+            return dict(DECISION)
+        raise AssertionError(role)
+
+
+class HypothesisRoles(FakeRoles):
+    def __init__(self, *, degrade=False):
+        super().__init__()
+        self.degrade = degrade
+        self.decision_context = None
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        self.calls.append(role)
+        if role == "annotation":
+            result = dict(ANNOTATION)
+            if turn_id == 1:
+                result["outcome"] = "terminal"
+            return result
+        if role == "hypothesis-maintenance":
+            if self.degrade:
+                raise ModelError("maintenance failed")
+            return {"operations": [{
+                "operation": "create",
+                "hypothesis_id": None,
+                "statement": "The brass key may open a locked door.",
+                "status": None,
+                "reason": "The opening mentions a brass key.",
+                "evidence_turn_ids": [turn_id],
+            }]}
+        if role == "one-shot":
+            self.decision_context = data
             return dict(DECISION)
         raise AssertionError(role)
 
@@ -181,6 +221,47 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(any("DECISION · D0000 · ONE SHOT" in item for item in displayed))
             self.assertTrue(any("Intent: Inspect." in item for item in displayed))
             self.assertTrue(any("Expected consequence: The game may describe nearby details." in item for item in displayed))
+
+    def test_hypothesis_maintenance_precedes_and_informs_command_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = HypothesisRoles()
+            runner = GameRunner(
+                config=self._config(), store=store, session=FakeSession(), roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(
+                ["annotation", "hypothesis-maintenance", "one-shot", "annotation"],
+                roles.calls,
+            )
+            hypothesis = roles.decision_context["active_hypotheses"][0]
+            self.assertEqual("H0001", hypothesis["id"])
+            self.assertEqual([0], hypothesis["latest_evidence_turn_ids"])
+            self.assertNotIn("history", hypothesis)
+            self.assertIn("hypothesis_maintenance_completed", [event["type"] for event in store.events()])
+            self.assertIn(
+                "Hypothesis maintenance proposed",
+                store.mechanics_path.read_text(encoding="utf-8"),
+            )
+
+    def test_hypothesis_maintenance_failure_is_explicit_and_nonfatal(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            runner = GameRunner(
+                config=self._config(), store=store, session=FakeSession(),
+                roles=HypothesisRoles(degrade=True), checkpoint=ConsoleCheckpoint(False),
+                runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertIn("hypothesis_maintenance_degraded", [event["type"] for event in store.events()])
+            self.assertEqual(1, derive_metrics(store)["degraded_hypothesis_maintenance"])
 
     def test_failed_run_directory_and_raw_opening_are_retained(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -349,6 +430,14 @@ class RunnerTests(unittest.TestCase):
                 )
                 self.assertTrue(
                     (store.directory / manifest["prompts"]["repeat-adjudicator"]["snapshot"]).is_file()
+                )
+                self.assertEqual(
+                    ["hypothesis_maintenance_v1"],
+                    [schema["name"] for schema in manifest["prompts"]["hypothesis-maintenance"]["schemas"]],
+                )
+                self.assertEqual(
+                    ["decision_repeat_repair_v1"],
+                    [schema["name"] for schema in manifest["prompts"]["one-shot-repair"]["schemas"]],
                 )
                 self.assertEqual(
                     ["turn_annotation_v1"],

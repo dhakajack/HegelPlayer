@@ -27,7 +27,7 @@ def decision(command: str, *, justification: str | None = None, evidence=()):
         "expected_consequence": "The game may reveal new information.",
         "repeat_justification": justification,
         "input": {"kind": "line", "text": command},
-        "hypothesis_operations": [],
+
     }
 
 
@@ -78,7 +78,12 @@ class ScriptedRoles:
                 "evidence": [],
                 "reason": "No explicit relevant changed circumstance was supplied.",
             }
-        response = self.responses[role].pop(0)
+        response_role = {
+            "one-shot-repair": "one-shot",
+            "revision-repair": "revision",
+            "synthesis-repair": "synthesis",
+        }.get(role, role)
+        response = self.responses[role if role in self.responses else response_role].pop(0)
         if isinstance(response, Exception):
             raise response
         if role == "repeat-adjudicator":
@@ -201,7 +206,7 @@ class RepetitionTests(unittest.TestCase):
                     {"resolution": "replace", "final_decision": repeated_replacement},
                     {"resolution": "replace", "final_decision": replacement},
                 ]},
-                ["one-shot", "repeat-adjudicator", "one-shot", "repeat-adjudicator", "one-shot"],
+                ["one-shot", "repeat-adjudicator", "one-shot-repair", "repeat-adjudicator", "one-shot-repair"],
             ),
             "critique_revise": (
                 {
@@ -212,7 +217,7 @@ class RepetitionTests(unittest.TestCase):
                         {"resolution": "replace", "critique": CRITIQUE, "final_decision": replacement},
                     ],
                 },
-                ["proposal", "revision", "repeat-adjudicator", "revision", "repeat-adjudicator", "revision"],
+                ["proposal", "revision", "repeat-adjudicator", "revision-repair", "repeat-adjudicator", "revision-repair"],
             ),
             "full_hegel": (
                 {
@@ -224,7 +229,7 @@ class RepetitionTests(unittest.TestCase):
                         {"resolution": "replace", "choice": "new", "rationale": "Avoid repetition.", "final_decision": replacement},
                     ],
                 },
-                ["thesis", "antithesis", "synthesis", "repeat-adjudicator", "synthesis", "repeat-adjudicator", "synthesis"],
+                ["thesis", "antithesis", "synthesis", "repeat-adjudicator", "synthesis-repair", "repeat-adjudicator", "synthesis-repair"],
             ),
         }
         for mode, (responses, expected_roles) in scenarios.items():

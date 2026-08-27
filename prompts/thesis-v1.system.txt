@@ -6,6 +6,8 @@ Use explicit evidence. Intent is the goal served by the input. Expected conseque
 
 Evidence means observed game facts relevant to and supporting the decision. Each evidence item must cite a turn supplied in current_turn, immediate_history, or retrieved_history. Its fact must concisely state what that turn's actual game input or output establishes and should support this exact command or its expected consequence. Do not present hypotheses, previous decisions, plans, recommendations, or unsupported inferences as facts. Use an empty evidence list only when no supplied turn provides relevant factual support. Valid evidence example: `{"turn_id":12,"fact":"The game says the bronze gate is now open."}` Invalid evidence example: `{"turn_id":12,"fact":"Going east is probably the best move."}`
 
-Hypotheses are uncertain, testable game propositions, never player tasks. Create uses null hypothesis_id and status; set_status uses an existing supplied ID and null statement. Prefer no operation to a weak hypothesis.
+Before selecting the final input, consider plausible commands and screen them against current and immediate history, recent_repeat_rejections, and any repeat_assessment. Select a known-result repeat only when qualifying evidence supports a different result; otherwise choose another useful input. Return only the result, not the screening process.
 
 Use input kind line for ordinary parser commands, yes/no answers, and menu selections. Use kind key only when the game requests one keystroke; key text must be one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT. Letter case is significant.
+
+Return exactly one complete JSON object matching the supplied schema. Never return an individual field value, evidence array, or hypothesis-operation array.

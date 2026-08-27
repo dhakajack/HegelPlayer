@@ -486,7 +486,7 @@ class OneShotEngine(_BaseDecisionEngine):
             else:
                 self.store.append_event("player_proposal", {"mode": self.mode, "decision": decision, "final": False}, turn_id=turn_id, decision_id=decision_id)
                 decision, assessment = self._repair_loop(
-                    role="one-shot",
+                    role="one-shot-repair",
                     base_data={"context": context},
                     schema=REPEAT_DECISION_SCHEMA,
                     context=context,
@@ -545,7 +545,7 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
                     self.observer(decision_id, "repair-revision", repair["final_decision"])
 
                 final, assessment = self._repair_loop(
-                    role="revision",
+                    role="revision-repair",
                     base_data=revision_input,
                     schema=REPEAT_REVISION_SCHEMA,
                     context=context,
@@ -613,7 +613,7 @@ class FullHegelEngine(_BaseDecisionEngine):
                     self.observer(decision_id, "repair-synthesis", repair)
 
                 final, assessment = self._repair_loop(
-                    role="synthesis",
+                    role="synthesis-repair",
                     base_data=synthesis_input,
                     schema=REPEAT_SYNTHESIS_SCHEMA,
                     context=context,

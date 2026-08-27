@@ -11,3 +11,5 @@ Put concrete game-world objects mentioned or established by this turn in mention
 Example: "On the counter are a toaster and a Pop-Tart. The exit is west." gives mentioned_objects ["counter", "toaster", "Pop-Tart"]; do not include west. Example: "A bathroom lies south. On the table are a telephone, wallet, and keys." gives mentioned_objects ["table", "telephone", "wallet", "keys"]; do not include bathroom because it is a location. An opening description with command null follows the same rules.
 
 A descriptive examination is normally informational; an opening room description is informational; an achieved change is success; an unchanged or unhelpful response is no_effect; and a parser rejection is parser_error. A confirmation question such as "Are you sure?" is yes_no, not a general menu.
+
+Return exactly one complete JSON object matching the supplied schema. Never return an individual field value, evidence array, or hypothesis-operation array.

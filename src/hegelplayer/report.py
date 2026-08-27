@@ -317,9 +317,12 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Evidence: {_inline(decision.get('evidence'))}.",
             f"Expected consequence: {_inline(decision.get('expected_consequence'))}.",
             f"Repeat justification: {_inline(decision.get('repeat_justification'))}.",
-            f"Input: {_inline(decision.get('input'))}.",
-            f"Hypothesis operations: {_inline(decision.get('hypothesis_operations'))}.", "",
+            f"Input: {_inline(decision.get('input'))}.", "",
         ])
+        if "hypothesis_operations" in decision:
+            lines.extend([
+                f"Legacy embedded hypothesis operations: {_inline(decision.get('hypothesis_operations'))}.", "",
+            ])
         if event_type == "synthesis":
             lines.extend([f"Synthesis choice: {_inline(data.get('choice'))}; rationale: {_inline(data.get('rationale'))}.", ""])
         decision_extra = {
@@ -346,6 +349,18 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         }
         if critique_extra:
             lines.extend(_details("Additional critique data", critique_extra))
+    elif event_type == "hypothesis_maintenance_completed":
+        consumed.update({"operations", "applied"})
+        lines.extend([
+            f"Hypothesis maintenance proposed {_inline(data.get('operations'))}.",
+            f"Applied canonical changes: {_inline(data.get('applied'))}.", "",
+        ])
+    elif event_type == "hypothesis_maintenance_degraded":
+        consumed.update({"error_type", "error"})
+        lines.extend([
+            f"Hypothesis maintenance degraded after {_inline(data.get('error_type'))}: "
+            f"{_inline(data.get('error'))}. Command selection continued.", "",
+        ])
     elif event_type == "repeat_command_forbidden":
         consumed.update(data)
         lines.extend([

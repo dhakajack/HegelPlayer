@@ -151,7 +151,7 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(text, evidence.text)
             self.assertEqual("SHA-256 match", evidence.verification)
             self.assertEqual(
-                ["decision_v1", "decision_repeat_repair_v1"],
+                ["decision_v1"],
                 [schema["name"] for schema in evidence.schemas],
             )
             self.assertIn("exact historical contracts were not recorded", evidence.schema_source)

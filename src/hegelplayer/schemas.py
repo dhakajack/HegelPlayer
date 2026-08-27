@@ -128,9 +128,16 @@ DECISION_OBJECT = _strict_object(
             "description": "Null for a new input; for an exact repeat, why post-execution or later evidence makes a different result plausible.",
         },
         "input": INPUT_ITEM,
-        "hypothesis_operations": {"type": "array", "items": HYPOTHESIS_OPERATION, "maxItems": 2},
     },
-    ["intent", "evidence", "expected_consequence", "repeat_justification", "input", "hypothesis_operations"],
+    ["intent", "evidence", "expected_consequence", "repeat_justification", "input"],
+)
+
+HYPOTHESIS_MAINTENANCE_SCHEMA = strict_schema(
+    "hypothesis_maintenance_v1",
+    _strict_object(
+        {"operations": {"type": "array", "items": HYPOTHESIS_OPERATION, "maxItems": 2}},
+        ["operations"],
+    ),
 )
 
 CRITIQUE_OBJECT = _strict_object(
@@ -260,14 +267,18 @@ REPEAT_SYNTHESIS_SCHEMA = strict_schema(
 
 _ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
     "annotation": (ANNOTATION_SCHEMA,),
+    "hypothesis-maintenance": (HYPOTHESIS_MAINTENANCE_SCHEMA,),
     "repeat-adjudicator": (REPEAT_ADJUDICATION_SCHEMA,),
-    "one-shot": (DECISION_SCHEMA, REPEAT_DECISION_SCHEMA),
+    "one-shot": (DECISION_SCHEMA,),
+    "one-shot-repair": (REPEAT_DECISION_SCHEMA,),
     "proposal": (DECISION_SCHEMA,),
     "critique": (CRITIQUE_SCHEMA,),
-    "revision": (REVISION_SCHEMA, REPEAT_REVISION_SCHEMA),
+    "revision": (REVISION_SCHEMA,),
+    "revision-repair": (REPEAT_REVISION_SCHEMA,),
     "thesis": (DECISION_SCHEMA,),
     "antithesis": (CRITIQUE_SCHEMA,),
-    "synthesis": (SYNTHESIS_SCHEMA, REPEAT_SYNTHESIS_SCHEMA),
+    "synthesis": (SYNTHESIS_SCHEMA,),
+    "synthesis-repair": (REPEAT_SYNTHESIS_SCHEMA,),
 }
 
 
@@ -286,21 +297,48 @@ def validate(
     _validate(value, schema, "$")
     known_ids = _known_hypothesis_ids(context) if context is not None else None
     name = schema_wrapper.get("name")
-    if name == "decision_v1":
-        _validate_decision_semantics(value, "$", known_ids)
-    elif name == "revision_v1":
-        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
-    elif name == "synthesis_v1":
-        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
-    elif name in {
+    if name in {
         "decision_repeat_repair_v1",
         "revision_repeat_repair_v1",
         "synthesis_repeat_repair_v1",
     }:
-        _validate_decision_semantics(value["final_decision"], "$.final_decision", known_ids)
         _validate_repeat_repair_semantics(value, context)
     elif name == "repeat_adjudication_v1":
         _validate_repeat_adjudication_semantics(value, context)
+    elif name == "hypothesis_maintenance_v1":
+        _validate_hypothesis_operations(value["operations"], "$", known_ids)
+        supplied_ids = _supplied_turn_ids(context)
+        cited_ids = {
+            turn_id
+            for operation in value["operations"]
+            for turn_id in operation.get("evidence_turn_ids", [])
+        }
+        if cited_ids - supplied_ids:
+            raise SchemaError(
+                f"$.operations references unsupplied turns: {sorted(cited_ids - supplied_ids)}"
+            )
+
+
+def _validate_hypothesis_operations(
+    operations: list[Mapping[str, Any]],
+    path: str,
+    known_hypothesis_ids: set[str] | None,
+) -> None:
+    for index, operation in enumerate(operations):
+        operation_path = f"{path}.operations[{index}]"
+        kind = operation.get("operation")
+        if kind == "create":
+            if operation.get("hypothesis_id") is not None or operation.get("status") is not None:
+                raise SchemaError(f"{operation_path} create must use null hypothesis_id and status")
+            if not str(operation.get("statement") or "").strip():
+                raise SchemaError(f"{operation_path} create requires a statement")
+        elif kind == "set_status":
+            if operation.get("statement") is not None:
+                raise SchemaError(f"{operation_path} set_status must use a null statement")
+            if not str(operation.get("hypothesis_id") or "").strip() or operation.get("status") is None:
+                raise SchemaError(f"{operation_path} set_status requires hypothesis_id and status")
+            if known_hypothesis_ids is not None and str(operation["hypothesis_id"]) not in known_hypothesis_ids:
+                raise SchemaError(f"{operation_path} references an unsupplied hypothesis_id")
 
 
 def _validate_repeat_adjudication_semantics(
@@ -339,28 +377,6 @@ def _validate_repeat_adjudication_semantics(
         raise SchemaError(
             "$.evidence must cite the matching execution's post-command output or a supplied later turn for a justified verdict"
         )
-
-
-def _validate_decision_semantics(
-    decision: Mapping[str, Any],
-    path: str,
-    known_hypothesis_ids: set[str] | None,
-) -> None:
-    for index, operation in enumerate(decision.get("hypothesis_operations", [])):
-        operation_path = f"{path}.hypothesis_operations[{index}]"
-        kind = operation.get("operation")
-        if kind == "create":
-            if operation.get("hypothesis_id") is not None or operation.get("status") is not None:
-                raise SchemaError(f"{operation_path} create must use null hypothesis_id and status")
-            if not str(operation.get("statement") or "").strip():
-                raise SchemaError(f"{operation_path} create requires a statement")
-        elif kind == "set_status":
-            if operation.get("statement") is not None:
-                raise SchemaError(f"{operation_path} set_status must use a null statement")
-            if not str(operation.get("hypothesis_id") or "").strip() or operation.get("status") is None:
-                raise SchemaError(f"{operation_path} set_status requires hypothesis_id and status")
-            if known_hypothesis_ids is not None and str(operation["hypothesis_id"]) not in known_hypothesis_ids:
-                raise SchemaError(f"{operation_path} references an unsupplied hypothesis_id")
 
 
 def _known_hypothesis_ids(value: Any) -> set[str]:

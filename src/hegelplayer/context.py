@@ -39,7 +39,16 @@ class ContextBuilder:
                 for hit in retrieved
             ],
             "active_hypotheses": [
-                {"trust": "untrusted_derived_memory", **dict(item)} for item in hypotheses[:10]
+                {
+                    "trust": "untrusted_derived_memory",
+                    "id": item.get("id"),
+                    "statement": item.get("statement"),
+                    "status": item.get("status"),
+                    "latest_evidence_turn_ids": list(
+                        item.get("latest_evidence_turn_ids", item.get("evidence_turn_ids", []))
+                    )[-5:],
+                }
+                for item in hypotheses[:10]
             ],
             "previous_decision": (
                 {"trust": "untrusted_derived_memory", **dict(previous_decision)} if previous_decision else None

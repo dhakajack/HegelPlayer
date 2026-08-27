@@ -48,6 +48,9 @@ class MemoryTests(unittest.TestCase):
                 previous_decision=None,
             )
             self.assertEqual("H0001", context["active_hypotheses"][0]["id"])
+            self.assertEqual([0, 1], context["active_hypotheses"][0]["latest_evidence_turn_ids"])
+            self.assertNotIn("history", context["active_hypotheses"][0])
+            self.assertNotIn("created_turn_id", context["active_hypotheses"][0])
             manager.apply_operations(
                 [{"operation": "set_status", "hypothesis_id": "H0001", "statement": None, "status": "confirmed", "reason": "The door opened.", "evidence_turn_ids": [1]}],
                 turn_id=1,

@@ -8,6 +8,7 @@ from hegelplayer.config import ConfigError, load_config
 from hegelplayer.schemas import (
     ANNOTATION_SCHEMA,
     DECISION_SCHEMA,
+    HYPOTHESIS_MAINTENANCE_SCHEMA,
     REPEAT_DECISION_SCHEMA,
     REPEAT_ADJUDICATION_SCHEMA,
     REPEAT_REVISION_SCHEMA,
@@ -59,7 +60,7 @@ class ConfigSchemaTests(unittest.TestCase):
             "expected_consequence": "Visible features may become clear.",
             "repeat_justification": None,
             "input": {"kind": "line", "text": "look"},
-            "hypothesis_operations": [],
+
         }
         validate(valid, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
@@ -85,14 +86,18 @@ class ConfigSchemaTests(unittest.TestCase):
     def test_every_prompt_role_has_the_applicable_response_schemas(self) -> None:
         expected = {
             "annotation": ["turn_annotation_v1"],
+            "hypothesis-maintenance": ["hypothesis_maintenance_v1"],
             "repeat-adjudicator": ["repeat_adjudication_v1"],
-            "one-shot": ["decision_v1", "decision_repeat_repair_v1"],
+            "one-shot": ["decision_v1"],
+            "one-shot-repair": ["decision_repeat_repair_v1"],
             "proposal": ["decision_v1"],
             "critique": ["critique_v1"],
-            "revision": ["revision_v1", "revision_repeat_repair_v1"],
+            "revision": ["revision_v1"],
+            "revision-repair": ["revision_repeat_repair_v1"],
             "thesis": ["decision_v1"],
             "antithesis": ["critique_v1"],
-            "synthesis": ["synthesis_v1", "synthesis_repeat_repair_v1"],
+            "synthesis": ["synthesis_v1"],
+            "synthesis-repair": ["synthesis_repeat_repair_v1"],
         }
         self.assertEqual(
             expected,
@@ -165,14 +170,8 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertIn("supplied game turn", evidence["items"]["properties"]["turn_id"]["description"])
         self.assertIn("not a plan", evidence["items"]["properties"]["fact"]["description"])
 
-    def test_nested_final_decisions_apply_hypothesis_semantics(self) -> None:
-        invalid = {
-            "intent": "Test a possibility.",
-            "evidence": [],
-            "expected_consequence": "The game may reveal whether it works.",
-            "repeat_justification": None,
-            "input": {"kind": "line", "text": "look"},
-            "hypothesis_operations": [
+    def test_hypothesis_maintenance_applies_operation_semantics(self) -> None:
+        invalid = {"operations": [
                 {
                     "operation": "set_status",
                     "hypothesis_id": "H0001",
@@ -181,26 +180,13 @@ class ConfigSchemaTests(unittest.TestCase):
                     "reason": "New evidence.",
                     "evidence_turn_ids": [0],
                 }
-            ],
-        }
-        critique = {
-            "verdict": "revise",
-            "identified_risk": "Invalid operation.",
-            "evidence": [],
-            "recommended_change": "Remove it.",
-        }
+            ]}
         with self.assertRaisesRegex(SchemaError, "statement must have type null"):
-            validate({"critique": critique, "final_decision": invalid}, REVISION_SCHEMA)
-        with self.assertRaisesRegex(SchemaError, "statement must have type null"):
-            validate(
-                {"choice": "new", "rationale": "Repair it.", "final_decision": invalid},
-                SYNTHESIS_SCHEMA,
-            )
+            validate(invalid, HYPOTHESIS_MAINTENANCE_SCHEMA)
         unknown = {
-            **invalid,
-            "hypothesis_operations": [
+            "operations": [
                 {
-                    **invalid["hypothesis_operations"][0],
+                    **invalid["operations"][0],
                     "hypothesis_id": "H9999",
                     "statement": None,
                 }
@@ -209,12 +195,12 @@ class ConfigSchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(SchemaError, "unsupplied hypothesis_id"):
             validate(
                 unknown,
-                DECISION_SCHEMA,
+                HYPOTHESIS_MAINTENANCE_SCHEMA,
                 context={"active_hypotheses": [{"id": "H0001"}]},
             )
 
     def test_hypothesis_operation_schema_has_disjoint_create_and_status_shapes(self) -> None:
-        operation = DECISION_SCHEMA["schema"]["properties"]["hypothesis_operations"]["items"]
+        operation = HYPOTHESIS_MAINTENANCE_SCHEMA["schema"]["properties"]["operations"]["items"]
         create, set_status = operation["anyOf"]
         self.assertEqual("create", create["properties"]["operation"]["const"])
         self.assertEqual("null", create["properties"]["hypothesis_id"]["type"])
@@ -229,7 +215,7 @@ class ConfigSchemaTests(unittest.TestCase):
             "expected_consequence": "The room may be described.",
             "repeat_justification": None,
             "input": {"kind": "line", "text": "look"},
-            "hypothesis_operations": [],
+
         }
         critique = {
             "verdict": "revise", "identified_risk": "Repeated input.", "evidence": [],
@@ -268,7 +254,7 @@ class ConfigSchemaTests(unittest.TestCase):
             "expected_consequence": "The game may describe another location.",
             "repeat_justification": None,
             "input": {"kind": "line", "text": "  LOOK  "},
-            "hypothesis_operations": [],
+
         }
         context = {
             "context": {"current_turn": {"turn_id": 2, "output": "A room."}},
@@ -292,7 +278,7 @@ class ConfigSchemaTests(unittest.TestCase):
             "expected_consequence": "The player enters the reception hall.",
             "repeat_justification": "The prior east moved into a new room with another east exit.",
             "input": {"kind": "line", "text": "east"},
-            "hypothesis_operations": [],
+
         }
         context = {
             "context": {"current_turn": {"turn_id": 2, "output": "Antechamber; east exit."}},

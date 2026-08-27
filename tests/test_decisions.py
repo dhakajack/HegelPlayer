@@ -12,7 +12,7 @@ from tests.helpers import make_store
 DECISION = {
     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game may describe nearby details.",
     "repeat_justification": None,
-    "input": {"kind": "line", "text": "look"}, "hypothesis_operations": [],
+    "input": {"kind": "line", "text": "look"}
 }
 CRITIQUE = {"verdict": "keep", "identified_risk": "No material risk.", "evidence": [], "recommended_change": None}
 

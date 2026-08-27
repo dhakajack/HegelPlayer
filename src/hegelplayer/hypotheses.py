@@ -33,6 +33,15 @@ class Hypothesis:
             "history": list(self.history),
         }
 
+    def as_context(self) -> dict[str, Any]:
+        """Return the bounded projection supplied to model roles."""
+        return {
+            "id": self.id,
+            "statement": self.statement,
+            "status": self.status,
+            "latest_evidence_turn_ids": self.evidence_turn_ids[-5:],
+        }
+
 
 class HypothesisManager:
     def __init__(self, store: RunStore, enabled: bool = True) -> None:
@@ -45,6 +54,9 @@ class HypothesisManager:
 
     def active(self) -> list[Hypothesis]:
         return [item for item in self.all() if item.status == "active"]
+
+    def active_context(self, limit: int = 10) -> list[dict[str, Any]]:
+        return [item.as_context() for item in self.active()[-limit:]]
 
     def select(self, *, text: str = "", relevant_ids: Sequence[str] = (), limit: int = 10) -> list[dict[str, Any]]:
         relevant = set(relevant_ids)

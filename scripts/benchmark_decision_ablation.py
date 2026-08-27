@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 from hegelplayer.config import GenerationConfig, load_config
 from hegelplayer.model import ModelError, OMLXRuntime, OpenAICompatibleClient, StructuredModelError
-from hegelplayer.schemas import DECISION_SCHEMA, SchemaError, validate
+from hegelplayer.schemas import DECISION_SCHEMA, HYPOTHESIS_OPERATION, SchemaError, validate
 from hegelplayer.store import RunStore, atomic_write_text
 
 
@@ -46,8 +46,18 @@ def _failed_input(store: RunStore, event_id: str | None) -> Mapping[str, Any]:
     return value
 
 
-def _empty_operations_schema() -> dict[str, Any]:
+def _legacy_full_schema() -> dict[str, Any]:
     result = deepcopy(DECISION_SCHEMA)
+    result["name"] = "legacy_combined_decision_ablation"
+    result["schema"]["properties"]["hypothesis_operations"] = {
+        "type": "array", "items": deepcopy(HYPOTHESIS_OPERATION), "maxItems": 2,
+    }
+    result["schema"]["required"].append("hypothesis_operations")
+    return result
+
+
+def _empty_operations_schema() -> dict[str, Any]:
+    result = _legacy_full_schema()
     result["name"] = "decision_empty_hypothesis_operations_ablation"
     result["schema"]["properties"]["hypothesis_operations"] = {
         "type": "array",
@@ -59,8 +69,6 @@ def _empty_operations_schema() -> dict[str, Any]:
 def _command_only_schema() -> dict[str, Any]:
     result = deepcopy(DECISION_SCHEMA)
     result["name"] = "command_decision_ablation"
-    del result["schema"]["properties"]["hypothesis_operations"]
-    result["schema"]["required"].remove("hypothesis_operations")
     return result
 
 
@@ -91,10 +99,11 @@ def main() -> None:
     prompt = (run_directory / "prompts" / "one-shot-v1.system.txt").read_text(encoding="utf-8")
     no_hypotheses = deepcopy(context)
     no_hypotheses["active_hypotheses"] = []
+    legacy_schema = _legacy_full_schema()
     variants = [
-        ("legacy_response_format_full", False, context, DECISION_SCHEMA, prompt),
-        ("native_full", True, context, DECISION_SCHEMA, prompt),
-        ("native_no_hypothesis_input", True, no_hypotheses, DECISION_SCHEMA, prompt),
+        ("legacy_response_format_full", False, context, legacy_schema, prompt),
+        ("native_full", True, context, legacy_schema, prompt),
+        ("native_no_hypothesis_input", True, no_hypotheses, legacy_schema, prompt),
         ("native_empty_hypothesis_operations", True, context, _empty_operations_schema(), prompt),
         ("native_command_only", True, context, _command_only_schema(), _without_hypothesis_prompt(prompt)),
         (

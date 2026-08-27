@@ -18,4 +18,4 @@ Examples:
 - UNJUSTIFIED: `take sword` succeeded; later parser failures for `take sword from stone` and `remove sword` do not show that the result of exact `take sword` can differ.
 - UNJUSTIFIED: "it might work this time" supplies no causally relevant change.
 
-Return only the requested JSON object.
+Return exactly one complete JSON object matching the supplied schema. Never return an individual field value, evidence array, or hypothesis-operation array.

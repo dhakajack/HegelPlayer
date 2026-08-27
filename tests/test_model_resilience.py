@@ -11,7 +11,7 @@ from hegelplayer.config import GenerationConfig
 from hegelplayer.model import ModelRoleRunner, OpenAICompatibleClient
 from hegelplayer.prompts import PromptRepository
 from hegelplayer.schemas import ANNOTATION_SCHEMA
-from hegelplayer.schemas import DECISION_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPEAT_DECISION_SCHEMA
+from hegelplayer.schemas import DECISION_SCHEMA, HYPOTHESIS_MAINTENANCE_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPEAT_DECISION_SCHEMA
 from hegelplayer.store import TurnRecord
 from tests.helpers import make_store
 
@@ -47,7 +47,7 @@ class ModelResilienceTests(unittest.TestCase):
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
             "repeat_justification": None,
-            "input": {"kind": "line", "text": "go east"}, "hypothesis_operations": [],
+            "input": {"kind": "line", "text": "go east"}
         }
         invalid = {"resolution": "replace", "final_decision": rejected}
         replacement = {
@@ -74,7 +74,7 @@ class ModelResilienceTests(unittest.TestCase):
             client = QueueClient([invalid, valid])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             result = roles.call(
-                "one-shot", repair_input, REPEAT_DECISION_SCHEMA,
+                "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
                 GenerationConfig(max_attempts=2), turn_id=3,
             )
 
@@ -89,7 +89,7 @@ class ModelResilienceTests(unittest.TestCase):
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
             "repeat_justification": None,
-            "input": {"kind": "line", "text": "go east"}, "hypothesis_operations": [],
+            "input": {"kind": "line", "text": "go east"}
         }
         justified = {
             **rejected,
@@ -114,7 +114,7 @@ class ModelResilienceTests(unittest.TestCase):
             client = QueueClient([{"resolution": "justify", "final_decision": justified}])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             result = roles.call(
-                "one-shot", repair_input, REPEAT_DECISION_SCHEMA,
+                "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
                 GenerationConfig(max_attempts=1), turn_id=3,
             )
             self.assertEqual("justify", result["resolution"])
@@ -123,7 +123,7 @@ class ModelResilienceTests(unittest.TestCase):
         rejected = {
             "intent": "Leave.", "evidence": [], "expected_consequence": "Movement may succeed.",
             "repeat_justification": None, "input": {"kind": "line", "text": "east"},
-            "hypothesis_operations": [],
+
         }
         invented = {
             **rejected,
@@ -147,7 +147,7 @@ class ModelResilienceTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(Exception, "post-command output or a supplied later turn"):
                 roles.call(
-                    "one-shot", repair_input, REPEAT_DECISION_SCHEMA,
+                    "one-shot-repair", repair_input, REPEAT_DECISION_SCHEMA,
                     GenerationConfig(max_attempts=1), turn_id=3,
                 )
 
@@ -202,7 +202,7 @@ class ModelResilienceTests(unittest.TestCase):
                 response(json.dumps({
                     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game describes the room.",
                     "repeat_justification": None, "input": {"kind": "line", "text": "look"},
-                    "hypothesis_operations": [],
+
                 }), completion_tokens=80),
             ]
         )
@@ -224,17 +224,8 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertEqual(400, completed["data"]["configured_max_tokens"])
 
     def test_invalid_hypothesis_operation_is_retried_at_response_boundary(self) -> None:
-        base_decision = {
-            "intent": "Test the brass key.",
-            "evidence": [{"turn_id": 0, "fact": "A brass key was found."}],
-            "expected_consequence": "The game may report whether the key fits.",
-            "repeat_justification": None,
-            "input": {"kind": "line", "text": "unlock door with brass key"},
-            "hypothesis_operations": [],
-        }
         invalid = {
-            **base_decision,
-            "hypothesis_operations": [
+            "operations": [
                 {
                     "operation": "create",
                     "hypothesis_id": "h1",
@@ -246,8 +237,7 @@ class ModelResilienceTests(unittest.TestCase):
             ],
         }
         valid = {
-            **base_decision,
-            "hypothesis_operations": [
+            "operations": [
                 {
                     "operation": "create",
                     "hypothesis_id": None,
@@ -265,7 +255,11 @@ class ModelResilienceTests(unittest.TestCase):
             client = QueueClient([invalid, valid])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
             result = roles.call(
-                "one-shot", {}, DECISION_SCHEMA, GenerationConfig(max_attempts=2), turn_id=0
+                "hypothesis-maintenance",
+                {"current_turn": {"turn_id": 0}, "active_hypotheses": []},
+                HYPOTHESIS_MAINTENANCE_SCHEMA,
+                GenerationConfig(max_attempts=2),
+                turn_id=0,
             )
             self.assertEqual(valid, result)
             events = list(store.events())
