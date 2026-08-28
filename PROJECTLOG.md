@@ -235,3 +235,9 @@ This is intentionally a prompt experiment rather than a runtime restriction. Fut
 The command-producing prompts previously placed terse directions such as “Use only the supplied evidence” beside the intent contract, then defined evidence in a later paragraph. This separated the restriction from the explanation needed to apply it and combined multiple output fields in dense prose.
 
 Selection and replacement prompts now present the evidence restriction and definition together, followed by separate intent and expected-consequence paragraphs, repeat handling where applicable, input-kind rules, and the final structured-output reminder. The reordering changes no schema or gameplay mechanism; it is intended to improve attention and human readability through proximity and a consistent field-by-field sequence.
+
+## 2026-08-28 - Immediate consequences versus later choices
+
+The earlier expected-consequence prohibition against describing what the player “will do next” could also be read as forbidding an immediate movement or player-state change caused by the current command. That ambiguity worked against the field's purpose even though the intended target was only later planning.
+
+All command-producing prompts and the shared schema now explicitly allow immediate changes to the player or game world, including movement, inventory, posture, and location, while excluding later commands, plans, and choices. A fictional example contrasts the immediate result of moving east into a parlour with a subsequent choice to examine that parlour, avoiding facts from the development game.
