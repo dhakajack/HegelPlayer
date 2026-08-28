@@ -188,7 +188,7 @@ class ConfigSchemaTests(unittest.TestCase):
     def test_expected_consequence_schema_describes_future_response_without_a_text_pattern(self) -> None:
         expected = DECISION_SCHEMA["schema"]["properties"]["expected_consequence"]
         self.assertIn("simple-future prediction", expected["description"])
-        self.assertIn("modal hedging", expected["description"])
+        self.assertNotIn("modal hedging", expected["description"])
         self.assertIn("player will or should do next", expected["description"])
         self.assertNotIn("pattern", expected)
 

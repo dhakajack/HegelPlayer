@@ -121,7 +121,7 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("simple future indicative", prompt)
                 self.assertIn("The game will describe the camera's visible features.", prompt)
                 self.assertIn("The player should examine the camera next.", prompt)
-                self.assertIn("not with `should`, `may`, `might`, or `probably`", prompt)
+                self.assertNotIn("Express uncertainty through what the response will reveal", prompt)
                 self.assertIn("Never describe what the player will or should do next", prompt)
 
     def test_current_prompts_do_not_assign_repeat_justification_to_players(self) -> None:

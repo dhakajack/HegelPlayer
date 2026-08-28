@@ -126,8 +126,7 @@ DECISION_OBJECT = _strict_object(
             "maxLength": 240,
             "description": (
                 "The best simple-future prediction of the immediate observable game response caused by the exact "
-                "input; uncertainty belongs in what the response will reveal, not modal hedging, and this never "
-                "describes what the player will or should do next."
+                "input; this never describes what the player will or should do next."
             ),
         },
         "input": INPUT_ITEM,
