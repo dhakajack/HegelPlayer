@@ -25,7 +25,6 @@ ANNOTATION = {
 }
 DECISION = {
     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game may describe nearby details.",
-    "repeat_justification": None,
     "input": {"kind": "line", "text": "look"}
 }
 

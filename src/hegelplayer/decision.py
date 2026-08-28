@@ -136,14 +136,13 @@ class _BaseDecisionEngine(DecisionEngine):
     def _adjudicate(
         self,
         context: Mapping[str, Any],
-        decision: Mapping[str, Any],
         assessment: RepeatAssessment,
         *,
         stage: str,
         turn_id: int,
         decision_id: str,
     ) -> dict[str, Any]:
-        packet = self.repeat_guard.adjudication_packet(context, decision, assessment)
+        packet = self.repeat_guard.adjudication_packet(context, assessment)
         data = {"adjudication_packet": packet}
         try:
             result = self._call(
@@ -214,7 +213,6 @@ class _BaseDecisionEngine(DecisionEngine):
         enriched = {
             **dict(decision),
             "evidence": combined,
-            "repeat_justification": str(adjudication["reason"]),
         }
         return enriched, self.repeat_guard.assess(enriched)
 
@@ -403,7 +401,6 @@ class _BaseDecisionEngine(DecisionEngine):
                 return current, assessment
             adjudication = self._adjudicate(
                 context,
-                current,
                 assessment,
                 stage=f"{stage}-round-{repair_round}",
                 turn_id=turn_id,
@@ -492,7 +489,7 @@ class OneShotEngine(_BaseDecisionEngine):
         records: list[Mapping[str, Any]] = [decision]
         if assessment.repeated:
             adjudication = self._adjudicate(
-                context, decision, assessment, stage="one-shot", turn_id=turn_id, decision_id=decision_id
+                context, assessment, stage="one-shot", turn_id=turn_id, decision_id=decision_id
             )
             if adjudication["verdict"] == "justified":
                 decision, assessment = self._apply_justified_adjudication(decision, adjudication)
@@ -559,7 +556,7 @@ class CritiqueReviseEngine(_BaseDecisionEngine):
         records: list[Mapping[str, Any]] = [proposal, revision]
         if assessment.repeated:
             adjudication = self._adjudicate(
-                context, final, assessment, stage="revision", turn_id=turn_id, decision_id=decision_id
+                context, assessment, stage="revision", turn_id=turn_id, decision_id=decision_id
             )
             if adjudication["verdict"] == "justified":
                 final, assessment = self._apply_justified_adjudication(final, adjudication)
@@ -642,7 +639,7 @@ class FullHegelEngine(_BaseDecisionEngine):
         records: list[Mapping[str, Any]] = [thesis, antithesis, synthesis]
         if assessment.repeated:
             adjudication = self._adjudicate(
-                context, final, assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id
+                context, assessment, stage="synthesis", turn_id=turn_id, decision_id=decision_id
             )
             if adjudication["verdict"] == "justified":
                 final, assessment = self._apply_justified_adjudication(final, adjudication)
@@ -766,7 +763,6 @@ def _deterministic_decision(context: Mapping[str, Any]) -> dict[str, Any]:
         "intent": intent,
         "evidence": [],
         "expected_consequence": consequence,
-        "repeat_justification": None,
         "input": proposed,
     }
 
@@ -906,7 +902,6 @@ def _format_decision(decision: Mapping[str, Any], *, indent: str = "") -> list[s
         f"{indent}Intent: {decision['intent']}",
         *_format_evidence(decision.get("evidence", []), indent=indent),
         f"{indent}Expected consequence: {decision['expected_consequence']}",
-        f"{indent}Repeat justification: {decision.get('repeat_justification') or '<not a repeat>'}",
         f"{indent}Proposed input: {proposed['text']} [{proposed['kind']}]",
     ]
 

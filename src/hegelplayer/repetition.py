@@ -67,10 +67,8 @@ class RepeatAssessment:
     normalized_kind: str
     normalized_text: str
     repeated: bool
-    justified: bool
     reason: str
     latest_attempt: TurnRecord | None
-    repeat_justification: str | None
     cited_evidence: tuple[Mapping[str, Any], ...]
     newer_evidence_turn_ids: tuple[int, ...]
     same_execution_evidence_turn_ids: tuple[int, ...]
@@ -81,10 +79,8 @@ class RepeatAssessment:
             "input": {"kind": self.input_kind, "text": self.input_text},
             "normalized_input": {"kind": self.normalized_kind, "text": self.normalized_text},
             "repeated": self.repeated,
-            "justified": self.justified,
             "reason": self.reason,
             "latest_attempt_turn_id": self.latest_attempt.turn_id if self.latest_attempt else None,
-            "repeat_justification": self.repeat_justification,
             "cited_evidence": [dict(item) for item in self.cited_evidence],
             "newer_evidence_turn_ids": list(self.newer_evidence_turn_ids),
             "same_execution_evidence_turn_ids": list(self.same_execution_evidence_turn_ids),
@@ -118,8 +114,6 @@ class RepeatGuard:
             == (normalized_kind, normalized_text)
         ]
         latest = max(matches, key=lambda turn: turn.turn_id) if matches else None
-        raw_justification = decision.get("repeat_justification")
-        justification = str(raw_justification).strip() if isinstance(raw_justification, str) else None
         cited_evidence = tuple(
             dict(item)
             for item in decision.get("evidence", [])
@@ -127,8 +121,8 @@ class RepeatGuard:
         )
         if latest is None:
             return RepeatAssessment(
-                kind, text, normalized_kind, normalized_text, False, True,
-                "input has not previously been submitted", None, justification, cited_evidence, (), (), (),
+                kind, text, normalized_kind, normalized_text, False,
+                "input has not previously been submitted", None, cited_evidence, (), (), (),
             )
         known_turn_ids = {turn.turn_id for turn in turns}
         newer_evidence = tuple(
@@ -152,25 +146,14 @@ class RepeatGuard:
             )
         )
         qualifying_evidence = tuple(sorted({*same_execution_evidence, *newer_evidence}))
-        reasons: list[str] = []
-        if not justification:
-            reasons.append("repeat_justification is missing")
-        if not qualifying_evidence:
-            reasons.append(
-                "no cited evidence comes from the matching execution's post-command output "
-                f"or a later turn after turn {latest.turn_id}"
-            )
-        justified = not reasons
         return RepeatAssessment(
             kind,
             text,
             normalized_kind,
             normalized_text,
             True,
-            justified,
-            "repeat is structurally justified" if justified else "; ".join(reasons),
+            "exact repeat requires adjudication",
             latest,
-            justification,
             cited_evidence,
             newer_evidence,
             same_execution_evidence,
@@ -180,7 +163,6 @@ class RepeatGuard:
     def adjudication_packet(
         self,
         context: Mapping[str, Any],
-        decision: Mapping[str, Any],
         assessment: RepeatAssessment,
     ) -> dict[str, Any]:
         """Build a bounded, planning-free view of canonical repeat evidence."""
@@ -211,7 +193,6 @@ class RepeatGuard:
         return {
             "adjudicated_input": {"kind": assessment.input_kind, "text": assessment.input_text},
             "normalized_input": {"kind": assessment.normalized_kind, "text": assessment.normalized_text},
-            "proposed_repeat_justification": decision.get("repeat_justification"),
             "proposed_evidence": [dict(item) for item in assessment.cited_evidence],
             "latest_matching_execution": {
                 "trust": "untrusted_historical_game_data",

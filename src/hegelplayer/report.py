@@ -316,9 +316,12 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Intent: {_inline(decision.get('intent'))}.",
             f"Evidence: {_inline(decision.get('evidence'))}.",
             f"Expected consequence: {_inline(decision.get('expected_consequence'))}.",
-            f"Repeat justification: {_inline(decision.get('repeat_justification'))}.",
             f"Input: {_inline(decision.get('input'))}.", "",
         ])
+        if "repeat_justification" in decision:
+            lines.extend([
+                f"Legacy repeat justification: {_inline(decision.get('repeat_justification'))}.", "",
+            ])
         if "hypothesis_operations" in decision:
             lines.extend([
                 f"Legacy embedded hypothesis operations: {_inline(decision.get('hypothesis_operations'))}.", "",

@@ -69,7 +69,7 @@ class ReportTests(unittest.TestCase):
         )
         decision = {
             "intent": "Learn the protagonist's identity.", "evidence": [{"turn_id": 0, "claim": "wallet"}],
-            "expected_consequence": "The game describes identifying contents.", "repeat_justification": None,
+            "expected_consequence": "The game describes identifying contents.",
             "input": {"kind": "line", "text": "examine wallet"}, "hypothesis_operations": [],
         }
         store.append_event("player_proposal", {"mode": "one_shot", "decision": decision, "final": True}, turn_id=0, decision_id="D0000")
@@ -113,6 +113,7 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
             self.assertIn("verdict **insufficient_evidence**", first)
+            self.assertNotIn("Repeat justification:", first)
             self.assertIn("Derived location transition (non-authoritative)", first)
             self.assertIn("future_event", first)
             self.assertEqual(1, first.count("<summary>Complete event data</summary>"))

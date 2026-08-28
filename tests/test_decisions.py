@@ -13,7 +13,6 @@ from tests.helpers import make_store
 
 DECISION = {
     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game may describe nearby details.",
-    "repeat_justification": None,
     "input": {"kind": "line", "text": "look"}
 }
 CRITIQUE = {"verdict": "keep", "identified_risk": "No material risk.", "evidence": [], "recommended_change": None}
@@ -138,7 +137,7 @@ class DecisionTests(unittest.TestCase):
         self.assertIn("Intent: Inspect.", thesis)
         self.assertIn("Turn 3: The hatch is visibly open.", thesis)
         self.assertIn("Expected consequence: The game may describe nearby details.", thesis)
-        self.assertIn("Repeat justification: <not a repeat>", thesis)
+        self.assertNotIn("Repeat justification", thesis)
         self.assertIn("Proposed input: look [line]", thesis)
 
         critic = format_decision_stage("D0003", "antithesis", CRITIQUE)

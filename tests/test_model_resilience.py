@@ -46,7 +46,6 @@ class ModelResilienceTests(unittest.TestCase):
         rejected = {
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
-            "repeat_justification": None,
             "input": {"kind": "line", "text": "go east"}
         }
         invalid = rejected
@@ -89,11 +88,10 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertIn("Return a different input", feedback["required_correction"])
             self.assertEqual(2, completed["data"]["attempt"])
 
-    def test_replacement_contract_rejects_repeat_justification(self) -> None:
+    def test_replacement_contract_rejects_removed_repeat_justification_field(self) -> None:
         rejected = {
             "intent": "Leave the room.", "evidence": [],
             "expected_consequence": "The game may report movement east.",
-            "repeat_justification": None,
             "input": {"kind": "line", "text": "go east"}
         }
         invalid = {
@@ -116,7 +114,7 @@ class ModelResilienceTests(unittest.TestCase):
             store = make_store(Path(temporary))
             client = QueueClient([invalid])
             roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
-            with self.assertRaisesRegex(Exception, "repeat_justification must be null"):
+            with self.assertRaisesRegex(Exception, "unexpected fields: repeat_justification"):
                 roles.call(
                     "one-shot-repair", repair_input, REPLACEMENT_DECISION_SCHEMA,
                     GenerationConfig(max_attempts=1), turn_id=3,
@@ -126,7 +124,6 @@ class ModelResilienceTests(unittest.TestCase):
         packet = {
             "adjudicated_input": {"kind": "line", "text": "east"},
             "normalized_input": {"kind": "line", "text": "east"},
-            "proposed_repeat_justification": None,
             "proposed_evidence": [],
             "latest_matching_execution": {"turn_id": 2, "command": "east", "output": "Antechamber."},
             "execution_predecessor": {"turn_id": 1, "output": "Drawbridge."},
@@ -172,7 +169,7 @@ class ModelResilienceTests(unittest.TestCase):
                 response("[]", completion_tokens=400) | {"choices": [{"message": {"content": "[]"}, "finish_reason": "length"}]},
                 response(json.dumps({
                     "intent": "Inspect.", "evidence": [], "expected_consequence": "The game describes the room.",
-                    "repeat_justification": None, "input": {"kind": "line", "text": "look"},
+                    "input": {"kind": "line", "text": "look"},
 
                 }), completion_tokens=80),
             ]

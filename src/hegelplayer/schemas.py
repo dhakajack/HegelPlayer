@@ -130,14 +130,9 @@ DECISION_OBJECT = _strict_object(
                 "describes what the player will or should do next."
             ),
         },
-        "repeat_justification": {
-            "type": ["string", "null"],
-            "maxLength": 300,
-            "description": "Null for a new input; for an exact repeat, why post-execution or later evidence makes a different result plausible.",
-        },
         "input": INPUT_ITEM,
     },
-    ["intent", "evidence", "expected_consequence", "repeat_justification", "input"],
+    ["intent", "evidence", "expected_consequence", "input"],
 )
 
 HYPOTHESIS_MAINTENANCE_SCHEMA = strict_schema(
@@ -236,44 +231,6 @@ REPEAT_ADJUDICATION_SCHEMA = strict_schema(
     ),
 )
 
-# Legacy contracts remain importable so existing run snapshots and older tests/tools
-# can still identify them. New repair calls use the replacement-only contract below.
-REPEAT_RESOLUTION = {
-    "type": "string",
-    "enum": ["replace", "justify"],
-    "description": "Legacy repeat-repair resolution.",
-}
-REPEAT_DECISION_SCHEMA = strict_schema(
-    "decision_repeat_repair_v1",
-    _strict_object(
-        {"resolution": REPEAT_RESOLUTION, "final_decision": DECISION_OBJECT},
-        ["resolution", "final_decision"],
-    ),
-)
-REPEAT_REVISION_SCHEMA = strict_schema(
-    "revision_repeat_repair_v1",
-    _strict_object(
-        {
-            "resolution": REPEAT_RESOLUTION,
-            "critique": CRITIQUE_OBJECT,
-            "final_decision": DECISION_OBJECT,
-        },
-        ["resolution", "critique", "final_decision"],
-    ),
-)
-REPEAT_SYNTHESIS_SCHEMA = strict_schema(
-    "synthesis_repeat_repair_v1",
-    _strict_object(
-        {
-            "resolution": REPEAT_RESOLUTION,
-            "choice": {"type": "string", "enum": ["retain", "adopt_critique", "new"]},
-            "rationale": {"type": "string", "maxLength": 300},
-            "final_decision": DECISION_OBJECT,
-        },
-        ["resolution", "choice", "rationale", "final_decision"],
-    ),
-)
-
 REPLACEMENT_DECISION_SCHEMA = strict_schema(
     "replacement_decision_v1",
     DECISION_OBJECT,
@@ -312,13 +269,7 @@ def validate(
     _validate(value, schema, "$")
     known_ids = _known_hypothesis_ids(context) if context is not None else None
     name = schema_wrapper.get("name")
-    if name in {
-        "decision_repeat_repair_v1",
-        "revision_repeat_repair_v1",
-        "synthesis_repeat_repair_v1",
-    }:
-        _validate_repeat_repair_semantics(value, context)
-    elif name == "replacement_decision_v1":
+    if name == "replacement_decision_v1":
         _validate_replacement_decision_semantics(value, context)
     elif name == "repeat_adjudication_v1":
         _validate_repeat_adjudication_semantics(value, context)
@@ -414,63 +365,6 @@ def _known_hypothesis_ids(value: Any) -> set[str]:
     return result
 
 
-def _validate_repeat_repair_semantics(
-    response: Mapping[str, Any],
-    context: Mapping[str, Any] | None,
-) -> None:
-    if context is None:
-        raise SchemaError("repeat repair validation requires the supplied repair context")
-    repair = context.get("repeat_repair")
-    if not isinstance(repair, Mapping):
-        raise SchemaError("repeat repair response requires repeat_repair input")
-    rejected = repair.get("rejected_decision")
-    assessment = repair.get("assessment")
-    if not isinstance(rejected, Mapping) or not isinstance(assessment, Mapping):
-        raise SchemaError("repeat_repair input is missing its rejected decision or assessment")
-
-    final = response["final_decision"]
-    original_input = _normalized_input(rejected)
-    final_input = _normalized_input(final)
-    resolution = response["resolution"]
-    justification = final.get("repeat_justification")
-
-    forbidden_inputs = {
-        normalize_input(str(value.get("kind") or ""), str(value.get("text") or ""))
-        for item in repair.get("forbidden_commands", [])
-        if isinstance(item, Mapping)
-        for value in [item.get("input")]
-        if isinstance(value, Mapping)
-    }
-    if final_input in forbidden_inputs:
-        raise SchemaError("$.final_decision.input matches a command forbidden for this turn")
-
-    if resolution == "replace":
-        if final_input == original_input:
-            raise SchemaError("$.final_decision must change the rejected input when resolution is replace")
-        if justification is not None:
-            raise SchemaError("$.final_decision.repeat_justification must be null when resolution is replace")
-        return
-
-    if final_input != original_input:
-        raise SchemaError("$.final_decision must retain the rejected input when resolution is justify")
-    if not isinstance(justification, str) or not justification.strip():
-        raise SchemaError("$.final_decision.repeat_justification must explain a justify resolution")
-    latest_turn_id = assessment.get("latest_attempt_turn_id")
-    if not isinstance(latest_turn_id, int):
-        raise SchemaError("repeat_repair assessment is missing latest_attempt_turn_id")
-
-    evidence_ids = {
-        item.get("turn_id")
-        for item in final.get("evidence", [])
-        if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
-    }
-    supplied_ids = _repeat_repair_supplied_turn_ids(context)
-    if not any(turn_id >= latest_turn_id and turn_id in supplied_ids for turn_id in evidence_ids):
-        raise SchemaError(
-            "$.final_decision.evidence must cite the matching execution's post-command output or a supplied later turn"
-        )
-
-
 def _validate_replacement_decision_semantics(
     response: Mapping[str, Any],
     context: Mapping[str, Any] | None,
@@ -480,8 +374,6 @@ def _validate_replacement_decision_semantics(
     control = context.get("application_control")
     if not isinstance(control, Mapping) or control.get("required_action") != "choose_replacement":
         raise SchemaError("replacement input is missing trusted choose_replacement control")
-    if response.get("repeat_justification") is not None:
-        raise SchemaError("$.repeat_justification must be null for a replacement command")
     candidate = _normalized_input(response)
     for item in control.get("forbidden_inputs", []):
         if not isinstance(item, Mapping):
@@ -533,22 +425,6 @@ def _adjudication_packet_turn_ids(packet: Mapping[str, Any]) -> set[int]:
             for turn in candidates
             if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int)
         )
-    return result
-
-
-def _repeat_repair_supplied_turn_ids(context: Mapping[str, Any]) -> set[int]:
-    result = _supplied_turn_ids(context.get("context"))
-    repair = context.get("repeat_repair")
-    if not isinstance(repair, Mapping):
-        return result
-    assessment = repair.get("assessment")
-    if isinstance(assessment, Mapping):
-        latest = assessment.get("latest_attempt")
-        if isinstance(latest, Mapping) and isinstance(latest.get("turn_id"), int):
-            result.add(latest["turn_id"])
-        latest_id = assessment.get("latest_attempt_turn_id")
-        if isinstance(latest_id, int):
-            result.add(latest_id)
     return result
 
 

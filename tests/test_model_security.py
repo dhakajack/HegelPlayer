@@ -18,7 +18,6 @@ VALID_DECISION = {
     "intent": "Inspect.",
     "evidence": [],
     "expected_consequence": "Learn what is nearby.",
-    "repeat_justification": None,
     "input": {"kind": "line", "text": "look"},
 
 }
@@ -124,6 +123,11 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("The player should examine the camera next.", prompt)
                 self.assertIn("not with `should`, `may`, `might`, or `probably`", prompt)
                 self.assertIn("Never describe what the player will or should do next", prompt)
+
+    def test_current_prompts_do_not_assign_repeat_justification_to_players(self) -> None:
+        for path in (ROOT / "prompts").glob("*-v1.system.txt"):
+            with self.subTest(role=path.name):
+                self.assertNotIn("repeat_justification", path.read_text(encoding="utf-8"))
 
     def test_every_focused_prompt_reinforces_complete_object_output(self) -> None:
         repository = PromptRepository(ROOT / "prompts")

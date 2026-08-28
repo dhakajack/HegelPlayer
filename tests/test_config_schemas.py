@@ -56,11 +56,13 @@ class ConfigSchemaTests(unittest.TestCase):
             "intent": "Inspect the room.",
             "evidence": [],
             "expected_consequence": "Visible features may become clear.",
-            "repeat_justification": None,
             "input": {"kind": "line", "text": "look"},
 
         }
         validate(valid, DECISION_SCHEMA)
+        self.assertNotIn("repeat_justification", DECISION_SCHEMA["schema"]["properties"])
+        with self.assertRaisesRegex(SchemaError, "unexpected fields: repeat_justification"):
+            validate({**valid, "repeat_justification": None}, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
             validate({**valid, "secret_reasoning": "long narrative"}, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
@@ -177,7 +179,6 @@ class ConfigSchemaTests(unittest.TestCase):
             "intent": "Learn why the telephone is ringing.",
             "evidence": [],
             "expected_consequence": "The game identifies the caller or reason for the call.",
-            "repeat_justification": None,
             "input": {"kind": "line", "text": "answer telephone"},
         }
         validate(valid, DECISION_SCHEMA)
@@ -229,12 +230,11 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertEqual("set_status", set_status["properties"]["operation"]["const"])
         self.assertEqual("null", set_status["properties"]["statement"]["type"])
 
-    def test_replacement_contract_rejects_forbidden_commands_and_justifications(self) -> None:
+    def test_replacement_contract_rejects_forbidden_commands_and_legacy_field(self) -> None:
         replacement = {
             "intent": "Try another route.",
             "evidence": [],
             "expected_consequence": "The game may describe another location.",
-            "repeat_justification": None,
             "input": {"kind": "line", "text": "  LOOK  "},
 
         }
@@ -249,7 +249,7 @@ class ConfigSchemaTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(SchemaError, "forbidden input F1"):
             validate(replacement, REPLACEMENT_DECISION_SCHEMA, context=context)
-        with self.assertRaisesRegex(SchemaError, "repeat_justification must be null"):
+        with self.assertRaisesRegex(SchemaError, "unexpected fields: repeat_justification"):
             validate(
                 {**replacement, "input": {"kind": "line", "text": "north"},
                  "repeat_justification": "Try again."},

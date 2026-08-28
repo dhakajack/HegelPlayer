@@ -21,12 +21,11 @@ CRITIQUE = {
 }
 
 
-def decision(command: str, *, justification: str | None = None, evidence=()):
+def decision(command: str, *, evidence=()):
     return {
         "intent": "Learn something new.",
         "evidence": list(evidence),
         "expected_consequence": "The game may reveal new information.",
-        "repeat_justification": justification,
         "input": {"kind": "line", "text": command},
 
     }
@@ -102,7 +101,7 @@ class RepetitionTests(unittest.TestCase):
         self.assertEqual(normalize_input("LINE", "  Examine   Wallet "), ("line", "examine wallet"))
         self.assertNotEqual(normalize_input("line", "x wallet"), normalize_input("line", "examine wallet"))
 
-    def test_repeat_accepts_same_execution_or_later_evidence_structurally(self) -> None:
+    def test_repeat_assessment_tracks_evidence_timing_without_authorizing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             add_turn(store, 0, None, "Opening")
@@ -112,35 +111,30 @@ class RepetitionTests(unittest.TestCase):
 
             missing = guard.assess(decision(" EXAMINE   WALLET "))
             self.assertTrue(missing.repeated)
-            self.assertFalse(missing.justified)
+            self.assertEqual("exact repeat requires adjudication", missing.reason)
             stale = guard.assess(
                 decision(
                     "examine wallet",
-                    justification="The opening matters.",
                     evidence=[{"turn_id": 0, "fact": "The game opened."}],
                 )
             )
-            self.assertFalse(stale.justified)
+            self.assertEqual((), stale.qualifying_evidence_turn_ids)
             same_execution = guard.assess(
                 decision(
                     "examine wallet",
-                    justification="The matching output may establish a new operating context.",
                     evidence=[{"turn_id": 1, "fact": "It was examined."}],
                 )
             )
-            self.assertTrue(same_execution.justified)
             self.assertEqual((1,), same_execution.same_execution_evidence_turn_ids)
             self.assertEqual((1,), same_execution.qualifying_evidence_turn_ids)
-            justified = guard.assess(
+            later = guard.assess(
                 decision(
                     "examine wallet",
-                    justification="It has since been opened, so examination may reveal contents.",
                     evidence=[{"turn_id": 2, "fact": "The wallet is now open."}],
                 )
             )
-            self.assertTrue(justified.justified)
-            self.assertEqual((2,), justified.newer_evidence_turn_ids)
-            self.assertEqual((2,), justified.qualifying_evidence_turn_ids)
+            self.assertEqual((2,), later.newer_evidence_turn_ids)
+            self.assertEqual((2,), later.qualifying_evidence_turn_ids)
 
     def test_focused_adjudication_packet_derives_location_transition(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -164,7 +158,7 @@ class RepetitionTests(unittest.TestCase):
                 "previous_decision": {"intent": "irrelevant"},
                 "recent_repeat_rejections": [{"input": {"text": "look"}}],
             }
-            packet = guard.adjudication_packet(context, proposed, assessment)
+            packet = guard.adjudication_packet(context, assessment)
             self.assertEqual({"kind": "line", "text": "east"}, packet["adjudicated_input"])
             self.assertEqual(1, packet["latest_matching_execution"]["turn_id"])
             self.assertEqual(0, packet["execution_predecessor"]["turn_id"])
@@ -184,6 +178,7 @@ class RepetitionTests(unittest.TestCase):
             self.assertNotIn("recent_repeat_rejections", packet)
             self.assertNotIn("intent", packet)
             self.assertNotIn("expected_consequence", packet)
+            self.assertNotIn("proposed_repeat_justification", packet)
 
     def test_missing_or_unchanged_locations_produce_no_transition_hint(self) -> None:
         for earlier, later in ((None, "Hall"), ("Hall", None), ("Hall", "hall")):
@@ -193,7 +188,7 @@ class RepetitionTests(unittest.TestCase):
                 add_turn(store, 1, "look", "After", location=later)
                 guard = RepeatGuard(store)
                 proposed = decision("look")
-                packet = guard.adjudication_packet({}, proposed, guard.assess(proposed))
+                packet = guard.adjudication_packet({}, guard.assess(proposed))
                 self.assertIsNone(packet["derived_location_transition"])
 
     def test_each_mode_can_replace_multiple_repeated_final_commands(self) -> None:
@@ -396,7 +391,6 @@ class RepetitionTests(unittest.TestCase):
             add_turn(store, 1, "open panel", "The panel opens.", outcome="success")
             justified = decision(
                 "look",
-                justification="The panel opened after the last look, so the room description may differ.",
                 evidence=[{"turn_id": 1, "fact": "The panel opened."}],
             )
             roles = ScriptedRoles({
@@ -515,7 +509,7 @@ class RepetitionTests(unittest.TestCase):
                 )
                 if verdict == "justified":
                     self.assertEqual("north", trace.final_decision["input"]["text"])
-                    self.assertIn("Raising the portcullis", trace.final_decision["repeat_justification"])
+                    self.assertNotIn("repeat_justification", trace.final_decision)
                     self.assertNotIn("repeat_repair_started", [event["type"] for event in store.events()])
                 else:
                     self.assertEqual("south", trace.final_decision["input"]["text"])
