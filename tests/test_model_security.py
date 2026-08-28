@@ -124,6 +124,25 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertNotIn("Express uncertainty through what the response will reveal", prompt)
                 self.assertIn("Never describe what the player will or should do next", prompt)
 
+    def test_decision_output_prompts_group_and_order_field_contracts(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        roles = (
+            "one-shot", "proposal", "revision", "thesis", "synthesis",
+            "one-shot-repair", "revision-repair", "synthesis-repair",
+        )
+        for role in roles:
+            with self.subTest(role=role):
+                prompt = repository.load(role).text
+                evidence = prompt.index("Use only facts from the supplied")
+                intent = prompt.index("Intent states the immediate useful purpose")
+                consequence = prompt.index("Expected consequence predicts")
+                input_kind = prompt.index("Use input kind")
+                output = prompt.index("Return exactly one complete JSON object")
+                self.assertLess(evidence, intent)
+                self.assertLess(intent, consequence)
+                self.assertLess(consequence, input_kind)
+                self.assertLess(input_kind, output)
+
     def test_current_prompts_do_not_assign_repeat_justification_to_players(self) -> None:
         for path in (ROOT / "prompts").glob("*-v1.system.txt"):
             with self.subTest(role=path.name):
