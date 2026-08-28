@@ -189,7 +189,8 @@ class ConfigSchemaTests(unittest.TestCase):
         expected = DECISION_SCHEMA["schema"]["properties"]["expected_consequence"]
         self.assertIn("simple-future prediction", expected["description"])
         self.assertNotIn("modal hedging", expected["description"])
-        self.assertIn("player will or should do next", expected["description"])
+        self.assertIn("immediate change to the player or game world", expected["description"])
+        self.assertIn("never a later command", expected["description"])
         self.assertNotIn("pattern", expected)
 
     def test_hypothesis_maintenance_applies_operation_semantics(self) -> None:

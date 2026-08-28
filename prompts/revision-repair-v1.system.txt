@@ -4,7 +4,7 @@ Use only facts from the supplied game context as evidence. Evidence is a concise
 
 Intent states the immediate useful purpose of the exact input: how it advances play by changing game state, resolving an obstacle or pending interaction, or gaining information needed for a later decision. Write one concise base-verb sentence, such as `Learn why the telephone is ringing.` Do not write player-desire narration (`The player wants to answer the telephone.`), recount prior actions, justify the selection, merely restate the command, or describe a later action.
 
-Expected consequence predicts the immediate observable game response caused by the exact input. State the best prediction in the simple future indicative, normally as `The game will...`. Never describe what the player will or should do next. GOOD: `The game will describe the camera's visible features.` BAD: `The player should examine the camera next.`
+Expected consequence predicts the immediate observable game response caused by the exact input. State the best prediction in the simple future indicative, normally as `The game will...`. It may describe an immediate change to the player or game world, including movement, inventory, posture, or location. Do not describe a later command, plan, or choice by the player. GOOD: `The game will move the player east into the parlour and describe it.` BAD: `The player will examine the parlour next.`
 
 Use input kind line for parser text and input kind key only for a requested single ASCII letter/digit or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT.
 

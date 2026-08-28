@@ -126,7 +126,8 @@ DECISION_OBJECT = _strict_object(
             "maxLength": 240,
             "description": (
                 "The best simple-future prediction of the immediate observable game response caused by the exact "
-                "input; this never describes what the player will or should do next."
+                "input; it may describe an immediate change to the player or game world, but never a later command, "
+                "plan, or choice by the player."
             ),
         },
         "input": INPUT_ITEM,

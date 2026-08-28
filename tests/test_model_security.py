@@ -119,10 +119,12 @@ class ModelSecurityTests(unittest.TestCase):
             with self.subTest(role=role):
                 prompt = repository.load(role).text
                 self.assertIn("simple future indicative", prompt)
-                self.assertIn("The game will describe the camera's visible features.", prompt)
-                self.assertIn("The player should examine the camera next.", prompt)
+                self.assertIn("immediate change to the player or game world", prompt)
+                self.assertIn("The game will move the player east into the parlour and describe it.", prompt)
+                self.assertIn("The player will examine the parlour next.", prompt)
                 self.assertNotIn("Express uncertainty through what the response will reveal", prompt)
-                self.assertIn("Never describe what the player will or should do next", prompt)
+                self.assertIn("Do not describe a later command, plan, or choice by the player", prompt)
+                self.assertNotIn("Never describe what the player will or should do next", prompt)
 
     def test_decision_output_prompts_group_and_order_field_contracts(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
