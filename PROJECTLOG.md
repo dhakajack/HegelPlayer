@@ -229,3 +229,9 @@ Current decision and replacement schemas now contain only intent, turn-linked ev
 The command-producing prompts no longer add the sentence “Express uncertainty through what the response will reveal, not with `should`, `may`, `might`, or `probably`.” The instruction was dense and partially duplicated the positive requirement to use the simple future indicative plus the fictional camera example. The shared decision schema likewise no longer characterizes modal hedging.
 
 This is intentionally a prompt experiment rather than a runtime restriction. Future runs will show whether the remaining concise guidance is sufficient; if modal language returns, a clearer mitigation can be designed from those artifacts.
+
+## 2026-08-28 - Grouped command-field guidance
+
+The command-producing prompts previously placed terse directions such as “Use only the supplied evidence” beside the intent contract, then defined evidence in a later paragraph. This separated the restriction from the explanation needed to apply it and combined multiple output fields in dense prose.
+
+Selection and replacement prompts now present the evidence restriction and definition together, followed by separate intent and expected-consequence paragraphs, repeat handling where applicable, input-kind rules, and the final structured-output reminder. The reordering changes no schema or gameplay mechanism; it is intended to improve attention and human readability through proximity and a consistent field-by-field sequence.
