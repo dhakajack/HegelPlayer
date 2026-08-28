@@ -35,7 +35,13 @@ class MemoryTests(unittest.TestCase):
                 store.record_game_output(turn_id=index, command=None, command_kind=None, output=f"turn {index}")
             manager = HypothesisManager(store)
             manager.apply_operations(
-                [{"operation": "create", "hypothesis_id": None, "statement": "The brass key may open the cellar door.", "status": None, "reason": "Both were observed.", "evidence_turn_ids": [0, 1]}],
+                [{
+                    "operation": "create", "hypothesis_id": None,
+                    "statement": "The brass key may open the cellar door.",
+                    "disproof_condition": "The game explicitly says the brass key does not fit the cellar door.",
+                    "decision_relevance": "Determines whether another route through the cellar is needed.",
+                    "reason": "Both objects were observed.", "evidence_turn_ids": [1],
+                }],
                 turn_id=1,
                 decision_id="D0001",
                 known_turn_ids=[0, 1],
@@ -48,19 +54,25 @@ class MemoryTests(unittest.TestCase):
                 previous_decision=None,
             )
             self.assertEqual("H0001", context["active_hypotheses"][0]["id"])
-            self.assertEqual([0, 1], context["active_hypotheses"][0]["latest_evidence_turn_ids"])
+            self.assertEqual([1], context["active_hypotheses"][0]["latest_evidence_turn_ids"])
+            self.assertIn("does not fit", context["active_hypotheses"][0]["disproof_condition"])
+            self.assertIn("another route", context["active_hypotheses"][0]["decision_relevance"])
             self.assertNotIn("history", context["active_hypotheses"][0])
             self.assertNotIn("created_turn_id", context["active_hypotheses"][0])
             manager.apply_operations(
-                [{"operation": "set_status", "hypothesis_id": "H0001", "statement": None, "status": "confirmed", "reason": "The door opened.", "evidence_turn_ids": [1]}],
+                [{
+                    "operation": "resolve", "hypothesis_id": "H0001",
+                    "reason": "The door opened.", "evidence_turn_ids": [1],
+                }],
                 turn_id=1,
                 decision_id="D0001",
                 known_turn_ids=[0, 1],
             )
             replayed = HypothesisManager(store).all()[0]
-            self.assertEqual("confirmed", replayed.status)
-            self.assertEqual([0, 1], replayed.evidence_turn_ids)
+            self.assertEqual("resolved", replayed.status)
+            self.assertEqual([1], replayed.evidence_turn_ids)
             self.assertEqual(2, len(replayed.history))
+            self.assertEqual([], HypothesisManager(store).active())
 
     def test_hypothesis_operation_shapes_are_semantically_checked(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -69,9 +81,95 @@ class MemoryTests(unittest.TestCase):
             manager = HypothesisManager(store)
             with self.assertRaisesRegex(HypothesisError, "null hypothesis_id"):
                 manager.apply_operations(
-                    [{"operation": "create", "hypothesis_id": "H9999", "statement": "A grounded testable idea.", "status": None, "reason": "Observed.", "evidence_turn_ids": [0]}],
+                    [{
+                        "operation": "create", "hypothesis_id": "H9999",
+                        "statement": "A grounded testable idea.",
+                        "disproof_condition": "The game explicitly contradicts the proposed relationship.",
+                        "decision_relevance": "Determines which nearby object to investigate.",
+                        "reason": "Observed.", "evidence_turn_ids": [0],
+                    }],
                     turn_id=0, decision_id="D0000", known_turn_ids=[0],
                 )
+
+    def test_invalid_second_hypothesis_operation_is_atomic(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.record_game_output(turn_id=0, command=None, command_kind=None, output="turn")
+            manager = HypothesisManager(store)
+            create = {
+                "operation": "create", "hypothesis_id": None,
+                "statement": "The copper lever controls the outer gate.",
+                "disproof_condition": "The game explicitly says the lever is disconnected from the gate.",
+                "decision_relevance": "Determines whether the lever is useful for leaving the courtyard.",
+                "reason": "The lever and gate are both described.", "evidence_turn_ids": [0],
+            }
+            manager.apply_operations([create], turn_id=0, decision_id="D0000", known_turn_ids=[0])
+            store.record_game_output(turn_id=1, command="look", command_kind="line", output="another turn")
+            valid_first = {
+                "operation": "retire", "hypothesis_id": "H0001",
+                "reason": "The route is no longer relevant.", "evidence_turn_ids": [1],
+            }
+            invalid_second = {
+                "operation": "retire", "hypothesis_id": "H9999",
+                "reason": "No longer useful.", "evidence_turn_ids": [1],
+            }
+            events_before = len(store.events())
+            with self.assertRaisesRegex(HypothesisError, "unknown hypothesis ID"):
+                manager.apply_operations(
+                    [valid_first, invalid_second], turn_id=1, decision_id="D0001", known_turn_ids=[0, 1]
+                )
+            self.assertEqual("active", manager.all()[0].status)
+            self.assertEqual(events_before, len(store.events()))
+
+    def test_two_existing_lifecycle_transitions_consume_the_operation_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            manager = HypothesisManager(store)
+            for turn_id, statement in ((0, "The red token opens the gate."), (1, "The bell controls the bridge.")):
+                store.record_game_output(
+                    turn_id=turn_id, command=None, command_kind=None, output=f"turn {turn_id}"
+                )
+                manager.apply_operations([{
+                    "operation": "create", "hypothesis_id": None, "statement": statement,
+                    "disproof_condition": f"The game explicitly contradicts: {statement}",
+                    "decision_relevance": "Determines which available route should be investigated.",
+                    "reason": "A possible relationship is described.", "evidence_turn_ids": [turn_id],
+                }], turn_id=turn_id, decision_id=f"D{turn_id:04d}", known_turn_ids=range(turn_id + 1))
+            store.record_game_output(turn_id=2, command="look", command_kind="line", output="turn 2")
+            applied = manager.apply_operations([
+                {
+                    "operation": "falsify", "hypothesis_id": "H0001",
+                    "reason": "The game explicitly says the token does not fit.", "evidence_turn_ids": [2],
+                },
+                {
+                    "operation": "retire", "hypothesis_id": "H0002",
+                    "reason": "The bridge route is no longer available.", "evidence_turn_ids": [2],
+                },
+            ], turn_id=2, decision_id="D0002", known_turn_ids=[0, 1, 2])
+            self.assertEqual(["falsify", "retire"], [item["operation"] for item in applied])
+            self.assertEqual(["falsified", "retired"], [item.status for item in manager.all()])
+            self.assertEqual([], manager.active())
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("hypothesis_falsified", event_types)
+            self.assertIn("hypothesis_retired", event_types)
+
+    def test_legacy_hypothesis_events_remain_replayable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.append_event("hypothesis_created", {"hypothesis": {
+                "id": "H0001", "statement": "Legacy proposition.", "created_turn_id": 0,
+                "status": "active", "evidence_turn_ids": [0], "history": [],
+            }}, turn_id=0)
+            store.append_event("hypothesis_status_changed", {
+                "hypothesis_id": "H0001", "change": {
+                    "turn_id": 1, "from": "active", "to": "confirmed",
+                    "reason": "Legacy result.", "evidence_turn_ids": [1],
+                },
+            }, turn_id=1)
+            replayed = HypothesisManager(store).all()[0]
+            self.assertEqual("confirmed", replayed.status)
+            self.assertIsNone(replayed.disproof_condition)
+            self.assertIsNone(replayed.decision_relevance)
 
     def test_fts_retrieves_complete_old_turn_and_respects_immediate_exclusion(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -90,11 +188,31 @@ class MemoryTests(unittest.TestCase):
                 hypotheses=[],
                 excluded_turn_ids={1, 2},
             )
-            index.close()
             self.assertEqual([0], [hit.turn.turn_id for hit in result.hits])
             self.assertEqual("unlock cellar door", result.hits[0].turn.command)
             self.assertIn("sticks", result.hits[0].turn.output)
             self.assertIn("object_npc_overlap", result.hits[0].reasons)
+            index.close()
+
+    def test_retrieval_uses_only_hypothesis_statement_terms(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            index = RetrievalIndex(Path(temporary) / "retrieval.sqlite", RetrievalConfig())
+            result = index.search(
+                current_turn_id=1,
+                current_command="wait",
+                current_output="Time passes.",
+                annotation={},
+                hypotheses=[{
+                    "statement": "The amber mechanism controls the portcullis.",
+                    "disproof_condition": "A violet inscription explicitly denies the connection.",
+                    "decision_relevance": "An ultraviolet route choice depends on it.",
+                }],
+                excluded_turn_ids=(),
+            )
+            self.assertIn("amber", result.query_term_sources["hypotheses"])
+            self.assertNotIn("violet", result.query_terms)
+            self.assertNotIn("ultraviolet", result.query_terms)
+            index.close()
 
     def test_context_has_current_plus_two_previous_and_retrieval_separate(self) -> None:
         turns = [turn(index, "look", f"output {index}", location="Room") for index in range(4)]

@@ -74,6 +74,23 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn('mentioned_objects ["counter", "toaster", "Pop-Tart"]', prompt)
         self.assertIn("opening room description is informational", prompt)
 
+    def test_annotation_and_hypothesis_prompts_use_falsifiable_lifecycle(self) -> None:
+        repository = PromptRepository(ROOT / "prompts")
+        annotation = repository.load("annotation").text
+        self.assertIn("relation `resolves`", annotation)
+        self.assertIn("`disproves`", annotation)
+        self.assertIn("`neutral`", annotation)
+        self.assertIn("absence of mention", annotation)
+        self.assertIn("copy the same concise decisive fact verbatim", annotation)
+        self.assertNotIn("relation `supports`", annotation)
+
+        maintenance = repository.load("hypothesis-maintenance").text
+        self.assertIn("falsifiable, decision-relevant propositions", maintenance)
+        self.assertIn("Existing-hypothesis transitions have priority", maintenance)
+        self.assertIn("create at most one new hypothesis", maintenance)
+        self.assertIn("Prefer an empty operations list", maintenance)
+        self.assertIn("Never emit an active-to-active update", maintenance)
+
     def test_decision_and_critique_prompts_define_turn_linked_evidence(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         for role in ("one-shot", "proposal", "critique", "revision", "thesis", "antithesis", "synthesis"):

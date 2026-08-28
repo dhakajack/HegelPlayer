@@ -177,7 +177,8 @@ class HypothesisRoles(FakeRoles):
                 "operation": "create",
                 "hypothesis_id": None,
                 "statement": "The brass key may open a locked door.",
-                "status": None,
+                "disproof_condition": "The game explicitly says the brass key does not fit the locked door.",
+                "decision_relevance": "Determines whether another way through the locked door is needed.",
                 "reason": "The opening mentions a brass key.",
                 "evidence_turn_ids": [turn_id],
             }]}
@@ -251,6 +252,8 @@ class RunnerTests(unittest.TestCase):
             hypothesis = roles.decision_context["active_hypotheses"][0]
             self.assertEqual("H0001", hypothesis["id"])
             self.assertEqual([0], hypothesis["latest_evidence_turn_ids"])
+            self.assertIn("does not fit", hypothesis["disproof_condition"])
+            self.assertIn("another way", hypothesis["decision_relevance"])
             self.assertNotIn("history", hypothesis)
             self.assertIn("hypothesis_maintenance_completed", [event["type"] for event in store.events()])
             self.assertIn(

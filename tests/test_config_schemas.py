@@ -194,42 +194,87 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertNotIn("pattern", expected)
 
     def test_hypothesis_maintenance_applies_operation_semantics(self) -> None:
-        invalid = {"operations": [
-                {
-                    "operation": "set_status",
-                    "hypothesis_id": "H0001",
-                    "statement": "must be null",
-                    "status": "confirmed",
-                    "reason": "New evidence.",
-                    "evidence_turn_ids": [0],
-                }
-            ]}
-        with self.assertRaisesRegex(SchemaError, "statement must have type null"):
-            validate(invalid, HYPOTHESIS_MAINTENANCE_SCHEMA)
-        unknown = {
-            "operations": [
-                {
-                    **invalid["operations"][0],
-                    "hypothesis_id": "H9999",
-                    "statement": None,
-                }
-            ],
+        context = {
+            "current_turn": {
+                "turn_id": 0,
+                "annotation": {"hypothesis_relevance": [
+                    {"hypothesis_id": "H0001", "relation": "resolves", "evidence": "The gate opens."},
+                ]},
+            },
+            "active_hypotheses": [{"id": "H0001"}, {"id": "H0002"}],
         }
+        valid = {"operations": [{
+            "operation": "resolve", "hypothesis_id": "H0001",
+            "reason": "The gate opens.", "evidence_turn_ids": [0],
+        }]}
+        validate(valid, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+        wrong_relation = {"operations": [{**valid["operations"][0], "operation": "falsify"}]}
+        with self.assertRaisesRegex(SchemaError, "requires current annotation relation disproves"):
+            validate(wrong_relation, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+        unknown = {"operations": [{**valid["operations"][0], "hypothesis_id": "H9999"}]}
         with self.assertRaisesRegex(SchemaError, "unsupplied hypothesis_id"):
-            validate(
-                unknown,
-                HYPOTHESIS_MAINTENANCE_SCHEMA,
-                context={"active_hypotheses": [{"id": "H0001"}]},
-            )
+            validate(unknown, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+        stale_evidence = {"operations": [{**valid["operations"][0], "evidence_turn_ids": [1]}]}
+        with self.assertRaisesRegex(SchemaError, "only the supplied current turn"):
+            validate(stale_evidence, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
 
-    def test_hypothesis_operation_schema_has_disjoint_create_and_status_shapes(self) -> None:
+    def test_hypothesis_operation_schema_has_four_strict_shapes(self) -> None:
         operation = HYPOTHESIS_MAINTENANCE_SCHEMA["schema"]["properties"]["operations"]["items"]
-        create, set_status = operation["anyOf"]
+        create, falsify, resolve, retire = operation["anyOf"]
         self.assertEqual("create", create["properties"]["operation"]["const"])
         self.assertEqual("null", create["properties"]["hypothesis_id"]["type"])
-        self.assertEqual("null", create["properties"]["status"]["type"])
-        self.assertEqual("set_status", set_status["properties"]["operation"]["const"])
-        self.assertEqual("null", set_status["properties"]["statement"]["type"])
+        self.assertIn("disproof_condition", create["required"])
+        self.assertIn("decision_relevance", create["required"])
+        self.assertEqual("falsify", falsify["properties"]["operation"]["const"])
+        self.assertEqual("resolve", resolve["properties"]["operation"]["const"])
+        self.assertEqual("retire", retire["properties"]["operation"]["const"])
+
+    def test_hypothesis_operations_limit_and_order_creation(self) -> None:
+        create = {
+            "operation": "create", "hypothesis_id": None,
+            "statement": "The brass token opens the iron gate.",
+            "disproof_condition": "The game explicitly says the token does not fit the iron gate.",
+            "decision_relevance": "Determines whether another way through the gate is needed.",
+            "reason": "Both objects are present.", "evidence_turn_ids": [0],
+        }
+        context = {
+            "current_turn": {"turn_id": 0, "annotation": {"hypothesis_relevance": []}},
+            "active_hypotheses": [{"id": "H0001"}],
+        }
+        with self.assertRaisesRegex(SchemaError, "at most one create"):
+            validate({"operations": [create, create]}, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+        retire = {
+            "operation": "retire", "hypothesis_id": "H0001",
+            "reason": "The route is no longer relevant.", "evidence_turn_ids": [0],
+        }
+        with self.assertRaisesRegex(SchemaError, "create must be the final"):
+            validate({"operations": [create, retire]}, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+        with self.assertRaisesRegex(SchemaError, "more than once"):
+            validate({"operations": [retire, retire]}, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
+
+    def test_decisive_hypothesis_annotation_requires_a_recorded_observation(self) -> None:
+        annotation = {
+            "schema_version": "turn-annotation-v1",
+            "location_label": "Gallery",
+            "mentioned_objects": ["iron gate"],
+            "npcs": [],
+            "interaction_mode": "normal",
+            "outcome": "success",
+            "observations": ["The brass token opens the iron gate."],
+            "apparent_state_changes": ["The iron gate is open."],
+            "hypothesis_relevance": [{
+                "hypothesis_id": "H0001", "relation": "resolves",
+                "evidence": "The brass token opens the iron gate.",
+            }],
+        }
+        context = {"active_hypotheses": [{"id": "H0001"}]}
+        validate(annotation, ANNOTATION_SCHEMA, context=context)
+        annotation["hypothesis_relevance"][0]["relation"] = "neutral"
+        annotation["observations"] = []
+        validate(annotation, ANNOTATION_SCHEMA, context=context)
+        annotation["hypothesis_relevance"][0]["relation"] = "disproves"
+        with self.assertRaisesRegex(SchemaError, "must also appear verbatim in observations"):
+            validate(annotation, ANNOTATION_SCHEMA, context=context)
 
     def test_replacement_contract_rejects_forbidden_commands_and_legacy_field(self) -> None:
         replacement = {

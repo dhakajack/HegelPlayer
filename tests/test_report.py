@@ -63,7 +63,27 @@ class ReportTests(unittest.TestCase):
         store.append_event(
             "hypothesis_created",
             {"hypothesis": {"id": "H0001", "statement": "The wallet identifies the protagonist.",
+             "disproof_condition": "The game explicitly identifies the wallet as belonging to someone else.",
+             "decision_relevance": "Determines whether the wallet can establish the protagonist's identity.",
              "created_turn_id": 0, "status": "active", "evidence_turn_ids": [0], "history": []}},
+            turn_id=0,
+            decision_id="D0000",
+        )
+        store.append_event(
+            "hypothesis_created",
+            {"hypothesis": {"id": "H0002", "statement": "The silver seal opens the archive.",
+             "disproof_condition": "The game explicitly says the silver seal does not fit the archive lock.",
+             "decision_relevance": "Determines whether another archive key must be found.",
+             "created_turn_id": 0, "status": "active", "evidence_turn_ids": [0], "history": []}},
+            turn_id=0,
+            decision_id="D0000",
+        )
+        store.append_event(
+            "hypothesis_resolved",
+            {"hypothesis_id": "H0002", "change": {
+                "turn_id": 0, "operation": "resolve", "from": "active", "to": "resolved",
+                "reason": "The archive opens.", "evidence_turn_ids": [0],
+            }},
             turn_id=0,
             decision_id="D0000",
         )
@@ -112,6 +132,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("Selected HTTP diagnostics", first)
             self.assertIn("Post-turn active hypotheses", first)
             self.assertIn("H0001", first)
+            self.assertIn("Resolved H0002", first)
+            self.assertNotIn("- H0002: The silver seal", first)
             self.assertIn("verdict **insufficient_evidence**", first)
             self.assertNotIn("Repeat justification:", first)
             self.assertIn("Derived location transition (non-authoritative)", first)
@@ -131,7 +153,7 @@ class ReportTests(unittest.TestCase):
             with patch.object(store, "events", wraps=store.events) as events:
                 snapshot = capture_run_snapshot(store)
             self.assertEqual(1, events.call_count)
-            self.assertEqual(snapshot.events[-1]["event_id"], "E00000011")
+            self.assertEqual(snapshot.events[-1]["event_id"], "E00000013")
 
     def test_prompt_snapshot_and_verified_old_run_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

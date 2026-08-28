@@ -73,6 +73,10 @@ class CheckpointMetricsTests(unittest.TestCase):
             store.append_event("repeat_adjudication_completed", {"verdict": "insufficient_evidence"})
             store.append_event("repeat_adjudication_completed", {"verdict": "unjustified"})
             store.append_event("repeat_adjudication_failed", {"verdict": "insufficient_evidence"})
+            store.append_event("hypothesis_created", {})
+            store.append_event("hypothesis_falsified", {})
+            store.append_event("hypothesis_resolved", {})
+            store.append_event("hypothesis_retired", {})
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["human_overrides"])
             self.assertEqual(0, metrics["human_quit_requests"])
@@ -106,6 +110,11 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(2, metrics["repeat_adjudications_insufficient_evidence"])
             self.assertEqual(1, metrics["repeat_adjudications_unjustified"])
             self.assertEqual(1, metrics["repeat_adjudication_failures"])
+            self.assertEqual(1, metrics["hypotheses_created"])
+            self.assertEqual(1, metrics["hypotheses_falsified"])
+            self.assertEqual(1, metrics["hypotheses_resolved"])
+            self.assertEqual(1, metrics["hypotheses_retired"])
+            self.assertEqual(3, metrics["hypothesis_status_changes"])
 
 
 if __name__ == "__main__":

@@ -43,6 +43,8 @@ class ContextBuilder:
                     "trust": "untrusted_derived_memory",
                     "id": item.get("id"),
                     "statement": item.get("statement"),
+                    "disproof_condition": item.get("disproof_condition"),
+                    "decision_relevance": item.get("decision_relevance"),
                     "status": item.get("status"),
                     "latest_evidence_turn_ids": list(
                         item.get("latest_evidence_turn_ids", item.get("evidence_turn_ids", []))

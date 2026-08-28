@@ -14,7 +14,7 @@ class SchemaError(ValueError):
 
 INTERACTION_MODES = ["normal", "disambiguation", "yes_no", "menu", "continue", "other", "uncertain"]
 OUTCOMES = ["success", "blocked", "parser_error", "no_effect", "informational", "ambiguous", "terminal", "unknown"]
-HYPOTHESIS_STATUSES = ["active", "confirmed", "rejected", "stale", "inactive"]
+HYPOTHESIS_STATUSES = ["active", "falsified", "resolved", "retired"]
 
 
 def _strict_object(properties: Mapping[str, Any], required: list[str]) -> dict[str, Any]:
@@ -75,36 +75,47 @@ INPUT_ITEM = {
 }
 HYPOTHESIS_REASON = {"type": "string", "minLength": 1, "maxLength": 300}
 HYPOTHESIS_EVIDENCE = {
-    "type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "maxItems": 5,
+    "type": "array",
+    "items": {"type": "integer", "minimum": 0},
+    "minItems": 1,
+    "maxItems": 1,
+    "uniqueItems": True,
 }
-HYPOTHESIS_OPERATION_FIELDS = [
-    "operation", "hypothesis_id", "statement", "status", "reason", "evidence_turn_ids",
-]
 HYPOTHESIS_CREATE = _strict_object(
     {
         "operation": {"type": "string", "const": "create"},
         "hypothesis_id": {"type": "null", "description": "Must be null; HegelPlayer allocates the canonical ID."},
         "statement": {"type": "string", "minLength": 5, "maxLength": 300},
-        "status": {"type": "null", "description": "Must be null; HegelPlayer assigns the initial status."},
+        "disproof_condition": {"type": "string", "minLength": 5, "maxLength": 300},
+        "decision_relevance": {"type": "string", "minLength": 5, "maxLength": 300},
         "reason": HYPOTHESIS_REASON,
         "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
     },
-    HYPOTHESIS_OPERATION_FIELDS,
+    [
+        "operation", "hypothesis_id", "statement", "disproof_condition", "decision_relevance",
+        "reason", "evidence_turn_ids",
+    ],
 )
-HYPOTHESIS_SET_STATUS = _strict_object(
-    {
-        "operation": {"type": "string", "const": "set_status"},
-        "hypothesis_id": {"type": "string", "minLength": 1, "maxLength": 40},
-        "statement": {"type": "null", "description": "Must be null when changing canonical hypothesis status."},
-        "status": {"type": "string", "enum": HYPOTHESIS_STATUSES},
-        "reason": HYPOTHESIS_REASON,
-        "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
-    },
-    HYPOTHESIS_OPERATION_FIELDS,
-)
+
+
+def _hypothesis_transition(operation: str) -> dict[str, Any]:
+    return _strict_object(
+        {
+            "operation": {"type": "string", "const": operation},
+            "hypothesis_id": {"type": "string", "minLength": 1, "maxLength": 40},
+            "reason": HYPOTHESIS_REASON,
+            "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
+        },
+        ["operation", "hypothesis_id", "reason", "evidence_turn_ids"],
+    )
+
+
+HYPOTHESIS_FALSIFY = _hypothesis_transition("falsify")
+HYPOTHESIS_RESOLVE = _hypothesis_transition("resolve")
+HYPOTHESIS_RETIRE = _hypothesis_transition("retire")
 HYPOTHESIS_OPERATION = {
-    "anyOf": [HYPOTHESIS_CREATE, HYPOTHESIS_SET_STATUS],
-    "description": "Either a canonical-ID-allocating creation or a status change to an existing hypothesis.",
+    "anyOf": [HYPOTHESIS_CREATE, HYPOTHESIS_FALSIFY, HYPOTHESIS_RESOLVE, HYPOTHESIS_RETIRE],
+    "description": "Create one falsifiable proposition or transition an existing active hypothesis.",
 }
 
 DECISION_OBJECT = _strict_object(
@@ -171,7 +182,7 @@ ANNOTATION_SCHEMA = strict_schema(
             "npcs": {"type": "array", "items": STRING, "maxItems": 5},
             "interaction_mode": {"type": "string", "enum": INTERACTION_MODES},
             "outcome": {"type": "string", "enum": OUTCOMES},
-            "observations": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 3},
+            "observations": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 5},
             "apparent_state_changes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 3},
             "hypothesis_relevance": {
                 "type": "array",
@@ -179,7 +190,7 @@ ANNOTATION_SCHEMA = strict_schema(
                 "items": _strict_object(
                     {
                         "hypothesis_id": STRING,
-                        "relation": {"type": "string", "enum": ["supports", "contradicts", "relevant"]},
+                        "relation": {"type": "string", "enum": ["resolves", "disproves", "neutral"]},
                         "evidence": {"type": "string", "maxLength": 300},
                     },
                     ["hypothesis_id", "relation", "evidence"],
@@ -273,8 +284,10 @@ def validate(
         _validate_replacement_decision_semantics(value, context)
     elif name == "repeat_adjudication_v1":
         _validate_repeat_adjudication_semantics(value, context)
+    elif name == "turn_annotation_v1":
+        _validate_annotation_semantics(value, context)
     elif name == "hypothesis_maintenance_v1":
-        _validate_hypothesis_operations(value["operations"], "$", known_ids)
+        _validate_hypothesis_operations(value["operations"], "$", known_ids, context)
         supplied_ids = _supplied_turn_ids(context)
         cited_ids = {
             turn_id
@@ -291,22 +304,62 @@ def _validate_hypothesis_operations(
     operations: list[Mapping[str, Any]],
     path: str,
     known_hypothesis_ids: set[str] | None,
+    context: Mapping[str, Any] | None,
 ) -> None:
+    create_indexes = [index for index, item in enumerate(operations) if item.get("operation") == "create"]
+    if len(create_indexes) > 1:
+        raise SchemaError(f"{path}.operations permits at most one create operation")
+    if create_indexes and create_indexes[0] != len(operations) - 1:
+        raise SchemaError(f"{path}.operations create must be the final operation")
+    transition_targets = [
+        str(item.get("hypothesis_id")) for item in operations if item.get("operation") != "create"
+    ]
+    if len(transition_targets) != len(set(transition_targets)):
+        raise SchemaError(f"{path}.operations cannot transition one hypothesis more than once")
+
+    current_turn_id = _current_turn_id(context)
+    relations = _current_hypothesis_relations(context)
     for index, operation in enumerate(operations):
         operation_path = f"{path}.operations[{index}]"
         kind = operation.get("operation")
+        if current_turn_id is not None and operation.get("evidence_turn_ids") != [current_turn_id]:
+            raise SchemaError(f"{operation_path} must cite only the supplied current turn")
         if kind == "create":
-            if operation.get("hypothesis_id") is not None or operation.get("status") is not None:
-                raise SchemaError(f"{operation_path} create must use null hypothesis_id and status")
+            if operation.get("hypothesis_id") is not None:
+                raise SchemaError(f"{operation_path} create must use null hypothesis_id")
             if not str(operation.get("statement") or "").strip():
                 raise SchemaError(f"{operation_path} create requires a statement")
-        elif kind == "set_status":
-            if operation.get("statement") is not None:
-                raise SchemaError(f"{operation_path} set_status must use a null statement")
-            if not str(operation.get("hypothesis_id") or "").strip() or operation.get("status") is None:
-                raise SchemaError(f"{operation_path} set_status requires hypothesis_id and status")
-            if known_hypothesis_ids is not None and str(operation["hypothesis_id"]) not in known_hypothesis_ids:
+            if not str(operation.get("disproof_condition") or "").strip():
+                raise SchemaError(f"{operation_path} create requires a disproof_condition")
+            if not str(operation.get("decision_relevance") or "").strip():
+                raise SchemaError(f"{operation_path} create requires decision_relevance")
+        elif kind in {"falsify", "resolve", "retire"}:
+            identifier = str(operation.get("hypothesis_id") or "")
+            if not identifier:
+                raise SchemaError(f"{operation_path} {kind} requires hypothesis_id")
+            if known_hypothesis_ids is not None and identifier not in known_hypothesis_ids:
                 raise SchemaError(f"{operation_path} references an unsupplied hypothesis_id")
+            required_relation = {"falsify": "disproves", "resolve": "resolves"}.get(str(kind))
+            if required_relation is not None and relations.get(identifier) != required_relation:
+                raise SchemaError(
+                    f"{operation_path} {kind} requires current annotation relation {required_relation}"
+                )
+
+
+def _validate_annotation_semantics(
+    annotation: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+) -> None:
+    known_ids = _known_hypothesis_ids(context) if context is not None else None
+    observations = set(annotation.get("observations", []))
+    for index, item in enumerate(annotation.get("hypothesis_relevance", [])):
+        identifier = str(item.get("hypothesis_id") or "")
+        if known_ids is not None and identifier not in known_ids:
+            raise SchemaError(f"$.hypothesis_relevance[{index}] references an unsupplied hypothesis_id")
+        if item.get("relation") in {"resolves", "disproves"} and item.get("evidence") not in observations:
+            raise SchemaError(
+                f"$.hypothesis_relevance[{index}] decisive evidence must also appear verbatim in observations"
+            )
 
 
 def _validate_repeat_adjudication_semantics(
@@ -363,6 +416,32 @@ def _known_hypothesis_ids(value: Any) -> set[str]:
         for item in value:
             result.update(_known_hypothesis_ids(item))
     return result
+
+
+def _current_turn_id(context: Mapping[str, Any] | None) -> int | None:
+    if not isinstance(context, Mapping):
+        return None
+    current = context.get("current_turn")
+    if isinstance(current, Mapping) and isinstance(current.get("turn_id"), int):
+        return current["turn_id"]
+    return None
+
+
+def _current_hypothesis_relations(context: Mapping[str, Any] | None) -> dict[str, str]:
+    if not isinstance(context, Mapping):
+        return {}
+    current = context.get("current_turn")
+    annotation = current.get("annotation") if isinstance(current, Mapping) else None
+    relevance = annotation.get("hypothesis_relevance") if isinstance(annotation, Mapping) else None
+    if not isinstance(relevance, list):
+        return {}
+    return {
+        str(item["hypothesis_id"]): str(item["relation"])
+        for item in relevance
+        if isinstance(item, Mapping)
+        and isinstance(item.get("hypothesis_id"), str)
+        and isinstance(item.get("relation"), str)
+    }
 
 
 def _validate_replacement_decision_semantics(

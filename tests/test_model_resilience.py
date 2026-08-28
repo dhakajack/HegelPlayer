@@ -198,7 +198,8 @@ class ModelResilienceTests(unittest.TestCase):
                     "operation": "create",
                     "hypothesis_id": "h1",
                     "statement": "The brass key may open the door.",
-                    "status": "active",
+                    "disproof_condition": "The game explicitly says the brass key does not fit the door.",
+                    "decision_relevance": "Determines whether another route through the door is needed.",
                     "reason": "The key and door were observed.",
                     "evidence_turn_ids": [0],
                 }
@@ -210,7 +211,8 @@ class ModelResilienceTests(unittest.TestCase):
                     "operation": "create",
                     "hypothesis_id": None,
                     "statement": "The brass key may open the door.",
-                    "status": None,
+                    "disproof_condition": "The game explicitly says the brass key does not fit the door.",
+                    "decision_relevance": "Determines whether another route through the door is needed.",
                     "reason": "The key and door were observed.",
                     "evidence_turn_ids": [0],
                 }
@@ -241,6 +243,37 @@ class ModelResilienceTests(unittest.TestCase):
             self.assertIsNone(client.calls[0]["validation_feedback"])
             self.assertEqual(feedback, client.calls[1]["validation_feedback"])
             self.assertEqual(400, client.calls[1]["generation"].max_tokens)
+
+    def test_hypothesis_transition_must_match_current_annotation(self) -> None:
+        invalid = {"operations": [{
+            "operation": "falsify", "hypothesis_id": "H0001",
+            "reason": "The test was inconclusive.", "evidence_turn_ids": [4],
+        }]}
+        valid = {"operations": []}
+        from tests.helpers import QueueClient
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            client = QueueClient([invalid, valid])
+            roles = ModelRoleRunner(client, PromptRepository(ROOT / "prompts"), store)
+            context = {
+                "current_turn": {
+                    "turn_id": 4,
+                    "annotation": {"hypothesis_relevance": [{
+                        "hypothesis_id": "H0001", "relation": "neutral",
+                        "evidence": "The parser did not understand the command.",
+                    }]},
+                },
+                "active_hypotheses": [{"id": "H0001"}],
+            }
+            result = roles.call(
+                "hypothesis-maintenance", context, HYPOTHESIS_MAINTENANCE_SCHEMA,
+                GenerationConfig(max_attempts=2), turn_id=4,
+            )
+            self.assertEqual(valid, result)
+            failed = [event for event in store.events() if event["type"] == "model_call_failed"]
+            self.assertEqual(1, len(failed))
+            self.assertIn("requires current annotation relation disproves", failed[0]["data"]["error"])
 
     def test_truncated_json_is_retained_with_metadata_then_retried(self) -> None:
         truncated = '{"schema_version":"turn-annotation-v1","location_label":"Bedroom","mentioned_objects":['

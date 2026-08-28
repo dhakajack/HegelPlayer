@@ -41,7 +41,10 @@ def derive_metrics(
     tokens = sum(int(event.get("data", {}).get("total_tokens") or 0) for event in attempts)
     latency = sum(float(event.get("data", {}).get("duration_seconds") or 0.0) for event in attempts)
     hypotheses_created = sum(event.get("type") == "hypothesis_created" for event in events)
-    hypotheses_changed = sum(event.get("type") == "hypothesis_status_changed" for event in events)
+    hypotheses_falsified = sum(event.get("type") == "hypothesis_falsified" for event in events)
+    hypotheses_resolved = sum(event.get("type") == "hypothesis_resolved" for event in events)
+    hypotheses_retired = sum(event.get("type") == "hypothesis_retired" for event in events)
+    legacy_hypotheses_changed = sum(event.get("type") == "hypothesis_status_changed" for event in events)
     retrieved = [event for event in events if event.get("type") == "retrieval_performed"]
     retrieved_turns = sum(len(event.get("data", {}).get("selected", [])) for event in retrieved)
     adjudications = [
@@ -133,7 +136,12 @@ def derive_metrics(
             event.get("type") == "repeat_adjudication_failed" for event in adjudications
         ),
         "hypotheses_created": hypotheses_created,
-        "hypothesis_status_changes": hypotheses_changed,
+        "hypotheses_falsified": hypotheses_falsified,
+        "hypotheses_resolved": hypotheses_resolved,
+        "hypotheses_retired": hypotheses_retired,
+        "hypothesis_status_changes": (
+            legacy_hypotheses_changed + hypotheses_falsified + hypotheses_resolved + hypotheses_retired
+        ),
         "retrieval_decisions": len(retrieved),
         "retrieved_turns": retrieved_turns,
     }

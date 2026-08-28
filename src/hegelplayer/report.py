@@ -411,9 +411,16 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
     elif event_type == "hypothesis_created":
         consumed.add("hypothesis")
         lines.extend(_details("Created hypothesis", data.get("hypothesis")))
-    elif event_type == "hypothesis_status_changed":
+    elif event_type in {
+        "hypothesis_status_changed", "hypothesis_falsified", "hypothesis_resolved", "hypothesis_retired",
+    }:
         consumed.update({"hypothesis_id", "change"})
-        lines.extend([f"Changed {_inline(data.get('hypothesis_id'))}: {_inline(data.get('change'))}.", ""])
+        lifecycle = {
+            "hypothesis_falsified": "Falsified",
+            "hypothesis_resolved": "Resolved",
+            "hypothesis_retired": "Retired",
+        }.get(event_type, "Changed legacy hypothesis")
+        lines.extend([f"{lifecycle} {_inline(data.get('hypothesis_id'))}: {_inline(data.get('change'))}.", ""])
     elif event_type == "hypothesis_operation_rejected":
         consumed.update({"error", "operations"})
         lines.extend([f"Rejected hypothesis operation: {_inline(data.get('error'))}.", ""])
@@ -468,7 +475,9 @@ def _apply_hypothesis_event(items: dict[str, dict[str, Any]], event: Mapping[str
     if event.get("type") == "hypothesis_created" and isinstance(data.get("hypothesis"), dict):
         item = dict(data["hypothesis"])
         items[str(item.get("id"))] = item
-    elif event.get("type") == "hypothesis_status_changed":
+    elif event.get("type") in {
+        "hypothesis_status_changed", "hypothesis_falsified", "hypothesis_resolved", "hypothesis_retired",
+    }:
         identifier = str(data.get("hypothesis_id"))
         change = data.get("change")
         if identifier in items and isinstance(change, dict):

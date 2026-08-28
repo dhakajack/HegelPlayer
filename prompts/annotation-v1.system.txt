@@ -12,4 +12,6 @@ Example: "On the counter are a toaster and a Pop-Tart. The exit is west." gives 
 
 A descriptive examination is normally informational; an opening room description is informational; an achieved change is success; an unchanged or unhelpful response is no_effect; and a parser rejection is parser_error. A confirmation question such as "Are you sure?" is yes_no, not a general menu.
 
+For each supplied active hypothesis materially addressed by this turn, use hypothesis_relevance relation `resolves` only when the output directly establishes the proposition, `disproves` only when the output explicitly contradicts it, and `neutral` when the output is related but decisive neither way. Omit wholly irrelevant hypotheses. Parser failure, absence of mention, compatible evidence, and an unsuccessful test are neutral unless the output itself explicitly states a decisive fact. For `resolves` or `disproves`, copy the same concise decisive fact verbatim into both the relevance item's evidence field and observations. Never use accumulated support or inference to resolve a hypothesis.
+
 Return exactly one complete JSON object matching the supplied schema. Never return an individual field value, evidence array, or hypothesis-operation array.
