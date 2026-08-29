@@ -459,6 +459,12 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Derived location transition (non-authoritative): "
             f"{_inline(data.get('derived_location_transition'))}.", "",
         ])
+        if data.get("timeline") is not None:
+            lines.extend(_details("Labeled repeat-adjudication timeline", data.get("timeline")))
+            lines.extend([
+                f"Canonical evidence turn records: "
+                f"{_inline(data.get('canonical_evidence_turn_ids'))}.", "",
+            ])
         if event_type == "repeat_adjudication_failed":
             lines.extend([
                 f"The adjudicator failed closed as insufficient evidence: "

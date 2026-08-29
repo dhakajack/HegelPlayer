@@ -100,6 +100,18 @@ class ReportTests(unittest.TestCase):
                 "input": decision["input"],
                 "adjudicated_input": decision["input"],
                 "latest_matching_turn_id": 0,
+                "timeline": {
+                    "state_before_matching_command": None,
+                    "matching_command": {
+                        "issued_from_state_turn_id": None,
+                        "resulting_state_turn_id": 0,
+                        "input": decision["input"],
+                    },
+                    "state_after_matching_command": {"turn_id": 0, "location_label": "Hall"},
+                    "current_decision_state": {"turn_id": 0, "location_label": "Hall"},
+                    "state_after_is_current_decision_state": True,
+                },
+                "canonical_evidence_turn_ids": [0],
                 "evidence_timing": [],
                 "derived_location_transition": None,
                 "verdict": "insufficient_evidence",
@@ -137,6 +149,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("verdict **insufficient_evidence**", first)
             self.assertNotIn("Repeat justification:", first)
             self.assertIn("Derived location transition (non-authoritative)", first)
+            self.assertIn("Labeled repeat-adjudication timeline", first)
+            self.assertIn("Canonical evidence turn records: [0]", first)
             self.assertIn("future_event", first)
             self.assertEqual(1, first.count("<summary>Complete event data</summary>"))
             self.assertIn("Unknown event type; the complete canonical event follows.", first)
