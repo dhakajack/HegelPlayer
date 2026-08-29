@@ -191,7 +191,14 @@ ANNOTATION_SCHEMA = strict_schema(
                     {
                         "hypothesis_id": STRING,
                         "relation": {"type": "string", "enum": ["resolves", "disproves", "neutral"]},
-                        "evidence": {"type": "string", "maxLength": 300},
+                        "evidence": {
+                            "type": "string",
+                            "maxLength": 300,
+                            "description": (
+                                "Concise current-turn game evidence explaining this relationship; "
+                                "independent of observations and not promoted into them automatically."
+                            ),
+                        },
                     },
                     ["hypothesis_id", "relation", "evidence"],
                 ),
@@ -351,15 +358,10 @@ def _validate_annotation_semantics(
     context: Mapping[str, Any] | None,
 ) -> None:
     known_ids = _known_hypothesis_ids(context) if context is not None else None
-    observations = set(annotation.get("observations", []))
     for index, item in enumerate(annotation.get("hypothesis_relevance", [])):
         identifier = str(item.get("hypothesis_id") or "")
         if known_ids is not None and identifier not in known_ids:
             raise SchemaError(f"$.hypothesis_relevance[{index}] references an unsupplied hypothesis_id")
-        if item.get("relation") in {"resolves", "disproves"} and item.get("evidence") not in observations:
-            raise SchemaError(
-                f"$.hypothesis_relevance[{index}] decisive evidence must also appear verbatim in observations"
-            )
 
 
 def _validate_repeat_adjudication_semantics(

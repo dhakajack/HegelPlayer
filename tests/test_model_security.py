@@ -81,7 +81,9 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn("`disproves`", annotation)
         self.assertIn("`neutral`", annotation)
         self.assertIn("absence of mention", annotation)
-        self.assertIn("copy the same concise decisive fact verbatim", annotation)
+        self.assertIn("Ground each relevance item's evidence in the current game output", annotation)
+        self.assertIn("Generate observations independently from hypothesis relationships", annotation)
+        self.assertIn("do not add or duplicate an observation merely to preserve hypothesis evidence", annotation)
         self.assertNotIn("relation `supports`", annotation)
 
         maintenance = repository.load("hypothesis-maintenance").text

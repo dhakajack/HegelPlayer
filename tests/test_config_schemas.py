@@ -252,7 +252,7 @@ class ConfigSchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(SchemaError, "more than once"):
             validate({"operations": [retire, retire]}, HYPOTHESIS_MAINTENANCE_SCHEMA, context=context)
 
-    def test_decisive_hypothesis_annotation_requires_a_recorded_observation(self) -> None:
+    def test_hypothesis_evidence_is_independent_of_recorded_observations(self) -> None:
         annotation = {
             "schema_version": "turn-annotation-v1",
             "location_label": "Gallery",
@@ -269,12 +269,17 @@ class ConfigSchemaTests(unittest.TestCase):
         }
         context = {"active_hypotheses": [{"id": "H0001"}]}
         validate(annotation, ANNOTATION_SCHEMA, context=context)
-        annotation["hypothesis_relevance"][0]["relation"] = "neutral"
         annotation["observations"] = []
         validate(annotation, ANNOTATION_SCHEMA, context=context)
         annotation["hypothesis_relevance"][0]["relation"] = "disproves"
-        with self.assertRaisesRegex(SchemaError, "must also appear verbatim in observations"):
-            validate(annotation, ANNOTATION_SCHEMA, context=context)
+        annotation["hypothesis_relevance"][0]["evidence"] = "The token does not fit the lock."
+        validate(annotation, ANNOTATION_SCHEMA, context=context)
+
+        evidence_schema = (
+            ANNOTATION_SCHEMA["schema"]["properties"]["hypothesis_relevance"]
+            ["items"]["properties"]["evidence"]
+        )
+        self.assertIn("independent of observations", evidence_schema["description"])
 
     def test_replacement_contract_rejects_forbidden_commands_and_legacy_field(self) -> None:
         replacement = {
