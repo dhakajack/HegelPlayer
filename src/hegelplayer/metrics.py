@@ -111,6 +111,14 @@ def derive_metrics(
             event.get("type") == "repeat_forbidden_proposal_rejected" for event in events
         ),
         "repeat_repairs_exhausted": sum(event.get("type") == "repeat_repair_exhausted" for event in events),
+        "repeat_repair_fallbacks": sum(
+            event.get("type") == "repeat_repair_fallback_used" for event in events
+        ),
+        "repeat_repair_context_views": dict(sorted(Counter(
+            str(event.get("data", {}).get("context_view"))
+            for event in events
+            if event.get("type") == "repeat_repair_context_prepared"
+        ).items())),
         "repeat_repairs_failed": len(repair_failures),
         "repeat_repair_failures_unchanged_input": sum(
             "must change the rejected input" in str(event.get("data", {}).get("error", ""))

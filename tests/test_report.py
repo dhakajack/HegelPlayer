@@ -239,9 +239,37 @@ class ReportTests(unittest.TestCase):
                 turn_id=2,
                 decision_id="D0002",
             )
+            store.append_event(
+                "repeat_repair_context_prepared",
+                {
+                    "repair_round": 4,
+                    "context_view": "systematic_leave_one_out_1",
+                    "current_turn_id": 2,
+                    "immediate_turn_ids": [0, 1],
+                    "retrieved_turn_ids": [3],
+                    "dropped_turn_ids": [4],
+                    "backfilled_turn_ids": [3],
+                },
+                turn_id=2,
+                decision_id="D0002",
+            )
+            store.append_event(
+                "repeat_repair_fallback_used",
+                {
+                    "fallback_source": "deterministic_repeat_repair_fallback",
+                    "fallback_decision": {"input": {"kind": "line", "text": "inventory"}},
+                    "fallback_assessment": {"repeated": False},
+                    "replaced_decision": {"input": {"kind": "line", "text": "look"}},
+                },
+                turn_id=2,
+                decision_id="D0002",
+            )
             report = render_mechanics_report(capture_run_snapshot(store))
             self.assertIn("Forbidden for this decision turn", report)
             self.assertIn("proposed a command already forbidden", report)
+            self.assertIn("systematic_leave_one_out_1", report)
+            self.assertIn("Dropped turns [4]; backfilled turns [3]", report)
+            self.assertIn("deterministic_repeat_repair_fallback", report)
 
     def test_sqlite_match_mismatch_missing_and_absent(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

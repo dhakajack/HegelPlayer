@@ -368,7 +368,7 @@ class RunnerTests(unittest.TestCase):
                 )
                 with redirect_stdout(io.StringIO()):
                     self.assertEqual("max_turns", runner.run(story))
-                self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
+                self.assertEqual(["look", "inventory"], [item.text for item in runner.session.inputs])
                 self.assertTrue(any("repeat repair exhausted" in item for item in displayed))
                 self.assertIn("repeat_repair_exhausted", [event["type"] for event in store.events()])
 
@@ -595,7 +595,7 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("repeat_repair_failed", event_types)
             self.assertNotIn("run_failed", event_types)
             self.assertEqual(2, event_types.count("human_checkpoint"))
-            self.assertEqual(["look", "look"], [item.text for item in runner.session.inputs])
+            self.assertEqual(["look", "inventory"], [item.text for item in runner.session.inputs])
             self.assertTrue(any("repeat repair round failed" in value.lower() for value in displayed))
 
 

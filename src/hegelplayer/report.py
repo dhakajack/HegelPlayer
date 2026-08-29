@@ -389,6 +389,26 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"for this turn: {_inline(data.get('decision'))}; forbidden commands "
             f"{_inline(data.get('forbidden_commands'))}.", "",
         ])
+    elif event_type == "repeat_repair_context_prepared":
+        consumed.update(data)
+        lines.extend([
+            f"Repair round {_inline(data.get('repair_round'))} used context view "
+            f"**{_inline(data.get('context_view'))}**.",
+            f"Current turn {_inline(data.get('current_turn_id'))}; immediate turns retained "
+            f"{_inline(data.get('immediate_turn_ids'))}; retrieved turns "
+            f"{_inline(data.get('retrieved_turn_ids'))}.",
+            f"Dropped turns {_inline(data.get('dropped_turn_ids'))}; backfilled turns "
+            f"{_inline(data.get('backfilled_turn_ids'))}.", "",
+        ])
+    elif event_type == "repeat_repair_fallback_used":
+        consumed.update(data)
+        lines.extend([
+            f"Repair exhaustion used deterministic continuity fallback "
+            f"{_inline(data.get('fallback_source'))}.", "",
+        ])
+        lines.extend(_details("Fallback decision", data.get("fallback_decision")))
+        lines.extend(_details("Fallback recurrence assessment", data.get("fallback_assessment")))
+        lines.extend(_details("Replaced rejected decision", data.get("replaced_decision")))
     elif event_type in {"repeat_adjudication_completed", "repeat_adjudication_failed"}:
         consumed.update(data)
         lines.extend([

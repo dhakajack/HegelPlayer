@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+import json
+import re
 from typing import Any, Callable, Mapping
 
 from .config import GenerationConfig
@@ -341,15 +343,31 @@ class _BaseDecisionEngine(DecisionEngine):
                 turn_id=turn_id,
                 decision_id=decision_id,
             )
+            repair_input, context_summary = self._repair_input(
+                context,
+                forbidden,
+                repair_round,
+                self.max_repeat_repair_rounds,
+                current,
+                assessment,
+                adjudication,
+                turn_id=turn_id,
+            )
+            context_event = {
+                "stage": stage,
+                "repair_round": repair_round,
+                **context_summary,
+            }
+            self.store.append_event(
+                "repeat_repair_context_prepared",
+                context_event,
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            self.observer(decision_id, "repeat-context", context_event)
             repair = self._repair_call(
                 role,
-                self._repair_input(
-                    context,
-                    forbidden,
-                    repair_round,
-                    self.max_repeat_repair_rounds,
-                    adjudication,
-                ),
+                repair_input,
                 schema,
                 current,
                 assessment,
@@ -425,12 +443,20 @@ class _BaseDecisionEngine(DecisionEngine):
             turn_id=turn_id,
             decision_id=decision_id,
         )
+        fallback = _repeat_repair_fallback(current, forbidden)
+        fallback_assessment = self.repeat_guard.assess(fallback)
         event_data = {
             "stage": stage,
             "decision": current,
             "assessment": assessment.as_dict(),
             "repair_rounds": self.max_repeat_repair_rounds,
             "forbidden_commands": forbidden,
+            "fallback_decision": fallback,
+            "fallback_reason": (
+                "inventory replaces look because look was the current or an already-forbidden repair command"
+                if fallback["input"]["text"] == "inventory"
+                else "look restores orientation after all configured repair context views failed"
+            ),
         }
         self.store.append_event(
             "repeat_repair_exhausted",
@@ -439,16 +465,33 @@ class _BaseDecisionEngine(DecisionEngine):
             decision_id=decision_id,
         )
         self.observer(decision_id, "repeat-warning", event_data)
-        return current, assessment
+        fallback_event = {
+            "stage": stage,
+            "fallback_source": "deterministic_repeat_repair_fallback",
+            "fallback_decision": fallback,
+            "fallback_assessment": fallback_assessment.as_dict(include_latest_turn=False),
+            "replaced_decision": current,
+        }
+        self.store.append_event(
+            "repeat_repair_fallback_used",
+            fallback_event,
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
+        return fallback, fallback_assessment
 
-    @staticmethod
     def _repair_input(
+        self,
         context: Mapping[str, Any],
         forbidden: list[dict[str, Any]],
         repair_round: int,
         max_repair_rounds: int,
+        rejected_decision: Mapping[str, Any],
+        assessment: RepeatAssessment,
         adjudication: Mapping[str, Any],
-    ) -> dict[str, Any]:
+        *,
+        turn_id: int,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
         control_forbidden = [
             {
                 "id": f"F{index}",
@@ -457,18 +500,218 @@ class _BaseDecisionEngine(DecisionEngine):
             }
             for index, item in enumerate(forbidden, start=1)
         ]
+        history_view, summary = self._repair_history_view(
+            context,
+            rejected_decision,
+            repair_round,
+            turn_id=turn_id,
+        )
+        redacted = _redact_repair_context(history_view, control_forbidden)
+        rejection_card = _repeat_rejection_card(assessment, adjudication, control_forbidden)
+        if rejection_card is not None:
+            redacted["repeat_rejection"] = rejection_card
         return {
             "application_control": {
                 "required_action": "choose_replacement",
                 "forbidden_inputs": control_forbidden,
                 "repair_round": repair_round,
                 "max_repair_rounds": max_repair_rounds,
+                "context_view": {
+                    "name": summary["context_view"],
+                    "retrieved_turn_ids": summary["retrieved_turn_ids"],
+                    "dropped_turn_ids": summary["dropped_turn_ids"],
+                    "backfilled_turn_ids": summary["backfilled_turn_ids"],
+                },
                 "last_rejection": {
+                    "input_ref": rejection_card.get("rejected_input_ref") if rejection_card else None,
                     "verdict": adjudication.get("verdict"),
                 },
             },
-            "untrusted_game_context": _redact_repair_context(context, control_forbidden),
+            "untrusted_game_context": redacted,
+        }, summary
+
+    def _repair_history_view(
+        self,
+        context: Mapping[str, Any],
+        rejected_decision: Mapping[str, Any],
+        repair_round: int,
+        *,
+        turn_id: int,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        original = [
+            deepcopy(dict(item))
+            for item in context.get("retrieved_history", [])
+            if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+        ]
+        dropped: list[int] = []
+        backfilled: list[int] = []
+        if repair_round == 1:
+            view_name = "full_chronological"
+            selected = original
+        elif repair_round == 2:
+            view_name = "minimal_recent"
+            selected = []
+        elif repair_round == 3:
+            view_name = "change_focused"
+            selected = self._change_focused_turns(context, turn_id=turn_id)
+        elif repair_round in {4, 5}:
+            view_name = f"systematic_leave_one_out_{repair_round - 3}"
+            selected, dropped, backfilled = self._leave_one_out_turns(
+                context,
+                original,
+                rejected_decision,
+                omission_index=repair_round - 4,
+                turn_id=turn_id,
+            )
+        else:
+            view_name = "full_chronological_after_schedule"
+            selected = original
+        selected = sorted(selected, key=lambda item: int(item["turn_id"]))
+        immediate = sorted(
+            [
+                deepcopy(dict(item))
+                for item in context.get("immediate_history", [])
+                if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+            ],
+            key=lambda item: int(item["turn_id"]),
+        )
+        view: dict[str, Any] = {}
+        hypotheses = context.get("active_hypotheses")
+        if isinstance(hypotheses, list):
+            view["active_hypotheses"] = deepcopy(hypotheses)
+        view["retrieved_history"] = selected
+        view["immediate_history"] = immediate
+        current = context.get("current_turn")
+        if isinstance(current, Mapping):
+            view["current_turn"] = deepcopy(dict(current))
+        summary = {
+            "context_view": view_name,
+            "retrieved_turn_ids": [int(item["turn_id"]) for item in selected],
+            "immediate_turn_ids": [int(item["turn_id"]) for item in immediate],
+            "current_turn_id": current.get("turn_id") if isinstance(current, Mapping) else None,
+            "dropped_turn_ids": dropped,
+            "backfilled_turn_ids": backfilled,
         }
+        return view, summary
+
+    def _retrieval_state(
+        self,
+        context: Mapping[str, Any],
+        *,
+        turn_id: int,
+    ) -> tuple[list[dict[str, Any]], int, int, bool]:
+        retrieval_event = next(
+            (
+                event
+                for event in reversed(self.store.events())
+                if event.get("type") == "retrieval_performed" and event.get("turn_id") == turn_id
+            ),
+            None,
+        )
+        if retrieval_event is None:
+            return [], len(context.get("retrieved_history", [])), 8000, False
+        data = retrieval_event.get("data", {})
+        budget = data.get("budget", {}) if isinstance(data, Mapping) else {}
+        candidates = [
+            dict(item)
+            for item in data.get("candidates", [])
+            if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+        ]
+        candidates.sort(key=lambda item: (-float(item.get("score") or 0.0), -int(item["turn_id"])))
+        return (
+            candidates,
+            int(budget.get("max_turns") or 0),
+            int(budget.get("max_characters") or 0),
+            bool(data.get("enabled")),
+        )
+
+    def _candidate_contexts(
+        self,
+        context: Mapping[str, Any],
+        *,
+        turn_id: int,
+    ) -> tuple[list[dict[str, Any]], int, int, bool]:
+        candidates, max_turns, max_characters, enabled = self._retrieval_state(
+            context, turn_id=turn_id
+        )
+        turns = {turn.turn_id: turn for turn in self.store.turns()}
+        result: list[dict[str, Any]] = []
+        for candidate in candidates:
+            turn = turns.get(int(candidate["turn_id"]))
+            if turn is None:
+                continue
+            result.append(
+                {
+                    "trust": "untrusted_historical_game_data",
+                    **turn.as_context(),
+                    "retrieval": {
+                        "score": float(candidate.get("score") or 0.0),
+                        "reasons": dict(candidate.get("reasons") or {}),
+                    },
+                }
+            )
+        return result, max_turns, max_characters, enabled
+
+    def _change_focused_turns(
+        self,
+        context: Mapping[str, Any],
+        *,
+        turn_id: int,
+    ) -> list[dict[str, Any]]:
+        candidates, max_turns, max_characters, enabled = self._candidate_contexts(
+            context, turn_id=turn_id
+        )
+        if not enabled:
+            return []
+        focused = [item for item in candidates if _is_change_bearing(item)]
+        return _fit_retrieved_turns(focused, max_turns=max_turns, max_characters=max_characters)
+
+    def _leave_one_out_turns(
+        self,
+        context: Mapping[str, Any],
+        original: list[dict[str, Any]],
+        rejected_decision: Mapping[str, Any],
+        *,
+        omission_index: int,
+        turn_id: int,
+    ) -> tuple[list[dict[str, Any]], list[int], list[int]]:
+        candidates, max_turns, max_characters, enabled = self._candidate_contexts(
+            context, turn_id=turn_id
+        )
+        if not original:
+            return [], [], []
+        cited_ids = {
+            int(item["turn_id"])
+            for item in rejected_decision.get("evidence", [])
+            if isinstance(item, Mapping) and isinstance(item.get("turn_id"), int)
+        }
+        priority = sorted(
+            original,
+            key=lambda item: (
+                int(item["turn_id"]) not in cited_ids,
+                -float((item.get("retrieval") or {}).get("score") or 0.0),
+                -_turn_character_cost(item),
+                -int(item["turn_id"]),
+            ),
+        )
+        if omission_index >= len(priority):
+            return original, [], []
+        dropped_id = int(priority[omission_index]["turn_id"])
+        retained = [item for item in original if int(item["turn_id"]) != dropped_id]
+        if not enabled:
+            return retained, [dropped_id], []
+        original_ids = {int(item["turn_id"]) for item in original}
+        lower_ranked = [item for item in candidates if int(item["turn_id"]) not in original_ids]
+        selected = _fit_retrieved_turns(
+            [*retained, *lower_ranked],
+            max_turns=max_turns,
+            max_characters=max_characters,
+            preserve_prefix=len(retained),
+        )
+        selected_ids = {int(item["turn_id"]) for item in selected}
+        return selected, [dropped_id], [
+            int(item["turn_id"]) for item in lower_ranked if int(item["turn_id"]) in selected_ids
+        ]
 
 
 class OneShotEngine(_BaseDecisionEngine):
@@ -692,6 +935,100 @@ def _adjudication_evidence_timing(
     return timing
 
 
+def _turn_character_cost(turn: Mapping[str, Any]) -> int:
+    annotation = turn.get("annotation") if isinstance(turn.get("annotation"), Mapping) else {}
+    return (
+        len(str(turn.get("output") or ""))
+        + len(str(turn.get("command") or ""))
+        + len(json.dumps(annotation, ensure_ascii=False, sort_keys=True))
+    )
+
+
+def _fit_retrieved_turns(
+    candidates: list[dict[str, Any]],
+    *,
+    max_turns: int,
+    max_characters: int,
+    preserve_prefix: int = 0,
+) -> list[dict[str, Any]]:
+    if max_turns <= 0 or max_characters <= 0:
+        return []
+    selected: list[dict[str, Any]] = []
+    used = 0
+    seen: set[int] = set()
+    for index, item in enumerate(candidates):
+        turn_id = int(item["turn_id"])
+        if turn_id in seen:
+            continue
+        cost = _turn_character_cost(item)
+        required = index < preserve_prefix
+        if len(selected) >= max_turns:
+            break
+        if not required and used + cost > max_characters:
+            continue
+        selected.append(deepcopy(item))
+        seen.add(turn_id)
+        used += cost
+    return selected
+
+
+def _is_change_bearing(turn: Mapping[str, Any]) -> bool:
+    annotation = turn.get("annotation")
+    if not isinstance(annotation, Mapping):
+        return False
+    state_changes = annotation.get("apparent_state_changes")
+    if isinstance(state_changes, list) and bool(state_changes):
+        return True
+    if annotation.get("outcome") in {"success", "blocked", "terminal"}:
+        return True
+    return annotation.get("interaction_mode") not in {None, "normal", "uncertain"}
+
+
+def _repeat_rejection_card(
+    assessment: RepeatAssessment,
+    adjudication: Mapping[str, Any],
+    forbidden_inputs: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    latest = assessment.latest_attempt
+    if latest is None:
+        return None
+    reference = next(
+        (
+            str(item["id"])
+            for item in forbidden_inputs
+            if normalize_input(str(item["kind"]), str(item["normalized_text"]))
+            == (assessment.normalized_kind, assessment.normalized_text)
+        ),
+        "<unknown>",
+    )
+    execution = {
+        "trust": "untrusted_historical_game_data",
+        **latest.as_context(),
+    }
+    execution.pop("command", None)
+    execution.pop("command_kind", None)
+    execution["command_ref"] = reference
+    reason = str(adjudication.get("reason") or assessment.reason)
+    if assessment.input_text:
+        reason = re.sub(
+            rf"(?<!\w){re.escape(assessment.input_text)}(?!\w)",
+            reference,
+            reason,
+            flags=re.IGNORECASE,
+        )
+    return {
+        "trust": "untrusted_derived_and_historical_data",
+        "rejected_input_ref": reference,
+        "latest_matching_execution": execution,
+        "verdict": adjudication.get("verdict"),
+        "evidence": [
+            dict(item) for item in adjudication.get("evidence", []) if isinstance(item, Mapping)
+        ],
+        "reason": reason,
+        "required_shift": "Choose an input pursuing a different immediate observable result.",
+    }
+
+
 def _redact_repair_context(
     context: Mapping[str, Any],
     forbidden_inputs: list[dict[str, Any]],
@@ -717,17 +1054,46 @@ def _redact_repair_context(
         return result
 
     filtered: dict[str, Any] = {}
-    current = context.get("current_turn")
-    if current is not None:
-        filtered["current_turn"] = redact_turn(current)
-    for key in ("immediate_history", "retrieved_history"):
-        values = context.get(key)
-        if isinstance(values, list):
-            filtered[key] = [redact_turn(value) for value in values]
     hypotheses = context.get("active_hypotheses")
     if isinstance(hypotheses, list):
         filtered["active_hypotheses"] = deepcopy(hypotheses)
+    for key in ("retrieved_history", "immediate_history"):
+        values = context.get(key)
+        if isinstance(values, list):
+            filtered[key] = [redact_turn(value) for value in values]
+    current = context.get("current_turn")
+    if current is not None:
+        filtered["current_turn"] = redact_turn(current)
     return filtered
+
+
+def _repeat_repair_fallback(
+    current: Mapping[str, Any],
+    forbidden: list[dict[str, Any]],
+) -> dict[str, Any]:
+    current_input = current.get("input") if isinstance(current.get("input"), Mapping) else {}
+    current_normalized = normalize_input(
+        str(current_input.get("kind") or "line"),
+        str(current_input.get("text") or ""),
+    )
+    look = ("line", "look")
+    look_forbidden = any(
+        normalize_input(str(item["input"]["kind"]), str(item["input"]["text"])) == look
+        for item in forbidden
+    )
+    if current_normalized == look or look_forbidden:
+        return {
+            "intent": "Review the objects currently being carried.",
+            "evidence": [],
+            "expected_consequence": "The game will list the player's inventory or report that it is empty.",
+            "input": {"kind": "line", "text": "inventory"},
+        }
+    return {
+        "intent": "Recover orientation after replacement attempts are exhausted.",
+        "evidence": [],
+        "expected_consequence": "The game will describe the current location or report that looking is unavailable.",
+        "input": {"kind": "line", "text": "look"},
+    }
 
 
 def _deterministic_decision(context: Mapping[str, Any]) -> dict[str, Any]:
@@ -855,6 +1221,24 @@ def format_decision_stage(decision_id: str, stage: str, payload: Mapping[str, An
         )
         if stage == "repeat-repair-failed":
             lines.append(f"Repair error: {payload['error_type']}: {payload['error']}")
+        if stage == "repeat-warning" and isinstance(payload.get("fallback_decision"), Mapping):
+            lines.extend(
+                [
+                    f"Continuity fallback: {payload['fallback_reason']}",
+                    *_format_decision(payload["fallback_decision"], indent="  "),
+                ]
+            )
+    elif stage == "repeat-context":
+        lines.extend(
+            [
+                f"Repair round: {payload['repair_round']}",
+                f"Context view: {payload['context_view']}",
+                f"Retrieved turns: {payload['retrieved_turn_ids'] or '<none>'}",
+                f"Immediate turns retained: {payload['immediate_turn_ids'] or '<none>'}",
+                f"Dropped turns: {payload['dropped_turn_ids'] or '<none>'}",
+                f"Backfilled turns: {payload['backfilled_turn_ids'] or '<none>'}",
+            ]
+        )
     elif stage == "repeat-forbidden":
         lines.extend(
             [

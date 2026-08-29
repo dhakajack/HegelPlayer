@@ -8,6 +8,7 @@ import unittest
 from hegelplayer.config import GenerationConfig
 from hegelplayer.context import ContextBuilder
 from hegelplayer.decision import create_engine
+from hegelplayer.metrics import derive_metrics
 from hegelplayer.repetition import RepeatGuard, normalize_input
 from hegelplayer.schemas import SchemaError
 from tests.helpers import make_store
@@ -264,7 +265,7 @@ class RepetitionTests(unittest.TestCase):
                     antithesis_data = next(data for role, data in roles.calls if role == "antithesis")
                     self.assertTrue(antithesis_data["repeat_assessment"]["repeated"])
 
-    def test_exhausted_repair_warns_but_returns_the_command(self) -> None:
+    def test_exhausted_repair_replaces_repeated_look_with_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
             add_turn(store, 0, "look", "A plain room.")
@@ -281,9 +282,10 @@ class RepetitionTests(unittest.TestCase):
                 lambda decision_id, stage, payload: stages.append(stage),
                 max_repeat_repair_rounds=1,
             ).decide({}, turn_id=0, decision_id="D0000")
-            self.assertEqual("look", trace.final_decision["input"]["text"])
+            self.assertEqual("inventory", trace.final_decision["input"]["text"])
             self.assertIn("repeat-warning", stages)
             self.assertIn("repeat_repair_exhausted", [event["type"] for event in store.events()])
+            self.assertIn("repeat_repair_fallback_used", [event["type"] for event in store.events()])
 
     def test_structurally_failed_repair_falls_back_in_all_modes(self) -> None:
         repeated = decision("look")
@@ -318,7 +320,7 @@ class RepetitionTests(unittest.TestCase):
                     lambda decision_id, stage, payload: stages.append(stage),
                     max_repeat_repair_rounds=1,
                 ).decide({}, turn_id=0, decision_id="D0000")
-                self.assertEqual("look", trace.final_decision["input"]["text"])
+                self.assertEqual("inventory", trace.final_decision["input"]["text"])
                 event_types = [event["type"] for event in store.events()]
                 self.assertIn("repeat_repair_failed", event_types)
                 self.assertNotIn("run_failed", event_types)
@@ -348,6 +350,109 @@ class RepetitionTests(unittest.TestCase):
                 {"look", "north"},
                 {item["normalized_text"] for item in final_repair["forbidden_inputs"]},
             )
+
+    def test_five_repair_context_views_rotate_history_and_backfill(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, "north", "A corridor continues north.")
+            add_turn(store, 1, "take key", "Taken.", outcome="success")
+            add_turn(store, 2, "examine sign", "The sign is faded.")
+            add_turn(store, 3, "open gate", "The gate is locked.", outcome="blocked")
+            add_turn(store, 4, "wait", "Time passes.")
+            add_turn(store, 5, "south", "You enter a study.", outcome="success")
+            add_turn(store, 6, "examine desk", "An oak desk.")
+            add_turn(store, 7, "listen", "You hear silence.")
+            add_turn(store, 8, "inventory", "You are carrying a key.")
+            turns = {turn.turn_id: turn for turn in store.turns()}
+
+            candidate_scores = {0: 9.0, 1: 8.0, 2: 7.0, 3: 6.0, 4: 5.0, 5: 4.0}
+            store.append_event(
+                "retrieval_performed",
+                {
+                    "enabled": True,
+                    "candidates": [
+                        {
+                            "turn_id": turn_id,
+                            "score": score,
+                            "reasons": {"bm25_reciprocal_rank": score},
+                        }
+                        for turn_id, score in candidate_scores.items()
+                    ],
+                    "selected": [{"turn_id": turn_id} for turn_id in (0, 1, 2)],
+                    "budget": {"max_turns": 3, "max_characters": 8000},
+                },
+                turn_id=8,
+            )
+
+            def retrieved(turn_id: int) -> dict:
+                return {
+                    "trust": "untrusted_historical_game_data",
+                    **turns[turn_id].as_context(),
+                    "retrieval": {
+                        "score": candidate_scores[turn_id],
+                        "reasons": {"bm25_reciprocal_rank": candidate_scores[turn_id]},
+                    },
+                }
+
+            repeated = decision(
+                "north",
+                evidence=[{"turn_id": 2, "fact": "The sign is in the corridor."}],
+            )
+            roles = ScriptedRoles({"one-shot": [repeated] * 6})
+            trace = create_engine(
+                "one_shot",
+                roles,
+                GenerationConfig(),
+                store,
+                max_repeat_repair_rounds=5,
+            ).decide(
+                {
+                    "current_turn": turns[8].as_context(),
+                    "immediate_history": [turns[6].as_context(), turns[7].as_context()],
+                    "retrieved_history": [retrieved(0), retrieved(1), retrieved(2)],
+                    "active_hypotheses": [{"id": "H0001", "statement": "The gate may open."}],
+                },
+                turn_id=8,
+                decision_id="D0008",
+            )
+
+            self.assertEqual("look", trace.final_decision["input"]["text"])
+            repair_calls = [data for role, data in roles.calls if role == "one-shot-repair"]
+            self.assertEqual(5, len(repair_calls))
+            self.assertEqual(
+                [
+                    "full_chronological",
+                    "minimal_recent",
+                    "change_focused",
+                    "systematic_leave_one_out_1",
+                    "systematic_leave_one_out_2",
+                ],
+                [call["application_control"]["context_view"]["name"] for call in repair_calls],
+            )
+            self.assertEqual(
+                [[0, 1, 2], [], [1, 3, 5], [0, 1, 3], [1, 2, 3]],
+                [
+                    [turn["turn_id"] for turn in call["untrusted_game_context"]["retrieved_history"]]
+                    for call in repair_calls
+                ],
+            )
+            for call in repair_calls:
+                game_context = call["untrusted_game_context"]
+                self.assertEqual([6, 7], [turn["turn_id"] for turn in game_context["immediate_history"]])
+                self.assertEqual(8, game_context["current_turn"]["turn_id"])
+                self.assertEqual("H0001", game_context["active_hypotheses"][0]["id"])
+                rejection = game_context["repeat_rejection"]
+                self.assertEqual(0, rejection["latest_matching_execution"]["turn_id"])
+                self.assertEqual("F1", rejection["latest_matching_execution"]["command_ref"])
+                self.assertNotIn("command", rejection["latest_matching_execution"])
+            events = store.events()
+            context_events = [
+                event for event in events if event["type"] == "repeat_repair_context_prepared"
+            ]
+            self.assertEqual([2], context_events[3]["data"]["dropped_turn_ids"])
+            self.assertEqual([3], context_events[3]["data"]["backfilled_turn_ids"])
+            self.assertEqual([0], context_events[4]["data"]["dropped_turn_ids"])
+            self.assertEqual(1, derive_metrics(store)["repeat_repair_fallbacks"])
 
     def test_repeat_repair_references_latest_turn_already_in_context(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
