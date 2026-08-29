@@ -92,6 +92,13 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn("create at most one new hypothesis", maintenance)
         self.assertIn("Prefer an empty operations list", maintenance)
         self.assertIn("Never emit an active-to-active update", maintenance)
+        self.assertIn("make the complete claim false", maintenance)
+        self.assertIn("one principal truth condition", maintenance)
+        self.assertIn("Known context belongs in reason and evidence", maintenance)
+        self.assertIn("the player needs, should, must, wants, or ought", maintenance)
+        self.assertIn("Task completion, parser failure, and absence of mention are not disproof", maintenance)
+        self.assertIn("BAD: `The player is in the tower", maintenance)
+        self.assertIn("GOOD: `The brass lever controls the raised drawbridge.`", maintenance)
 
     def test_decision_and_critique_prompts_define_turn_linked_evidence(self) -> None:
         repository = PromptRepository(ROOT / "prompts")

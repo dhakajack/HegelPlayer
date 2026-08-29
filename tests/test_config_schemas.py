@@ -229,6 +229,10 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertEqual("resolve", resolve["properties"]["operation"]["const"])
         self.assertEqual("retire", retire["properties"]["operation"]["const"])
 
+        self.assertIn("one principal truth condition", create["properties"]["statement"]["description"])
+        self.assertIn("make the complete statement false", create["properties"]["disproof_condition"]["description"])
+        self.assertIn("true versus false", create["properties"]["decision_relevance"]["description"])
+
     def test_hypothesis_operations_limit_and_order_creation(self) -> None:
         create = {
             "operation": "create", "hypothesis_id": None,

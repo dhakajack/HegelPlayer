@@ -85,9 +85,33 @@ HYPOTHESIS_CREATE = _strict_object(
     {
         "operation": {"type": "string", "const": "create"},
         "hypothesis_id": {"type": "null", "description": "Must be null; HegelPlayer allocates the canonical ID."},
-        "statement": {"type": "string", "minLength": 5, "maxLength": 300},
-        "disproof_condition": {"type": "string", "minLength": 5, "maxLength": 300},
-        "decision_relevance": {"type": "string", "minLength": 5, "maxLength": 300},
+        "statement": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300,
+            "description": (
+                "One atomic uncertain descriptive game proposition with one principal truth condition; "
+                "not an established current fact, alternative plan, goal, or player-action prescription."
+            ),
+        },
+        "disproof_condition": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300,
+            "description": (
+                "A foreseeable explicit game observation that would make the complete statement false; "
+                "not task completion, parser failure, unsuccessful testing, or absence of mention."
+            ),
+        },
+        "decision_relevance": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300,
+            "description": (
+                "A specific near-term choice evaluated differently if the statement is true versus false, "
+                "without recommending an action."
+            ),
+        },
         "reason": HYPOTHESIS_REASON,
         "evidence_turn_ids": HYPOTHESIS_EVIDENCE,
     },
