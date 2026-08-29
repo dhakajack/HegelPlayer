@@ -52,6 +52,30 @@ def _location_transition(before: TurnRecord | None, after: TurnRecord) -> dict[s
     }
 
 
+def _context_location_label(turn: Mapping[str, Any] | None) -> str | None:
+    if not isinstance(turn, Mapping):
+        return None
+    annotation = turn.get("annotation")
+    if not isinstance(annotation, Mapping):
+        return None
+    value = annotation.get("location_label")
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _turn_reference(turn: TurnRecord | Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if turn is None:
+        return None
+    if isinstance(turn, TurnRecord):
+        turn_id = turn.turn_id
+        location = _location_label(turn)
+    else:
+        turn_id = turn.get("turn_id")
+        location = _context_location_label(turn)
+    if not isinstance(turn_id, int):
+        return None
+    return {"turn_id": turn_id, "location_label": location}
+
+
 def _focused_turn(value: Mapping[str, Any]) -> dict[str, Any]:
     return {
         name: value[name]
@@ -178,32 +202,48 @@ class RepeatGuard:
             ),
             None,
         )
-        candidates: dict[int, dict[str, Any]] = {}
+        current = context.get("current_turn")
+        current = current if isinstance(current, Mapping) else None
+        records: dict[int, dict[str, Any]] = {}
+        if previous is not None:
+            records[previous.turn_id] = {
+                "trust": "untrusted_historical_game_data",
+                **previous.as_context(),
+            }
+        records[latest.turn_id] = {
+            "trust": "untrusted_historical_game_data",
+            **latest.as_context(),
+        }
         for value in _context_turns(context):
             turn_id = value.get("turn_id")
             if isinstance(turn_id, int) and turn_id >= latest.turn_id:
-                candidates[turn_id] = {
+                records.setdefault(turn_id, {
                     "trust": "untrusted_historical_game_data",
                     **_focused_turn(value),
-                }
-        candidates.setdefault(
-            latest.turn_id,
-            {"trust": "untrusted_historical_game_data", **latest.as_context()},
-        )
+                })
+        current_reference = _turn_reference(current)
         return {
             "adjudicated_input": {"kind": assessment.input_kind, "text": assessment.input_text},
             "normalized_input": {"kind": assessment.normalized_kind, "text": assessment.normalized_text},
-            "proposed_evidence": [dict(item) for item in assessment.cited_evidence],
-            "latest_matching_execution": {
-                "trust": "untrusted_historical_game_data",
-                **latest.as_context(),
+            "timeline": {
+                "state_before_matching_command": _turn_reference(previous),
+                "matching_command": {
+                    "issued_from_state_turn_id": previous.turn_id if previous is not None else None,
+                    "resulting_state_turn_id": latest.turn_id,
+                    "input": {
+                        "kind": str(latest.command_kind or assessment.input_kind),
+                        "text": str(latest.command or assessment.input_text),
+                    },
+                },
+                "state_after_matching_command": _turn_reference(latest),
+                "current_decision_state": current_reference,
+                "state_after_is_current_decision_state": bool(
+                    current_reference is not None
+                    and current_reference["turn_id"] == latest.turn_id
+                ),
             },
-            "execution_predecessor": (
-                {"trust": "untrusted_historical_game_data", **previous.as_context()}
-                if previous is not None else None
-            ),
             "derived_location_transition": _location_transition(previous, latest),
-            "candidate_evidence_turns": [candidates[key] for key in sorted(candidates)],
+            "canonical_turn_records": [records[key] for key in sorted(records)],
         }
 
     def record_detected(self, assessment: RepeatAssessment, *, stage: str, turn_id: int, decision_id: str) -> None:

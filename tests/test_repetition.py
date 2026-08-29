@@ -91,7 +91,7 @@ class ScriptedRoles:
             packet = data["adjudication_packet"]
             response = {
                 "adjudicated_input": dict(packet["adjudicated_input"]),
-                "latest_matching_turn_id": packet["latest_matching_execution"]["turn_id"],
+                "latest_matching_turn_id": packet["timeline"]["matching_command"]["resulting_state_turn_id"],
                 **response,
             }
         return response
@@ -149,7 +149,10 @@ class RepetitionTests(unittest.TestCase):
                 location="Antechamber",
             )
             guard = RepeatGuard(store)
-            proposed = decision("east")
+            proposed = decision(
+                "east",
+                evidence=[{"turn_id": 1, "fact": "The reception hall lies east."}],
+            )
             assessment = guard.assess(proposed)
             context = {
                 "current_turn": store.turns()[1].as_context(),
@@ -161,9 +164,21 @@ class RepetitionTests(unittest.TestCase):
             }
             packet = guard.adjudication_packet(context, assessment)
             self.assertEqual({"kind": "line", "text": "east"}, packet["adjudicated_input"])
-            self.assertEqual(1, packet["latest_matching_execution"]["turn_id"])
-            self.assertEqual(0, packet["execution_predecessor"]["turn_id"])
-            self.assertEqual([1], [turn["turn_id"] for turn in packet["candidate_evidence_turns"]])
+            self.assertEqual(
+                {
+                    "state_before_matching_command": {"turn_id": 0, "location_label": "Drawbridge"},
+                    "matching_command": {
+                        "issued_from_state_turn_id": 0,
+                        "resulting_state_turn_id": 1,
+                        "input": {"kind": "line", "text": "east"},
+                    },
+                    "state_after_matching_command": {"turn_id": 1, "location_label": "Antechamber"},
+                    "current_decision_state": {"turn_id": 1, "location_label": "Antechamber"},
+                    "state_after_is_current_decision_state": True,
+                },
+                packet["timeline"],
+            )
+            self.assertEqual([0, 1], [turn["turn_id"] for turn in packet["canonical_turn_records"]])
             self.assertEqual(
                 {
                     "trust": "untrusted_annotation_derived_hint",
@@ -180,6 +195,29 @@ class RepetitionTests(unittest.TestCase):
             self.assertNotIn("intent", packet)
             self.assertNotIn("expected_consequence", packet)
             self.assertNotIn("proposed_repeat_justification", packet)
+            self.assertNotIn("proposed_evidence", packet)
+
+    def test_nonconsecutive_direction_timeline_distinguishes_current_state(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, None, "Atrium.", location="Atrium")
+            add_turn(store, 1, "east", "Gallery.", location="Gallery")
+            add_turn(store, 2, "north", "Landing.", location="Landing")
+            add_turn(store, 3, "west", "Observatory. The archive lies east.", location="Observatory")
+            guard = RepeatGuard(store)
+            assessment = guard.assess(decision("east"))
+            context = {
+                "current_turn": store.turns()[3].as_context(),
+                "immediate_history": [store.turns()[1].as_context(), store.turns()[2].as_context()],
+                "retrieved_history": [store.turns()[0].as_context(), store.turns()[3].as_context()],
+            }
+            packet = guard.adjudication_packet(context, assessment)
+            self.assertEqual(
+                {"turn_id": 3, "location_label": "Observatory"},
+                packet["timeline"]["current_decision_state"],
+            )
+            self.assertFalse(packet["timeline"]["state_after_is_current_decision_state"])
+            self.assertEqual([0, 1, 2, 3], [turn["turn_id"] for turn in packet["canonical_turn_records"]])
 
     def test_missing_or_unchanged_locations_produce_no_transition_hint(self) -> None:
         for earlier, later in ((None, "Hall"), ("Hall", None), ("Hall", "hall")):
@@ -191,6 +229,27 @@ class RepetitionTests(unittest.TestCase):
                 proposed = decision("look")
                 packet = guard.adjudication_packet({}, guard.assess(proposed))
                 self.assertIsNone(packet["derived_location_transition"])
+                self.assertIsNone(packet["timeline"]["current_decision_state"])
+                self.assertFalse(packet["timeline"]["state_after_is_current_decision_state"])
+
+    def test_timeline_handles_missing_predecessor_and_preserves_conflicting_raw_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(
+                store,
+                0,
+                "east",
+                "You remain in the Old Hall. There is no passage east.",
+                outcome="no_effect",
+                location="New Hall",
+            )
+            guard = RepeatGuard(store)
+            context = {"current_turn": store.turns()[0].as_context()}
+            packet = guard.adjudication_packet(context, guard.assess(decision("east")))
+            self.assertIsNone(packet["timeline"]["state_before_matching_command"])
+            self.assertIsNone(packet["derived_location_transition"])
+            self.assertIn("There is no passage east", packet["canonical_turn_records"][0]["output"])
+            self.assertEqual("New Hall", packet["timeline"]["state_after_matching_command"]["location_label"])
 
     def test_each_mode_can_replace_multiple_repeated_final_commands(self) -> None:
         repeat = decision("look")

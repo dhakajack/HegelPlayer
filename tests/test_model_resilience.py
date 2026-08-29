@@ -124,11 +124,22 @@ class ModelResilienceTests(unittest.TestCase):
         packet = {
             "adjudicated_input": {"kind": "line", "text": "east"},
             "normalized_input": {"kind": "line", "text": "east"},
-            "proposed_evidence": [],
-            "latest_matching_execution": {"turn_id": 2, "command": "east", "output": "Antechamber."},
-            "execution_predecessor": {"turn_id": 1, "output": "Drawbridge."},
+            "timeline": {
+                "state_before_matching_command": {"turn_id": 1, "location_label": "Drawbridge"},
+                "matching_command": {
+                    "issued_from_state_turn_id": 1,
+                    "resulting_state_turn_id": 2,
+                    "input": {"kind": "line", "text": "east"},
+                },
+                "state_after_matching_command": {"turn_id": 2, "location_label": "Antechamber"},
+                "current_decision_state": {"turn_id": 2, "location_label": "Antechamber"},
+                "state_after_is_current_decision_state": True,
+            },
             "derived_location_transition": None,
-            "candidate_evidence_turns": [{"turn_id": 2, "output": "Antechamber."}],
+            "canonical_turn_records": [
+                {"turn_id": 1, "output": "Drawbridge."},
+                {"turn_id": 2, "command": "east", "output": "Antechamber."},
+            ],
         }
         invalid = {
             "adjudicated_input": {"kind": "line", "text": "west"},

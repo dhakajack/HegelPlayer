@@ -53,7 +53,19 @@ class ModelSecurityTests(unittest.TestCase):
 
     def test_repeat_adjudicator_prompt_is_narrow_and_rejection_biased(self) -> None:
         prompt = PromptRepository(ROOT / "prompts").load("repeat-adjudicator").text
-        self.assertIn("Be rejection-biased", prompt)
+        mandatory = prompt.index("Apply this mandatory location-relative direction rule first")
+        rejection = prompt.index("be rejection-biased")
+        self.assertLess(mandatory, rejection)
+        self.assertIn("current decision location differs", prompt)
+        self.assertIn("same direction as an onward route or exit", prompt)
+        self.assertIn("issuance location is always `state_before_matching_command`", prompt)
+        self.assertIn("`state_after_matching_command` is the result", prompt)
+        self.assertIn("`issued_from_state_turn_id` and `resulting_state_turn_id`", prompt)
+        self.assertIn("requires neither a later turn nor a player citation", prompt)
+        self.assertIn("not success alone", prompt)
+        self.assertIn("location change without an explicitly advertised same-direction route", prompt)
+        self.assertIn("state before matching command → matching command", prompt)
+        self.assertIn("no player-proposed evidence is supplied or required", prompt)
         self.assertIn("Return justified only", prompt)
         self.assertIn("insufficient_evidence", prompt)
         self.assertIn("Do not choose or recommend another command", prompt)

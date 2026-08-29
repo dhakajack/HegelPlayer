@@ -108,9 +108,19 @@ class ConfigSchemaTests(unittest.TestCase):
         context = {
             "adjudication_packet": {
                 "adjudicated_input": {"kind": "line", "text": "east"},
-                "latest_matching_execution": {"turn_id": 2, "output": "Antechamber"},
-                "execution_predecessor": {"turn_id": 1, "output": "Drawbridge"},
-                "candidate_evidence_turns": [
+                "timeline": {
+                    "state_before_matching_command": {"turn_id": 1, "location_label": "Drawbridge"},
+                    "matching_command": {
+                        "issued_from_state_turn_id": 1,
+                        "resulting_state_turn_id": 2,
+                        "input": {"kind": "line", "text": "east"},
+                    },
+                    "state_after_matching_command": {"turn_id": 2, "location_label": "Antechamber"},
+                    "current_decision_state": {"turn_id": 2, "location_label": "Antechamber"},
+                    "state_after_is_current_decision_state": True,
+                },
+                "canonical_turn_records": [
+                    {"turn_id": 1, "output": "Drawbridge"},
                     {"turn_id": 2, "output": "Antechamber; reception hall east."},
                     {"turn_id": 3, "output": "The portcullis rises."},
                 ],
@@ -159,6 +169,18 @@ class ConfigSchemaTests(unittest.TestCase):
                     "verdict": "unjustified",
                     "evidence": [],
                     "reason": "No change.",
+                },
+                REPEAT_ADJUDICATION_SCHEMA,
+                context=context,
+            )
+        with self.assertRaisesRegex(SchemaError, "unsupplied turns"):
+            validate(
+                {
+                    "adjudicated_input": {"kind": "line", "text": "east"},
+                    "latest_matching_turn_id": 2,
+                    "verdict": "justified",
+                    "evidence": [{"turn_id": 99, "fact": "An invented exit appears."}],
+                    "reason": "The invented turn changes the context.",
                 },
                 REPEAT_ADJUDICATION_SCHEMA,
                 context=context,

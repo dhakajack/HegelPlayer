@@ -397,11 +397,12 @@ def _validate_repeat_adjudication_semantics(
     packet = context.get("adjudication_packet")
     if not isinstance(packet, Mapping):
         raise SchemaError("repeat adjudication input is missing its focused packet")
-    latest = packet.get("latest_matching_execution")
+    timeline = packet.get("timeline")
     target = packet.get("adjudicated_input")
-    if not isinstance(latest, Mapping) or not isinstance(target, Mapping):
-        raise SchemaError("repeat adjudication packet is missing its target or latest execution")
-    latest_turn_id = latest.get("turn_id")
+    matching = timeline.get("matching_command") if isinstance(timeline, Mapping) else None
+    if not isinstance(matching, Mapping) or not isinstance(target, Mapping):
+        raise SchemaError("repeat adjudication packet is missing its target or matching-command timeline")
+    latest_turn_id = matching.get("resulting_state_turn_id")
     if not isinstance(latest_turn_id, int):
         raise SchemaError("repeat adjudication packet has no latest matching turn ID")
     echoed = response.get("adjudicated_input")
@@ -518,19 +519,14 @@ def _supplied_turn_ids(value: Any) -> set[int]:
 
 
 def _adjudication_packet_turn_ids(packet: Mapping[str, Any]) -> set[int]:
-    result: set[int] = set()
-    for field in ("latest_matching_execution", "execution_predecessor"):
-        turn = packet.get(field)
-        if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int):
-            result.add(turn["turn_id"])
-    candidates = packet.get("candidate_evidence_turns")
-    if isinstance(candidates, list):
-        result.update(
+    records = packet.get("canonical_turn_records")
+    if isinstance(records, list):
+        return {
             turn["turn_id"]
-            for turn in candidates
+            for turn in records
             if isinstance(turn, Mapping) and isinstance(turn.get("turn_id"), int)
-        )
-    return result
+        }
+    return set()
 
 
 def _validate(value: Any, schema: Mapping[str, Any], path: str) -> None:

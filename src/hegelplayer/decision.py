@@ -146,6 +146,9 @@ class _BaseDecisionEngine(DecisionEngine):
     ) -> dict[str, Any]:
         packet = self.repeat_guard.adjudication_packet(context, assessment)
         data = {"adjudication_packet": packet}
+        timeline = packet["timeline"]
+        matching_turn_id = timeline["matching_command"]["resulting_state_turn_id"]
+        canonical_turn_ids = [turn["turn_id"] for turn in packet["canonical_turn_records"]]
         try:
             result = self._call(
                 "repeat-adjudicator", data, REPEAT_ADJUDICATION_SCHEMA, turn_id, decision_id
@@ -153,7 +156,7 @@ class _BaseDecisionEngine(DecisionEngine):
         except (ModelError, OSError, ValueError) as error:
             result = {
                 "adjudicated_input": dict(packet["adjudicated_input"]),
-                "latest_matching_turn_id": packet["latest_matching_execution"]["turn_id"],
+                "latest_matching_turn_id": matching_turn_id,
                 "verdict": "insufficient_evidence",
                 "evidence": [],
                 "reason": f"adjudicator failed closed: {type(error).__name__}: {error}",
@@ -164,7 +167,9 @@ class _BaseDecisionEngine(DecisionEngine):
                     "stage": stage,
                     "input": dict(packet["adjudicated_input"]),
                     "normalized_input": dict(packet["normalized_input"]),
+                    "timeline": dict(timeline),
                     "derived_location_transition": packet["derived_location_transition"],
+                    "canonical_evidence_turn_ids": canonical_turn_ids,
                     "evidence_timing": [],
                     "error_type": type(error).__name__,
                     "error": str(error),
@@ -183,7 +188,9 @@ class _BaseDecisionEngine(DecisionEngine):
                         "kind": assessment.normalized_kind,
                         "text": assessment.normalized_text,
                     },
+                    "timeline": dict(timeline),
                     "derived_location_transition": packet["derived_location_transition"],
+                    "canonical_evidence_turn_ids": canonical_turn_ids,
                     "evidence_timing": _adjudication_evidence_timing(
                         result, assessment.latest_attempt.turn_id
                     ),
