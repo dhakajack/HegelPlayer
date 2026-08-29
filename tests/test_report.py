@@ -155,6 +155,64 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(1, events.call_count)
             self.assertEqual(snapshot.events[-1]["event_id"], "E00000013")
 
+    def test_report_renders_offline_hypothesis_quality_signals(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            annotation = {
+                **ANNOTATION,
+                "location_label": "Tower",
+                "hypothesis_relevance": [],
+            }
+            store.append_event(
+                "turn_annotation",
+                {"annotation": annotation, "degraded": False},
+                turn_id=3,
+            )
+            store.append_event(
+                "hypothesis_created",
+                {"hypothesis": {
+                    "id": "H0007",
+                    "statement": "The player is in the tower and needs to find a door or a rope.",
+                    "disproof_condition": "The player finds a door.",
+                    "decision_relevance": "Determines what the player should search for.",
+                    "created_turn_id": 3,
+                    "status": "active",
+                    "evidence_turn_ids": [3],
+                    "history": [],
+                }},
+                turn_id=3,
+            )
+            store.append_event(
+                "hypothesis_retired",
+                {"hypothesis_id": "H0007", "change": {
+                    "turn_id": 4,
+                    "operation": "retire",
+                    "from": "active",
+                    "to": "retired",
+                    "reason": "The location changed.",
+                    "evidence_turn_ids": [4],
+                }},
+                turn_id=4,
+            )
+
+            snapshot = capture_run_snapshot(store)
+            signals = snapshot.metrics["offline_hypothesis_diagnostic_signals"]
+            self.assertEqual(1, snapshot.metrics["offline_hypotheses_with_signals"])
+            self.assertEqual(1, signals["statement_contains_and"])
+            self.assertEqual(1, signals["statement_contains_or"])
+            self.assertEqual(1, signals["player_action_prescription"])
+            self.assertEqual(1, signals["mentions_creation_turn_location"])
+            self.assertEqual(1, signals["disproof_describes_player_task_completion"])
+            self.assertEqual(1, signals["retired_within_two_turns"])
+            self.assertEqual(1, signals["retired_without_decisive_relationship"])
+
+            report = render_mechanics_report(snapshot)
+            self.assertIn("Offline hypothesis diagnostics", report)
+            self.assertIn("human review only", report)
+            self.assertIn("H0007", report)
+            self.assertIn("`statement_contains_or`", report)
+            self.assertIn("The player finds a door.", report)
+
     def test_prompt_snapshot_and_verified_old_run_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

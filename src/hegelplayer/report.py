@@ -10,7 +10,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any, Mapping, Sequence
 
-from .metrics import derive_metrics
+from .metrics import derive_hypothesis_diagnostics, derive_metrics
 from .retrieval import FTS_COLUMNS, TURN_COLUMNS, turn_index_projection
 from .schemas import schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text
@@ -34,6 +34,7 @@ class RunSnapshot:
     turns: tuple[TurnRecord, ...]
     integrity_errors: tuple[str, ...]
     metrics: Mapping[str, Any]
+    hypothesis_diagnostics: tuple[Mapping[str, Any], ...]
     prompts: tuple[PromptEvidence, ...]
     index_verification: Mapping[int, Mapping[str, Any]]
     index_note: str
@@ -51,6 +52,7 @@ def capture_run_snapshot(store: RunStore, prompts_path: Path | None = None) -> R
         turns=turns,
         integrity_errors=tuple(store.verify(events)),
         metrics=derive_metrics(store, events),
+        hypothesis_diagnostics=tuple(derive_hypothesis_diagnostics(events)),
         prompts=tuple(_prompt_evidence(store, manifest, prompts_path)),
         index_verification=index_verification,
         index_note=index_note,
@@ -128,6 +130,7 @@ def render_mechanics_report(snapshot: RunSnapshot) -> str:
     if snapshot.integrity_errors:
         lines.extend(_details("Integrity errors", list(snapshot.integrity_errors)))
     lines.extend(_details("Complete derived metrics", snapshot.metrics))
+    lines.extend(_render_hypothesis_diagnostics(snapshot.hypothesis_diagnostics))
     lines.extend(["## Chronological mechanics", ""])
 
     turns_by_id = {turn.turn_id: turn for turn in snapshot.turns}
@@ -172,6 +175,42 @@ def render_mechanics_report(snapshot: RunSnapshot) -> str:
     if not events:
         lines.extend(["No events were recorded.", ""])
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _render_hypothesis_diagnostics(
+    diagnostics: Sequence[Mapping[str, Any]],
+) -> list[str]:
+    lines = [
+        "## Offline hypothesis diagnostics",
+        "",
+        "Deterministic heuristic signals for human review only; they do not reject, alter, or rank hypotheses.",
+        "",
+    ]
+    flagged = [item for item in diagnostics if item.get("signals")]
+    if not diagnostics:
+        return [*lines, "No new-format hypothesis creation was available to evaluate.", ""]
+    if not flagged:
+        return [*lines, f"Evaluated {len(diagnostics)} hypothesis creation(s); no heuristic signal fired.", ""]
+    lines.extend([
+        f"Evaluated {len(diagnostics)} hypothesis creation(s); {len(flagged)} had one or more signals.",
+        "",
+    ])
+    for item in flagged:
+        signals = ", ".join(f"`{signal}`" for signal in item.get("signals", []))
+        lines.extend([
+            f"### {_inline(item.get('hypothesis_id'))}",
+            "",
+            f"- Created turn: {_inline(item.get('created_turn_id'))}",
+            f"- Status: {_inline(item.get('status'))}",
+            f"- Terminal turn: {_inline(item.get('terminal_turn_id'))}",
+            f"- Lifetime in turns: {_inline(item.get('lifetime_turns'))}",
+            f"- Signals: {signals}",
+            f"- Statement: {_inline(item.get('statement'))}",
+            f"- Disproof condition: {_inline(item.get('disproof_condition'))}",
+            f"- Decision relevance: {_inline(item.get('decision_relevance'))}",
+            "",
+        ])
+    return lines
 
 
 def write_mechanics_report(

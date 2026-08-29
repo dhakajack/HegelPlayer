@@ -115,6 +115,9 @@ class CheckpointMetricsTests(unittest.TestCase):
             self.assertEqual(1, metrics["hypotheses_resolved"])
             self.assertEqual(1, metrics["hypotheses_retired"])
             self.assertEqual(3, metrics["hypothesis_status_changes"])
+            self.assertEqual(0, metrics["offline_hypothesis_diagnostics_evaluated"])
+            self.assertEqual(0, metrics["offline_hypotheses_with_signals"])
+            self.assertEqual({}, metrics["offline_hypothesis_diagnostic_signals"])
 
 
 if __name__ == "__main__":

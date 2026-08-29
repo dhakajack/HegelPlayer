@@ -3,10 +3,122 @@
 from __future__ import annotations
 
 from collections import Counter
+import re
 from typing import Any, Iterable, Mapping
 
 from .repetition import normalize_input
 from .store import RunStore
+
+
+_PLAYER_ACTION_PRESCRIPTION = re.compile(
+    r"\b(?:the\s+)?player\b.{0,160}\b(?:needs?|should|must|wants?|ought|has)\s+to\b",
+    re.IGNORECASE,
+)
+_DISCREDITED_DISPROOF = re.compile(
+    r"\b(?:parser\s+(?:failure|error)|not\s+mentioned|does\s+not\s+mention|"
+    r"no\s+mention|nothing\s+happens|no\s+response)\b",
+    re.IGNORECASE,
+)
+_PLAYER_ACTION_DISPROOF = re.compile(
+    r"\b(?:the\s+)?player\s+(?:finds?|gets?|takes?|obtains?|reaches?|leaves?|"
+    r"opens?|enters?|acquires?)\b",
+    re.IGNORECASE,
+)
+
+
+def derive_hypothesis_diagnostics(events: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Flag heuristic hypothesis-quality signals without affecting gameplay."""
+    events = list(events)
+    locations: dict[int, str] = {}
+    decisive_ids: set[str] = set()
+    terminal: dict[str, tuple[str, int | None]] = {}
+    for event in events:
+        event_type = str(event.get("type", ""))
+        data = event.get("data", {})
+        if not isinstance(data, Mapping):
+            continue
+        if event_type in {"turn_annotation", "annotation_regenerated"}:
+            annotation = data.get("annotation")
+            if not isinstance(annotation, Mapping):
+                continue
+            turn_id = event.get("turn_id")
+            location = annotation.get("location_label")
+            if isinstance(turn_id, int) and isinstance(location, str) and location.strip():
+                locations[turn_id] = location.strip()
+            relevance = annotation.get("hypothesis_relevance", [])
+            if isinstance(relevance, list):
+                decisive_ids.update(
+                    str(item.get("hypothesis_id"))
+                    for item in relevance
+                    if isinstance(item, Mapping)
+                    and item.get("relation") in {"resolves", "disproves"}
+                    and item.get("hypothesis_id")
+                )
+        status = {
+            "hypothesis_falsified": "falsified",
+            "hypothesis_resolved": "resolved",
+            "hypothesis_retired": "retired",
+        }.get(event_type)
+        identifier = data.get("hypothesis_id")
+        if status and identifier:
+            terminal[str(identifier)] = (
+                status,
+                event.get("turn_id") if isinstance(event.get("turn_id"), int) else None,
+            )
+
+    diagnostics: list[dict[str, Any]] = []
+    for event in events:
+        if event.get("type") != "hypothesis_created":
+            continue
+        data = event.get("data", {})
+        hypothesis = data.get("hypothesis") if isinstance(data, Mapping) else None
+        if not isinstance(hypothesis, Mapping) or not hypothesis.get("id"):
+            continue
+        identifier = str(hypothesis["id"])
+        statement = str(hypothesis.get("statement") or "")
+        disproof = str(hypothesis.get("disproof_condition") or "")
+        created_turn = hypothesis.get("created_turn_id")
+        if not isinstance(created_turn, int):
+            created_turn = event.get("turn_id") if isinstance(event.get("turn_id"), int) else None
+        status, terminal_turn = terminal.get(
+            identifier,
+            (str(hypothesis.get("status") or "active"), None),
+        )
+        signals: list[str] = []
+        if re.search(r"\band\b", statement, re.IGNORECASE):
+            signals.append("statement_contains_and")
+        if re.search(r"\bor\b", statement, re.IGNORECASE):
+            signals.append("statement_contains_or")
+        if _PLAYER_ACTION_PRESCRIPTION.search(statement):
+            signals.append("player_action_prescription")
+        location = locations.get(created_turn) if created_turn is not None else None
+        if location and re.search(rf"\b{re.escape(location)}\b", statement, re.IGNORECASE):
+            signals.append("mentions_creation_turn_location")
+        if _DISCREDITED_DISPROOF.search(disproof):
+            signals.append("disproof_uses_parser_failure_or_absence")
+        if _PLAYER_ACTION_DISPROOF.search(disproof):
+            signals.append("disproof_describes_player_task_completion")
+        lifetime = (
+            terminal_turn - created_turn
+            if terminal_turn is not None and created_turn is not None
+            else None
+        )
+        if status == "retired" and lifetime is not None and 0 <= lifetime <= 2:
+            signals.append("retired_within_two_turns")
+        if status == "retired" and identifier not in decisive_ids:
+            signals.append("retired_without_decisive_relationship")
+        diagnostics.append({
+            "hypothesis_id": identifier,
+            "created_turn_id": created_turn,
+            "status": status,
+            "terminal_turn_id": terminal_turn,
+            "lifetime_turns": lifetime,
+            "statement": statement,
+            "disproof_condition": disproof,
+            "decision_relevance": str(hypothesis.get("decision_relevance") or ""),
+            "signals": signals,
+        })
+    return diagnostics
 
 
 def derive_metrics(
@@ -45,6 +157,10 @@ def derive_metrics(
     hypotheses_resolved = sum(event.get("type") == "hypothesis_resolved" for event in events)
     hypotheses_retired = sum(event.get("type") == "hypothesis_retired" for event in events)
     legacy_hypotheses_changed = sum(event.get("type") == "hypothesis_status_changed" for event in events)
+    hypothesis_diagnostics = derive_hypothesis_diagnostics(events)
+    hypothesis_diagnostic_counts = Counter(
+        signal for item in hypothesis_diagnostics for signal in item["signals"]
+    )
     retrieved = [event for event in events if event.get("type") == "retrieval_performed"]
     retrieved_turns = sum(len(event.get("data", {}).get("selected", [])) for event in retrieved)
     adjudications = [
@@ -150,6 +266,9 @@ def derive_metrics(
         "hypothesis_status_changes": (
             legacy_hypotheses_changed + hypotheses_falsified + hypotheses_resolved + hypotheses_retired
         ),
+        "offline_hypothesis_diagnostics_evaluated": len(hypothesis_diagnostics),
+        "offline_hypotheses_with_signals": sum(bool(item["signals"]) for item in hypothesis_diagnostics),
+        "offline_hypothesis_diagnostic_signals": dict(sorted(hypothesis_diagnostic_counts.items())),
         "retrieval_decisions": len(retrieved),
         "retrieved_turns": retrieved_turns,
     }
