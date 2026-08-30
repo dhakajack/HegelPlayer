@@ -85,6 +85,17 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn("parser or noun error does not establish it", prompt)
         self.assertIn('mentioned_objects ["counter", "toaster", "Pop-Tart"]', prompt)
         self.assertIn("opening room description is informational", prompt)
+        self.assertIn("include at least one apparent_state_changes entry", prompt)
+        self.assertIn("movement into a newly reported location", prompt)
+        self.assertIn("acquiring, dropping, inserting, or removing an item", prompt)
+        self.assertIn("consuming an item", prompt)
+        self.assertIn("opening or closing something", prompt)
+        self.assertIn("changing posture", prompt)
+        self.assertIn("moving or removing an obstruction", prompt)
+        self.assertIn("not merely in the command", prompt)
+        self.assertIn("Raw output remains authoritative", prompt)
+        self.assertIn("parser_error", prompt)
+        self.assertIn("no_effect", prompt)
 
     def test_annotation_and_hypothesis_prompts_use_falsifiable_lifecycle(self) -> None:
         repository = PromptRepository(ROOT / "prompts")

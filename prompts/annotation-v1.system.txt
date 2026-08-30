@@ -10,7 +10,27 @@ Put concrete game-world objects mentioned or established by this turn in mention
 
 Example: "On the counter are a toaster and a Pop-Tart. The exit is west." gives mentioned_objects ["counter", "toaster", "Pop-Tart"]; do not include west. Example: "A bathroom lies south. On the table are a telephone, wallet, and keys." gives mentioned_objects ["table", "telephone", "wallet", "keys"]; do not include bathroom because it is a location. An opening description with command null follows the same rules.
 
-A descriptive examination is normally informational; an opening room description is informational; an achieved change is success; an unchanged or unhelpful response is no_effect; and a parser rejection is parser_error. A confirmation question such as "Are you sure?" is yes_no, not a general menu.
+A descriptive examination is normally informational; an opening room description is informational; an explicitly achieved change is success; an unchanged or unhelpful response is no_effect; an action stopped by a stated game-world obstacle is blocked; and a parser rejection is parser_error. Parser rejection includes unrecognized verbs, unknown or unavailable nouns, malformed syntax, and requests the parser says it did not understand. Do not label those responses no_effect. A confirmation question such as "Are you sure?" is yes_no, not a general menu.
+
+Use apparent_state_changes only for concise changes explicitly enacted or established by the current output. Ground every entry in the response, not merely in the command or in what would normally follow from that command. Phrase the new apparent state, such as "The player is now in the Lantern Gallery," "The brass token is now carried," or "The stone hatch is now open." Keep the list sparse; do not copy general room description into it and do not infer persistent facts beyond the response. Raw output remains authoritative.
+
+When the output explicitly achieves a change, set outcome to success and include at least one apparent_state_changes entry naming that change. This applies consistently to:
+- movement into a newly reported location;
+- acquiring, dropping, inserting, or removing an item;
+- consuming an item;
+- opening or closing something;
+- standing, sitting, lying down, or otherwise changing posture;
+- moving or removing an obstruction.
+
+The response may both enact a change and reveal descriptive information. Put the achieved change in apparent_state_changes, put only useful additional established facts in observations, and classify the outcome as success. By contrast, a room description produced by `look` or at game opening is informational, even though it describes the current state. "Nothing happens" after a recognized command is no_effect. "The bronze gate is already open" is no_effect because it reports an unchanged condition; it does not establish that this turn opened the gate.
+
+Fictional examples:
+- Command `north`; output names and describes the Lantern Gallery: success, with apparent change "The player is now in the Lantern Gallery."
+- Command `take brass token`; output "Taken.": success, with apparent change "The brass token is now carried."
+- Command `eat honey cake`; output says it is eaten: success, with apparent change "The honey cake was consumed."
+- Command `open stone hatch`; output says it opens and reveals a ladder: success, with the opened hatch as a change and the ladder as an observation.
+- Command `stand`; output says the player gets out of the hammock: success, with the new posture as a change.
+- Command `unlock archway`; output says "I don't know the word unlock": parser_error, with no apparent change.
 
 For each supplied active hypothesis materially addressed by this turn, use hypothesis_relevance relation `resolves` only when the output directly establishes the proposition, `disproves` only when the output explicitly contradicts it, and `neutral` when the output is related but decisive neither way. Omit wholly irrelevant hypotheses. Parser failure, absence of mention, compatible evidence, and an unsuccessful test are neutral unless the output itself explicitly states a decisive fact. Ground each relevance item's evidence in the current game output. Generate observations independently from hypothesis relationships: do not add or duplicate an observation merely to preserve hypothesis evidence. Never use accumulated support or inference to resolve a hypothesis.
 

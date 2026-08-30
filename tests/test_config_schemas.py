@@ -28,6 +28,24 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertNotIn("entities", properties)
         self.assertEqual(16, properties["mentioned_objects"]["maxItems"])
         self.assertIn("Concrete parser-referable", properties["mentioned_objects"]["description"])
+        self.assertIn("source-grounded", properties["apparent_state_changes"]["description"])
+
+    def test_successful_annotation_requires_an_explicit_apparent_change(self) -> None:
+        annotation = {
+            "schema_version": "turn-annotation-v1",
+            "location_label": "Lantern Gallery",
+            "mentioned_objects": [],
+            "npcs": [],
+            "interaction_mode": "normal",
+            "outcome": "success",
+            "observations": [],
+            "apparent_state_changes": [],
+            "hypothesis_relevance": [],
+        }
+        with self.assertRaisesRegex(SchemaError, "requires at least one explicit source-grounded change"):
+            validate(annotation, ANNOTATION_SCHEMA)
+        annotation["apparent_state_changes"] = ["The player is now in the Lantern Gallery."]
+        validate(annotation, ANNOTATION_SCHEMA)
 
     def test_default_configuration_loads_and_disables_recycling(self) -> None:
         config = load_config(ROOT / "hegelplayer.toml")

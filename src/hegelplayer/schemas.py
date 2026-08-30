@@ -205,9 +205,24 @@ ANNOTATION_SCHEMA = strict_schema(
             },
             "npcs": {"type": "array", "items": STRING, "maxItems": 5},
             "interaction_mode": {"type": "string", "enum": INTERACTION_MODES},
-            "outcome": {"type": "string", "enum": OUTCOMES},
+            "outcome": {
+                "type": "string",
+                "enum": OUTCOMES,
+                "description": (
+                    "success means the current output explicitly achieves a change and therefore "
+                    "requires at least one source-grounded apparent_state_changes entry"
+                ),
+            },
             "observations": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 5},
-            "apparent_state_changes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 3},
+            "apparent_state_changes": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1, "maxLength": 300},
+                "maxItems": 3,
+                "description": (
+                    "Sparse source-grounded new states explicitly enacted or established by this "
+                    "output; not inferred from the command or accumulated into a world model."
+                ),
+            },
             "hypothesis_relevance": {
                 "type": "array",
                 "maxItems": 5,
@@ -381,6 +396,11 @@ def _validate_annotation_semantics(
     annotation: Mapping[str, Any],
     context: Mapping[str, Any] | None,
 ) -> None:
+    if annotation.get("outcome") == "success" and not annotation.get("apparent_state_changes"):
+        raise SchemaError(
+            "$.apparent_state_changes requires at least one explicit source-grounded change "
+            "when $.outcome is success"
+        )
     known_ids = _known_hypothesis_ids(context) if context is not None else None
     for index, item in enumerate(annotation.get("hypothesis_relevance", [])):
         identifier = str(item.get("hypothesis_id") or "")
