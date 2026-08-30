@@ -346,6 +346,31 @@ class RepetitionTests(unittest.TestCase):
             self.assertIn("repeat_repair_exhausted", [event["type"] for event in store.events()])
             self.assertIn("repeat_repair_fallback_used", [event["type"] for event in store.events()])
 
+    def test_exhausted_repair_uses_inventory_when_prior_executed_command_was_look(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            add_turn(store, 0, "examine room", "A plain room.")
+            add_turn(store, 1, "look", "The same plain room.")
+            repeated = decision("examine room")
+            roles = ScriptedRoles({"one-shot": [repeated, repeated]})
+            trace = create_engine(
+                "one_shot",
+                roles,
+                GenerationConfig(),
+                store,
+                max_repeat_repair_rounds=1,
+            ).decide({}, turn_id=1, decision_id="D0001")
+
+            self.assertEqual("inventory", trace.final_decision["input"]["text"])
+            exhausted = next(
+                event for event in store.events() if event["type"] == "repeat_repair_exhausted"
+            )
+            self.assertEqual(
+                {"kind": "line", "text": "look"},
+                exhausted["data"]["prior_executed_input"],
+            )
+            self.assertIn("immediately prior executed", exhausted["data"]["fallback_reason"])
+
     def test_structurally_failed_repair_falls_back_in_all_modes(self) -> None:
         repeated = decision("look")
         scenarios = {

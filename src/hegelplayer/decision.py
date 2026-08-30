@@ -450,7 +450,27 @@ class _BaseDecisionEngine(DecisionEngine):
             turn_id=turn_id,
             decision_id=decision_id,
         )
-        fallback = _repeat_repair_fallback(current, forbidden)
+        prior_turn = next(
+            (
+                turn
+                for turn in reversed(self.store.turns())
+                if turn.turn_id <= turn_id and turn.command is not None
+            ),
+            None,
+        )
+        prior_executed_input = (
+            {
+                "kind": str(prior_turn.command_kind or "line"),
+                "text": str(prior_turn.command),
+            }
+            if prior_turn is not None
+            else None
+        )
+        fallback = _repeat_repair_fallback(
+            current,
+            forbidden,
+            prior_executed_input=prior_executed_input,
+        )
         fallback_assessment = self.repeat_guard.assess(fallback)
         event_data = {
             "stage": stage,
@@ -458,9 +478,10 @@ class _BaseDecisionEngine(DecisionEngine):
             "assessment": assessment.as_dict(),
             "repair_rounds": self.max_repeat_repair_rounds,
             "forbidden_commands": forbidden,
+            "prior_executed_input": prior_executed_input,
             "fallback_decision": fallback,
             "fallback_reason": (
-                "inventory replaces look because look was the current or an already-forbidden repair command"
+                "inventory replaces look because look was the immediately prior executed, current rejected, or already-forbidden repair command"
                 if fallback["input"]["text"] == "inventory"
                 else "look restores orientation after all configured repair context views failed"
             ),
@@ -477,6 +498,7 @@ class _BaseDecisionEngine(DecisionEngine):
             "fallback_source": "deterministic_repeat_repair_fallback",
             "fallback_decision": fallback,
             "fallback_assessment": fallback_assessment.as_dict(include_latest_turn=False),
+            "prior_executed_input": prior_executed_input,
             "replaced_decision": current,
         }
         self.store.append_event(
@@ -1077,6 +1099,8 @@ def _redact_repair_context(
 def _repeat_repair_fallback(
     current: Mapping[str, Any],
     forbidden: list[dict[str, Any]],
+    *,
+    prior_executed_input: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     current_input = current.get("input") if isinstance(current.get("input"), Mapping) else {}
     current_normalized = normalize_input(
@@ -1088,7 +1112,15 @@ def _repeat_repair_fallback(
         normalize_input(str(item["input"]["kind"]), str(item["input"]["text"])) == look
         for item in forbidden
     )
-    if current_normalized == look or look_forbidden:
+    prior_normalized = (
+        normalize_input(
+            str(prior_executed_input.get("kind") or "line"),
+            str(prior_executed_input.get("text") or ""),
+        )
+        if prior_executed_input is not None
+        else None
+    )
+    if current_normalized == look or look_forbidden or prior_normalized == look:
         return {
             "intent": "Review the objects currently being carried.",
             "evidence": [],
