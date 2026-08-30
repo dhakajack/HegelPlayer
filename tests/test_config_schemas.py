@@ -123,6 +123,9 @@ class ConfigSchemaTests(unittest.TestCase):
         )
 
     def test_repeat_adjudicator_requires_matching_target_and_qualifying_evidence(self) -> None:
+        properties = REPEAT_ADJUDICATION_SCHEMA["schema"]["properties"]
+        self.assertIn("observable property governing", properties["verdict"]["description"])
+        self.assertIn("same-target involvement", properties["reason"]["description"])
         context = {
             "adjudication_packet": {
                 "adjudicated_input": {"kind": "line", "text": "east"},

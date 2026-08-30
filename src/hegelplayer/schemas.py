@@ -274,14 +274,22 @@ REPEAT_ADJUDICATION_SCHEMA = strict_schema(
             "verdict": {
                 "type": "string",
                 "enum": ["justified", "insufficient_evidence", "unjustified"],
-                "description": "Approve only explicit causally relevant changed circumstances; uncertainty is insufficient_evidence.",
+                "description": (
+                    "Approve only an explicit change to the condition, precondition, state, or "
+                    "observable property governing the exact prior result; uncertainty is "
+                    "insufficient_evidence."
+                ),
             },
             "evidence": EVIDENCE_ARRAY,
             "reason": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 300,
-                "description": "Why qualifying post-execution or later evidence does or does not change the prior command result; possibility alone is insufficient.",
+                "description": (
+                    "Identify the prior result's governing condition or property and explain why "
+                    "qualifying evidence does or does not change it; same-target involvement and "
+                    "possibility alone are insufficient."
+                ),
             },
         },
         ["adjudicated_input", "latest_matching_turn_id", "verdict", "evidence", "reason"],
