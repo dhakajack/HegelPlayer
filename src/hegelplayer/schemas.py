@@ -247,6 +247,22 @@ ANNOTATION_SCHEMA = strict_schema(
     ),
 )
 
+HYPOTHESIS_FREE_ANNOTATION_SCHEMA = strict_schema(
+    "turn_annotation_no_hypotheses_v1",
+    _strict_object(
+        {
+            name: definition
+            for name, definition in ANNOTATION_SCHEMA["schema"]["properties"].items()
+            if name != "hypothesis_relevance"
+        },
+        [
+            name
+            for name in ANNOTATION_SCHEMA["schema"]["required"]
+            if name != "hypothesis_relevance"
+        ],
+    ),
+)
+
 DECISION_SCHEMA = strict_schema("decision_v1", DECISION_OBJECT)
 CRITIQUE_SCHEMA = strict_schema("critique_v1", CRITIQUE_OBJECT)
 REVISION_SCHEMA = strict_schema(
@@ -319,8 +335,14 @@ _ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
 }
 
 
-def schemas_for_role(role: str) -> tuple[Mapping[str, Any], ...]:
+def schemas_for_role(
+    role: str,
+    *,
+    hypotheses_enabled: bool = True,
+) -> tuple[Mapping[str, Any], ...]:
     """Return every structured-output contract a versioned role may receive."""
+    if role == "annotation" and not hypotheses_enabled:
+        return (HYPOTHESIS_FREE_ANNOTATION_SCHEMA,)
     return _ROLE_SCHEMAS.get(role, ())
 
 
@@ -338,7 +360,7 @@ def validate(
         _validate_replacement_decision_semantics(value, context)
     elif name == "repeat_adjudication_v1":
         _validate_repeat_adjudication_semantics(value, context)
-    elif name == "turn_annotation_v1":
+    elif name in {"turn_annotation_v1", "turn_annotation_no_hypotheses_v1"}:
         _validate_annotation_semantics(value, context)
     elif name == "hypothesis_maintenance_v1":
         _validate_hypothesis_operations(value["operations"], "$", known_ids, context)

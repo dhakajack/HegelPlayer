@@ -106,6 +106,14 @@ class ModelSecurityTests(unittest.TestCase):
         self.assertIn("parser_error", prompt)
         self.assertIn("no_effect", prompt)
 
+    def test_hypothesis_free_annotation_prompt_has_no_hypothesis_contract(self) -> None:
+        prompt = PromptRepository(ROOT / "prompts").load("annotation", "v2").text
+        self.assertNotIn("hypothesis", prompt.casefold())
+        self.assertIn("include at least one apparent_state_changes entry", prompt)
+        self.assertIn("movement into a newly reported location", prompt)
+        self.assertIn("Raw output remains authoritative", prompt)
+        self.assertIn("Return exactly one complete JSON object", prompt)
+
     def test_annotation_and_hypothesis_prompts_use_falsifiable_lifecycle(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
         annotation = repository.load("annotation").text

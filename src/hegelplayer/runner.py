@@ -53,7 +53,12 @@ class GameRunner:
         self.runtime = runtime
         self.output_function = output_function
         self.hypotheses = HypothesisManager(store, config.features.hypotheses)
-        self.annotator = TurnAnnotator(roles, config.model.annotation, store)
+        self.annotator = TurnAnnotator(
+            roles,
+            config.model.annotation,
+            store,
+            hypotheses_enabled=config.features.hypotheses,
+        )
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
         self.context = ContextBuilder(config.run.immediate_context_turns)
         self.repeat_guard = RepeatGuard(store)
@@ -139,7 +144,9 @@ class GameRunner:
                 decision_id = f"D{turn_id:04d}"
                 self._maintain_hypotheses(turn, decision_id, turns)
 
-                relevance_ids = [item["hypothesis_id"] for item in annotation["hypothesis_relevance"]]
+                relevance_ids = [
+                    item["hypothesis_id"] for item in annotation.get("hypothesis_relevance", [])
+                ]
                 selected_hypotheses = self.hypotheses.select(
                     text=pending_output + " " + " ".join(annotation["mentioned_objects"] + annotation["npcs"]),
                     relevant_ids=relevance_ids,
@@ -398,16 +405,27 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         roles = {"annotation", "hypothesis-maintenance", "thesis", "antithesis", "repeat-adjudicator", "synthesis", "synthesis-repair"}
     if not config.features.hypotheses:
         roles.discard("hypothesis-maintenance")
+    prompt_versions = {
+        role: "v2" if role == "annotation" and not config.features.hypotheses else "v1"
+        for role in roles
+    }
     prompt_data = {
         role: {
-            "version": "v1",
+            "version": version,
             "sha256": prompt.sha256,
             "filename": prompt.path.name,
             "snapshot": f"prompts/{prompt.path.name}",
-            "schemas": [dict(schema) for schema in schemas_for_role(role)],
+            "schemas": [
+                dict(schema)
+                for schema in schemas_for_role(
+                    role,
+                    hypotheses_enabled=config.features.hypotheses,
+                )
+            ],
         }
         for role in sorted(roles)
-        for prompt in [prompts.load(role)]
+        for version in [prompt_versions[role]]
+        for prompt in [prompts.load(role, version)]
     }
     git_commit, git_dirty = _git_state()
     interpreter_path = shutil.which(config.interpreter.dfrotz_path) or config.interpreter.dfrotz_path

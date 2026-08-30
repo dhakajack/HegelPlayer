@@ -10,7 +10,7 @@ from hegelplayer.annotation import TurnAnnotator
 from hegelplayer.config import GenerationConfig
 from hegelplayer.model import ModelRoleRunner, OpenAICompatibleClient
 from hegelplayer.prompts import PromptRepository
-from hegelplayer.schemas import ANNOTATION_SCHEMA
+from hegelplayer.schemas import ANNOTATION_SCHEMA, HYPOTHESIS_FREE_ANNOTATION_SCHEMA
 from hegelplayer.schemas import DECISION_SCHEMA, HYPOTHESIS_MAINTENANCE_SCHEMA, REPEAT_ADJUDICATION_SCHEMA, REPLACEMENT_DECISION_SCHEMA
 from hegelplayer.store import TurnRecord
 from tests.helpers import make_store
@@ -344,6 +344,45 @@ class ModelResilienceTests(unittest.TestCase):
             final = events[-1]
             self.assertEqual("turn_annotation", final["type"])
             self.assertTrue(final["data"]["degraded"])
+
+    def test_disabled_hypotheses_select_the_hypothesis_free_annotation_path(self) -> None:
+        class CapturingRoles:
+            def __init__(self) -> None:
+                self.call_data = None
+
+            def call(
+                self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"
+            ):
+                self.call_data = (role, data, schema, version)
+                return {
+                    "schema_version": "turn-annotation-v1",
+                    "location_label": "Lantern Gallery",
+                    "mentioned_objects": [],
+                    "npcs": [],
+                    "interaction_mode": "normal",
+                    "outcome": "success",
+                    "observations": [],
+                    "apparent_state_changes": ["The player is now in the Lantern Gallery."],
+                }
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            roles = CapturingRoles()
+            annotator = TurnAnnotator(
+                roles,
+                GenerationConfig(),
+                store,
+                hypotheses_enabled=False,
+            )
+            turn = TurnRecord(2, "north", "line", "Lantern Gallery", "sha", "now")
+            annotation = annotator.annotate(turn, [{"id": "H0001"}])
+
+        role, data, schema, version = roles.call_data
+        self.assertEqual("annotation", role)
+        self.assertEqual({"turn"}, set(data))
+        self.assertIs(schema, HYPOTHESIS_FREE_ANNOTATION_SCHEMA)
+        self.assertEqual("v2", version)
+        self.assertNotIn("hypothesis_relevance", annotation)
 
 
 if __name__ == "__main__":

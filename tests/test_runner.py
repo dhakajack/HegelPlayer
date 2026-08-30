@@ -502,6 +502,42 @@ class RunnerTests(unittest.TestCase):
             finally:
                 runner.retrieval.close()
 
+    def test_hypothesis_free_run_snapshots_its_distinct_annotation_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture story", encoding="utf-8")
+            prompts = Path(__file__).resolve().parents[1] / "prompts"
+            base = self._config()
+            config = replace(
+                base,
+                features=replace(base.features, hypotheses=False),
+            )
+            store, runner = create_run(
+                game_path=story,
+                config=config,
+                runs_root=root / "runs",
+                prompts_path=prompts,
+                checkpoint=ConsoleCheckpoint(False),
+            )
+            try:
+                manifest = store.read_manifest()
+                annotation = manifest["prompts"]["annotation"]
+                self.assertEqual("v2", annotation["version"])
+                self.assertEqual("annotation-v2.system.txt", annotation["filename"])
+                self.assertEqual(
+                    ["turn_annotation_no_hypotheses_v1"],
+                    [schema["name"] for schema in annotation["schemas"]],
+                )
+                self.assertNotIn("hypothesis-maintenance", manifest["prompts"])
+                snapshot = store.directory / annotation["snapshot"]
+                self.assertEqual(
+                    (prompts / "annotation-v2.system.txt").read_text(encoding="utf-8"),
+                    snapshot.read_text(encoding="utf-8"),
+                )
+            finally:
+                runner.retrieval.close()
+
     def test_interactive_run_pauses_and_retries_same_command_after_viewer_detaches(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

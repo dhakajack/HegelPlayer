@@ -8,6 +8,7 @@ from hegelplayer.config import ConfigError, load_config
 from hegelplayer.schemas import (
     ANNOTATION_SCHEMA,
     DECISION_SCHEMA,
+    HYPOTHESIS_FREE_ANNOTATION_SCHEMA,
     HYPOTHESIS_MAINTENANCE_SCHEMA,
     REPEAT_ADJUDICATION_SCHEMA,
     REPLACEMENT_DECISION_SCHEMA,
@@ -46,6 +47,30 @@ class ConfigSchemaTests(unittest.TestCase):
             validate(annotation, ANNOTATION_SCHEMA)
         annotation["apparent_state_changes"] = ["The player is now in the Lantern Gallery."]
         validate(annotation, ANNOTATION_SCHEMA)
+
+    def test_hypothesis_free_annotation_contract_omits_relationships(self) -> None:
+        properties = HYPOTHESIS_FREE_ANNOTATION_SCHEMA["schema"]["properties"]
+        self.assertNotIn("hypothesis_relevance", properties)
+        self.assertEqual(
+            ["turn_annotation_no_hypotheses_v1"],
+            [schema["name"] for schema in schemas_for_role("annotation", hypotheses_enabled=False)],
+        )
+        annotation = {
+            "schema_version": "turn-annotation-v1",
+            "location_label": "Lantern Gallery",
+            "mentioned_objects": [],
+            "npcs": [],
+            "interaction_mode": "normal",
+            "outcome": "success",
+            "observations": [],
+            "apparent_state_changes": ["The player is now in the Lantern Gallery."],
+        }
+        validate(annotation, HYPOTHESIS_FREE_ANNOTATION_SCHEMA)
+        with self.assertRaisesRegex(SchemaError, "unexpected fields: hypothesis_relevance"):
+            validate(
+                {**annotation, "hypothesis_relevance": []},
+                HYPOTHESIS_FREE_ANNOTATION_SCHEMA,
+            )
 
     def test_default_configuration_loads_and_disables_recycling(self) -> None:
         config = load_config(ROOT / "hegelplayer.toml")
