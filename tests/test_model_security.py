@@ -196,16 +196,22 @@ class ModelSecurityTests(unittest.TestCase):
 
     def test_selection_and_repair_prompts_are_separate_and_focused(self) -> None:
         repository = PromptRepository(ROOT / "prompts")
-        for role in ("one-shot", "revision", "synthesis"):
+        for role in ("one-shot", "proposal", "revision", "thesis", "synthesis"):
             with self.subTest(role=role):
                 prompt = repository.load(role).text
                 self.assertIn("Before selecting the final input", prompt)
                 self.assertIn("screen them against", prompt)
+                self.assertIn("substantially the same action on the same target", prompt)
+                self.assertIn("even if minor wording changes", prompt)
+                self.assertIn("examine bronze statue", prompt)
+                self.assertIn("location-relative command", prompt)
+                self.assertIn("semantic screening here is your responsibility", prompt)
                 self.assertNotIn("repeat_repair is supplied", prompt)
-                self.assertIn("do not imitate their commands", prompt)
-                self.assertEqual(3, prompt.count("GOOD:"))
-                self.assertEqual(3, prompt.count("BAD:"))
                 self.assertIn("Return exactly one complete JSON object", prompt)
+                if role in ("one-shot", "revision", "synthesis"):
+                    self.assertIn("do not imitate their commands", prompt)
+                    self.assertEqual(3, prompt.count("GOOD:"))
+                    self.assertEqual(3, prompt.count("BAD:"))
         for role in ("one-shot-repair", "revision-repair", "synthesis-repair"):
             with self.subTest(role=role):
                 prompt = repository.load(role).text
@@ -213,6 +219,10 @@ class ModelSecurityTests(unittest.TestCase):
                 self.assertIn("never return any forbidden_inputs entry", prompt)
                 self.assertIn("command_ref values mark redacted forbidden commands", prompt)
                 self.assertIn("do not defend, reconstruct, or return it", prompt)
+                self.assertIn("screen it for semantic repetition", prompt)
+                self.assertIn("Do not merely rephrase a forbidden command", prompt)
+                self.assertIn("location-relative command", prompt)
+                self.assertIn("semantic screening here is your responsibility", prompt)
                 self.assertIn("Never return a resolution field", prompt)
                 self.assertIn("Return exactly one complete JSON object", prompt)
 
