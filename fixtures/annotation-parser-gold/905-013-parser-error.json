@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "parser_error",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "take clothing from dresser",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:17 am\n\n[!: Noun error. (This could mean a number of things: a noun used in your command may not be present,\nor it may be present but not visible; it may be scenery you can't interact with; you may have\nspecified too many indirect objects; you may have misspelled something; the list goes on.)]",
+    "turn_id": 13
+  },
+  "diagnostic_subtype": "target_resolution",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "905-013-parser-error",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "examine dresser",
+    "output": " Bedroom                                                                 Time:  9:17 am\n\nJust a simple dresser.",
+    "turn_id": 12
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 13
+  }
+}

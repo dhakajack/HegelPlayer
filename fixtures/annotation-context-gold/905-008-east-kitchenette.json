@@ -1,0 +1,63 @@
+{
+  "fixture_version": 1,
+  "id": "905-008-east-kitchenette",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 8
+  },
+  "categories": [
+    "movement_success",
+    "context_leak_control"
+  ],
+  "prior_turn": {
+    "turn_id": 7,
+    "command": "east",
+    "output": " Living room                                                             Time:  9:12 am\n\nLiving room\nThe furniture isn't as carefully arranged as one might like, and it's a bit lacking in the luxuries\nthat might make this a more pleasant place to spend an evening - no stereo, no TV, no DVD, none of\nthat - but this living room is still nicer than most of those in this neighborhood. A kitchenette\nlies to the east, the bedroom to the west and the front door to the south.",
+    "annotation_location_label": "Living room"
+  },
+  "current_turn": {
+    "turn_id": 8,
+    "command": "east",
+    "command_kind": "line",
+    "output": " Kitchenette                                                             Time:  9:13 am\n\nKitchenette\nYou don't really have time to poke around and cook yourself a fabulous breakfast right now. Best to\nkeep your time here limited. The exit is west.\n\nOn the counter are a toaster and a Pop-Tart."
+  },
+  "expected": {
+    "location_label": "Kitchenette",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "counter",
+      "toaster",
+      "Pop-Tart"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "kitchenette"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "furniture"
+        ]
+      },
+      {
+        "contains_all": [
+          "stereo"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "categories": [
+    "object_success",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "take id card",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:28 am\n\nTaken.",
+    "turn_id": 24
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "id card"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "id",
+          "card",
+          "carried"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The id card is now carried."
+    ],
+    "location_label": "Bedroom",
+    "mentioned_objects": [
+      "id card"
+    ],
+    "npcs": [],
+    "observations": [
+      "The player is in the Bedroom."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "905-024-take-id-card",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "examine id card",
+    "output": " Bedroom                                                                 Time:  9:27 am\n\nThe size and shape of a credit card, this bears a magnetic strip on the back and some identification\non the front:\n\nBRIAN HADLEY\nLOUNGENT TECHNOLOGIES\n215 COLLINS STREET\nLAS MESAS, DO 88701",
+    "turn_id": 23
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 24
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Bedroom",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/905-024-take-id-card.json"
+  }
+}

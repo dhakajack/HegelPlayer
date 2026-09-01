@@ -1,0 +1,29 @@
+{
+  "category_counts": {
+    "blocked": 6,
+    "informational": 6,
+    "no_effect": 6,
+    "parser_error": 6
+  },
+  "diagnostic_subtype_counts": {
+    "accepted_descriptive": 6,
+    "accepted_unchanged": 6,
+    "argument_resolution": 1,
+    "partial_command": 1,
+    "target_resolution": 2,
+    "whole_command": 2,
+    "world_obstacle": 6
+  },
+  "evaluation_policy": "Primary scoring uses the gold outcome only. Location and interaction mode are retained as context controls. Diagnostic subtypes describe coverage but are not model outputs.",
+  "fixture_count": 24,
+  "fixture_set_version": 1,
+  "known_limitations": [
+    "The retained transcripts contain no genuine disambiguation prompt.",
+    "Several controls are game-specific judgments at the blocked/no-effect/informational boundary."
+  ],
+  "source_runs": [
+    "905-20260830T151006825945Z",
+    "bronze-20260830T140815359400Z",
+    "lostpig-20260830T160100096302Z"
+  ]
+}

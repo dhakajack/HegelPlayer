@@ -1,0 +1,44 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "look",
+    "command_kind": "line",
+    "output": "Hallway\nA locked door leads north.",
+    "turn_id": "synthetic-2"
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The normal room response establishes that this game cancelled the pending clarification. A fresh command alone would not prove cancellation.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "constructed-clarification-cancelled--02",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "unlock door",
+    "output": "What do you want to unlock the door with?",
+    "turn_id": "synthetic-1"
+  },
+  "provenance": {
+    "construction_purpose": "Tests a fresh complete command replacing, rather than answering, a pending clarification.",
+    "kind": "constructed",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json"
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "clarification",
+      "fresh_command",
+      "clarification_cancellation"
+    ],
+    "id": "constructed-clarification-cancelled",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "informational",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "examine map",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nSince the lands of the Kingdom were once quite dispersed the cartographer has, from indolence,\nfancy, or an urge to flatter, omitted all the territories that intervened, so that here floating in\na cherry-wood sea are the State of Medici-Credenza; the Emirate of Elzibad; the Equine Protectorate\nof Argos; a goodly portion of Essex; and Malta, the only true island of the lot.",
+    "turn_id": 22
+  },
+  "diagnostic_subtype": "accepted_descriptive",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "informational",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-022-informational",
+  "prior_turn": {
+    "annotation_location_label": "State Rotunda",
+    "command": "south",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded.",
+    "turn_id": 21
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 22
+  }
+}

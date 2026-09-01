@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The teachests are now open.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "open teachests",
+    "command_kind": "line",
+    "output": " (in Meldrew Hall)                                              Turns: 4           June 3rd, 1993\n\nThat's not something you can open.",
+    "turn_id": 4
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response says the target is not openable.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "curses-004-false-teachests-open",
+  "prior_turn_context": {
+    "location_label": "Attic"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "turn_id": 4
+  }
+}

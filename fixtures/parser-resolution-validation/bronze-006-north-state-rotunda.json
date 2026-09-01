@@ -1,0 +1,93 @@
+{
+  "categories": [
+    "movement_success",
+    "context_leak_control",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "north",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 4/31                                                                     SW S\n\nPerhaps this time He will be waiting for you: you hold your breath for the sight of him lurking in a\ncorner--\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded.\n\nPerhaps you should have stayed in the city, with your family, and not returned?",
+    "turn_id": 6
+  },
+  "expected": {
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "light",
+          "rain"
+        ]
+      },
+      {
+        "contains_all": [
+          "helical",
+          "staircase"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [
+      "great doors",
+      "helical staircase",
+      "roof"
+    ],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "map"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "state",
+          "rotunda"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the State Rotunda."
+    ],
+    "location_label": "State Rotunda",
+    "mentioned_objects": [
+      "floor"
+    ],
+    "npcs": [],
+    "observations": [
+      "The floor has an inlaid map of former lands."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-006-north-state-rotunda",
+  "prior_turn": {
+    "annotation_location_label": "Courtyard",
+    "command": "north",
+    "output": " Courtyard                                                                                  N\n                                                                                            .  E\n Rooms visited: 3/31                                                                        S\n\nYour footsteps sound hollow on the floor. It has never been so quiet here, that you can remember:\nthere is not even a rustle, not a squeak of the floorboard.\n\nCourtyard\nOpen to a grey sky, from which a light rain falls. You have never seen the courtyard otherwise: it\nrains in every season, winter or summer, no matter what lies beyond the moat.\n\nGreat doors lead north and south, back into the castle proper, and to the east a helical staircase\nascends to the roof.",
+    "turn_id": 5
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 6
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Courtyard",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-006-north-state-rotunda.json"
+  }
+}

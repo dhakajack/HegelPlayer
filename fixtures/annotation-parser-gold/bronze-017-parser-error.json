@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "parser_error",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "examine desk",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou can't see any such thing.",
+    "turn_id": 17
+  },
+  "diagnostic_subtype": "target_resolution",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Records Room",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-017-parser-error",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "search for papers",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou can't see any such thing.",
+    "turn_id": 16
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 17
+  }
+}

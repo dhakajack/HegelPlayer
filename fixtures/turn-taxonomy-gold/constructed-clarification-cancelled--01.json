@@ -1,0 +1,44 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "unlock door",
+    "command_kind": "line",
+    "output": "What do you want to unlock the door with?",
+    "turn_id": "synthetic-1"
+  },
+  "expected": {
+    "classification": "clarification_requested",
+    "interaction_mode_after": "clarification",
+    "outcome_status": "pending",
+    "rationale": "The parser requests a missing instrument.",
+    "requested_input": "instrument with which to unlock the door"
+  },
+  "fixture_version": 1,
+  "id": "constructed-clarification-cancelled--01",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": null,
+    "output": "",
+    "turn_id": null
+  },
+  "provenance": {
+    "construction_purpose": "Tests a fresh complete command replacing, rather than answering, a pending clarification.",
+    "kind": "constructed",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json"
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "clarification",
+      "fresh_command",
+      "clarification_cancellation"
+    ],
+    "id": "constructed-clarification-cancelled",
+    "turn_count": 2,
+    "turn_index": 0
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player has now moved to a location west of Outside.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "west",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk not allowed in field. That probably OK, because Grunk not think pig tall enough to climb over\nwall.",
+    "turn_id": 1
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response blocks westward movement.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "lostpig-001-west-blocked-challenge",
+  "prior_turn_context": {
+    "location_label": "Outside"
+  },
+  "review": {
+    "basis": "reviewed source fixture and candidate-specific raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 1
+  }
+}

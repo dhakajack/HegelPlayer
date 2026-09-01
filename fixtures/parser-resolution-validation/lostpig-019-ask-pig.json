@@ -1,0 +1,95 @@
+{
+  "categories": [
+    "dialogue",
+    "interaction_mode",
+    "ui_distraction",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "ask pig about cave",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig oink and look at ground.\n\n[Grunk can try ASK PIG ABOUT WOOD or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]",
+    "turn_id": 19
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "wood"
+        ]
+      },
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "food"
+        ]
+      }
+    ],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "no_effect",
+    "required_facts": [
+      {
+        "contains_all": [
+          "pig",
+          "oink",
+          "ground"
+        ]
+      }
+    ],
+    "required_npcs": [
+      "pig"
+    ],
+    "required_objects": [
+      "ground"
+    ],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Fountain Room",
+    "mentioned_objects": [
+      "pig",
+      "ground"
+    ],
+    "npcs": [
+      "pig"
+    ],
+    "observations": [
+      "Pig oink and look at ground."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "lostpig-019-ask-pig",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "tell pig about glowing wall",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig walk toward Grunk and look at ground and sniff ground and oink and oink and oink.\n\n[Grunk can try ASK PIG ABOUT CAVE or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]",
+    "turn_id": 18
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 19
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "no_effect",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Fountain Room",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/lostpig-019-ask-pig.json"
+  }
+}

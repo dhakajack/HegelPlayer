@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The notebook is now carried.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "take notebook",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nYours, dundeecake.\n\nPlease, vegemite.  You've already procrastinated away the morning.  WRITE.",
+    "turn_id": 12
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The narrative interruption never establishes acquisition.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-012-unconfirmed-notebook",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 12
+  }
+}

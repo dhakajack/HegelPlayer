@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "parser_error",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "look around",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nI only understood you as far as wanting to look.",
+    "turn_id": 10
+  },
+  "diagnostic_subtype": "partial_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Records Room",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-010-parser-error",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "examine papers",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou see nothing special about the papers.",
+    "turn_id": 9
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 10
+  }
+}

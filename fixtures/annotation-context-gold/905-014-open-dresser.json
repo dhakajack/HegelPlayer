@@ -1,0 +1,57 @@
+{
+  "fixture_version": 1,
+  "id": "905-014-open-dresser",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 14
+  },
+  "categories": [
+    "object_success"
+  ],
+  "prior_turn": {
+    "turn_id": 13,
+    "command": "take clothing from dresser",
+    "output": " Bedroom                                                                 Time:  9:17 am\n\n[!: Noun error. (This could mean a number of things: a noun used in your command may not be present,\nor it may be present but not visible; it may be scenery you can't interact with; you may have\nspecified too many indirect objects; you may have misspelled something; the list goes on.)]",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 14,
+    "command": "open dresser",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:18 am\n\nYou open the dresser, revealing some clean clothing."
+  },
+  "expected": {
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "dresser",
+      "clothing"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "dresser",
+          "clothing"
+        ]
+      }
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "dresser",
+          "open"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

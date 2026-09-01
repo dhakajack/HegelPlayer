@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "no_effect",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nFrom the Drawbridge, you can head inside.",
+    "turn_id": 2
+  },
+  "diagnostic_subtype": "accepted_unchanged",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Drawbridge",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-002-no-effect",
+  "prior_turn": {
+    "annotation_location_label": "Drawbridge",
+    "command": "enter",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\n(the light rain)\nYou are too far from the light rain to do anything but look.",
+    "turn_id": 1
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 2
+  }
+}

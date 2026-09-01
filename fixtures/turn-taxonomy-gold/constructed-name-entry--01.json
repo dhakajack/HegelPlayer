@@ -1,0 +1,43 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "new",
+    "command_kind": "line",
+    "output": "What is your name?",
+    "turn_id": "synthetic-1"
+  },
+  "expected": {
+    "classification": "input_requested",
+    "interaction_mode_after": "text_entry",
+    "outcome_status": "pending",
+    "rationale": "The game requests free text outside ordinary world-command parsing.",
+    "requested_input": "player name"
+  },
+  "fixture_version": 1,
+  "id": "constructed-name-entry--01",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": null,
+    "output": "",
+    "turn_id": null
+  },
+  "provenance": {
+    "construction_purpose": "No retained run contains a name-entry exchange.",
+    "kind": "constructed",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json"
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "name_entry",
+      "out_of_turn_sequence_input"
+    ],
+    "id": "constructed-name-entry",
+    "turn_count": 2,
+    "turn_index": 0
+  }
+}

@@ -13,7 +13,7 @@ import subprocess
 from typing import Any, Callable, Mapping
 
 from . import __version__
-from .annotation import TurnAnnotator
+from .annotation import CandidateChangeVerifier, TurnAnnotator
 from .checkpoint import ConsoleCheckpoint
 from .config import AppConfig
 from .context import ContextBuilder
@@ -58,6 +58,12 @@ class GameRunner:
             config.model.annotation,
             store,
             hypotheses_enabled=config.features.hypotheses,
+        )
+        self.change_verifier = CandidateChangeVerifier(
+            roles,
+            config.model.annotation,
+            store,
+            enabled=config.features.candidate_change_verification,
         )
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
         self.context = ContextBuilder(config.run.immediate_context_turns)
@@ -127,7 +133,21 @@ class GameRunner:
                     output_sha256=event["data"]["output_sha256"],
                     timestamp_utc=event["timestamp_utc"],
                 )
-                annotation = self.annotator.annotate(turn, self.hypotheses.active_context())
+                prior_location_label = None
+                if turns and isinstance(turns[-1].annotation, Mapping):
+                    value = turns[-1].annotation.get("location_label")
+                    prior_location_label = value if isinstance(value, str) else None
+                raw_annotation = self.annotator.annotate(
+                    turn,
+                    self.hypotheses.active_context(),
+                    prior_turn_available=bool(turns),
+                    prior_location_label=prior_location_label,
+                )
+                annotation = self.change_verifier.verify(
+                    turn,
+                    raw_annotation,
+                    prior_location_label=prior_location_label,
+                )
                 turn = replace(turn, annotation=annotation)
                 turns.append(turn)
                 self.retrieval.index_turn(turn)
@@ -405,6 +425,8 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         roles = {"annotation", "hypothesis-maintenance", "thesis", "antithesis", "repeat-adjudicator", "synthesis", "synthesis-repair"}
     if not config.features.hypotheses:
         roles.discard("hypothesis-maintenance")
+    if config.features.candidate_change_verification:
+        roles.add("candidate-change-verifier")
     prompt_versions = {
         role: "v2" if role == "annotation" and not config.features.hypotheses else "v1"
         for role in roles
@@ -473,6 +495,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "decision_mode": config.run.decision_mode,
             "retrieval": config.features.retrieval,
             "hypotheses": config.features.hypotheses,
+            "candidate_change_verification": config.features.candidate_change_verification,
             "human_checkpoint": config.run.human_checkpoint,
             "immediate_context_turns": config.run.immediate_context_turns,
             "max_repeat_repair_rounds": config.run.max_repeat_repair_rounds,

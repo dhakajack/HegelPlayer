@@ -1,0 +1,83 @@
+{
+  "categories": [
+    "object_success",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "open curtain",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nGrunk push back curtain and peek behind it. Wall back there glow too!",
+    "turn_id": 31
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "success",
+    "required_facts": [
+      {
+        "contains_all": [
+          "wall",
+          "glow"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [
+      "curtain",
+      "wall"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "curtain",
+          "open"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The curtain is now open."
+    ],
+    "location_label": "Fountain Room",
+    "mentioned_objects": [
+      "curtain",
+      "wall"
+    ],
+    "npcs": [],
+    "observations": [
+      "The wall behind the curtain glows."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "lostpig-031-open-curtain",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "examine curtain",
+    "output": " Fountain Room                                                                        Score: 1\n\nLook like big rug, but it on wall instead of floor, so that make it curtain instead. Curtain have\nbig picture of little man on it. Grunk think little man maybe called \"gnome\". Him holding burning\ntorch in dark cave. Point at way out of cave.",
+    "turn_id": 30
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 31
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Fountain Room",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/lostpig-031-open-curtain.json"
+  }
+}

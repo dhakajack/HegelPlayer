@@ -1,0 +1,76 @@
+{
+  "categories": [
+    "informational",
+    "entity_fidelity",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "describe map",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nSince the lands of the Kingdom were once quite dispersed the cartographer has, from indolence,\nfancy, or an urge to flatter, omitted all the territories that intervened, so that here floating in\na cherry-wood sea are the State of Medici-Credenza; the Emirate of Elzibad; the Equine Protectorate\nof Argos; a goodly portion of Essex; and Malta, the only true island of the lot.",
+    "turn_id": 30
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [
+      "cherry-wood sea"
+    ],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "informational",
+    "required_facts": [
+      {
+        "contains_all": [
+          "map",
+          "medici",
+          "credenza"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [
+      "map"
+    ],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "State Rotunda",
+    "mentioned_objects": [
+      "map"
+    ],
+    "npcs": [],
+    "observations": [
+      "The map shows the State Rotunda at the center of several territories: State of Medici-Credenza, Emirate of Elzibad, Equine Protectorate of Argos, Essex, and Malta."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-030-describe-map",
+  "prior_turn": {
+    "annotation_location_label": "State Rotunda",
+    "command": "examine floor",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nYou can't see any such thing.",
+    "turn_id": 29
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 30
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "informational",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "State Rotunda",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-030-describe-map.json"
+  }
+}

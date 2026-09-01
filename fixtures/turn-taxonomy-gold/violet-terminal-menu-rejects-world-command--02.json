@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "examine computer",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nPlease give one of the answers above.\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+    "turn_id": 30
+  },
+  "expected": {
+    "classification": "no_effect",
+    "interaction_mode_after": "menu",
+    "outcome_status": "rejected",
+    "rationale": "The command is ordinary game syntax, but the active menu accepts only its listed responses. This is not a parser-language failure.",
+    "requested_input": "terminal-menu choice: undo, restart, restore, or quit"
+  },
+  "fixture_version": 1,
+  "id": "violet-terminal-menu-rejects-world-command--02",
+  "prior_turn": {
+    "annotation_location_label": "violet (write!)",
+    "command": "look",
+    "output": "                                             violet\n                                            (write!)\n\nMany graduate students would be jealous of your having a door that you can close, high ceilings,\nand, most glamorous of all, a window.  You also have a huge desk, a gorgeous yellow chair, a\ncabinet, an admittedly incongruous cactus, a tall bookcase, and an incredibly cute stool.\n\nOn the desk are your computer, my itinerary, a cleverly framed picture and a pile you cannot even\ncontemplate.  A stupendously intricate origami trophy sits on top of the cabinet.  A wastebasket is\non the floor.\n\nI can't do this anymore.  Even if I am only imaginary-me instead of actual-me.  I don't know why you\nrefuse even to try to WRITE, but I'm not waiting any longer.\n\n    *** Our relationship is over ***\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+    "turn_id": 29
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "violet-20260831T145445734858Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 30
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "terminal_state",
+      "terminal_menu",
+      "out_of_mode_command"
+    ],
+    "id": "violet-terminal-menu-rejects-world-command",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

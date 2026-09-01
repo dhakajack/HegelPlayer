@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "all",
+    "command_kind": "line",
+    "output": " Living room                                                             Time:  9:13 am\n\n[!: That verb cannot take multiple objects.]",
+    "turn_id": 13
+  },
+  "expected": {
+    "classification": "command_not_understood",
+    "interaction_mode_after": "normal",
+    "outcome_status": "rejected",
+    "rationale": "The attempted completion is syntactically incompatible with EXAMINE; no world action completes.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "905-missing-object-clarification--02",
+  "prior_turn": {
+    "annotation_location_label": "Living room",
+    "command": "examine",
+    "output": " Living room                                                             Time:  9:13 am\n\n[What do you want to examine?]",
+    "turn_id": 12
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260829T075607026554Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 13
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "missing_argument",
+      "clarification",
+      "invalid_clarification_answer"
+    ],
+    "id": "905-missing-object-clarification",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

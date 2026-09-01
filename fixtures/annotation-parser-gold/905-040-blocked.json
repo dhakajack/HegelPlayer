@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "blocked",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "take toaster",
+    "command_kind": "line",
+    "output": " Kitchenette                                                             Time:  9:44 am\n\nBetter to leave it where it is.",
+    "turn_id": 40
+  },
+  "diagnostic_subtype": "world_obstacle",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchenette",
+    "outcome": "blocked",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "905-040-blocked",
+  "prior_turn": {
+    "annotation_location_label": "Kitchenette",
+    "command": "east",
+    "output": " Kitchenette                                                             Time:  9:43 am\n\nKitchenette\nYou don't really have time to poke around and cook yourself a fabulous breakfast right now. Best to\nkeep your time here limited. The exit is west.\n\nOn the counter is a toaster.",
+    "turn_id": 39
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 40
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "categories": [
+    "informational",
+    "entity_fidelity",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "examine dirty laundry",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:40 am\n\nShirts, pants, the usual.",
+    "turn_id": 36
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "informational",
+    "required_facts": [
+      {
+        "contains_all": [
+          "laundry",
+          "shirts",
+          "pants"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [
+      "dirty laundry"
+    ],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Bedroom",
+    "mentioned_objects": [
+      "shirts",
+      "pants"
+    ],
+    "npcs": [],
+    "observations": [
+      "Shirts, pants, the usual."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "905-036-examine-laundry",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "west",
+    "output": " Bedroom                                                                 Time:  9:39 am\n\nBedroom\nThis bedroom is extremely spare, with dirty laundry scattered haphazardly all over the floor. A\nbathroom lies to the south, while a door to the east leads to the living room.\n\nOn the end table are a telephone and a wallet.",
+    "turn_id": 35
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 36
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "informational",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Bedroom",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/905-036-examine-laundry.json"
+  }
+}

@@ -2,6 +2,8 @@
 
 HegelPlayer is a greenfield, transcript-first local-model player for parser-based interactive fiction. It keeps raw game turns as the source of truth and treats annotations, hypotheses, and lexical retrieval as lossy, replaceable decision aids.
 
+Concise adopted and deferred annotation rules are kept in [`ANNOTATION_DOCTRINE.md`](ANNOTATION_DOCTRINE.md); architectural history and experimental evidence remain in `PROJECTLOG.md`. [`HANDOVER.md`](HANDOVER.md) is the current pasteable orientation for continuing annotator experiments in a fresh session.
+
 The initial baseline supports one-shot, critique/revise, and Full Hegel decision modes over one loaded OpenAI-compatible local model. A tmux-backed `dfrotz` session is the first interpreter implementation. Model output can only become validated literal interpreter input; it is never executed by a shell.
 
 ## Status
@@ -26,7 +28,7 @@ hegel-play path/to/game.z8 --decision-mode critique_revise --no-retrieval
 hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 ```
 
-Other feature switches and budgets live in `hegelplayer.toml`. In particular, `features.hypotheses`, `run.immediate_context_turns`, and `retrieval.use_annotations` allow hypothesis-free, context-window, and raw-lexical retrieval comparisons without code changes.
+Other feature switches and budgets live in `hegelplayer.toml`. The production defaults keep hypotheses off and conditional candidate-change verification on. `features.hypotheses`, `features.candidate_change_verification`, `run.immediate_context_turns`, and `retrieval.use_annotations` remain explicit switches for focused comparisons.
 
 Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. oMLX calls additionally use its native `structured_outputs` JSON-schema path: missing grammar support or schema-compilation failure is an HTTP error and cannot silently degrade to prompt-only JSON guidance. Native grammar acceptance does not by itself guarantee a completed valid value: a model can repeatedly choose schema-permitted whitespace until the output limit, so HegelPlayer's local parse/schema validation and bounded retry remain necessary. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table, except fields HegelPlayer owns for schema enforcement. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
 
@@ -58,14 +60,16 @@ The chronicle is deterministic reporting, not reflection: it makes no model call
 
 New runs snapshot their exact prompts under the run directory and record each snapshot path, hash, and applicable structured-output schemas in the manifest. `mechanics.md` renders those schemas immediately after each prompt, including distinct normal and repeat-repair contracts where a role can receive either. For an older run without snapshots, `hegel-report --prompts PATH` embeds a prompt only when the file's SHA-256 matches the recorded hash. Otherwise the report marks the exact text unavailable. Runs created before schema recording are clearly labeled when the report can show only the current role contracts rather than the exact historical contracts.
 
-Metrics include retry and degraded-annotation counts, making transient structured-output failures visible across runs. Hypothesis creation, falsification, resolution, retirement, and degraded maintenance are counted separately. Initial-attempt `finish_reason: length` failures are counted overall, by role, and as a rate over initial model attempts; retry length failures and length-escalated attempts are reported separately for later token-budget tuning.
+Metrics include retry and degraded-annotation counts, making transient structured-output failures visible across runs. Candidate-change verifier calls, degraded verifier calls, candidates considered, and supported/unsupported/uncertain verdicts are counted separately. Hypothesis creation, falsification, resolution, retirement, and degraded maintenance are also counted separately. Initial-attempt `finish_reason: length` failures are counted overall, by role, and as a rate over initial model attempts; retry length failures and length-escalated attempts are reported separately for later token-budget tuning.
 They also distinguish adjacent repeats from recurrence anywhere in the run and report repeat proposals detected, justified, rejected, repaired, forbidden for the current decision, or left unresolved after all configured repair rounds. Repeat-adjudicator verdicts are counted separately as `justified`, `insufficient_evidence`, and `unjustified`, with failed calls counted as fail-closed insufficient-evidence results. Additional counts identify approvals based on matching-execution output, repair failures caused by unchanged or already-forbidden replacements, each repair context view used, and deterministic continuity fallbacks after repair exhaustion.
 
 If every repeat-repair round is exhausted, the deterministic continuity fallback normally issues `look`. It issues `inventory` instead when `look` was the immediately preceding executed command, the rejected command, or one of the commands already forbidden during that repair sequence. The selected fallback and prior executed input are retained in the event stream for review.
 
 ## Turn lifecycle
 
-For each opening or command response, HegelPlayer appends the exact output, performs one sparse annotation call, and indexes the completed turn for future retrieval. When hypotheses are enabled, annotation also classifies any materially addressed active proposition as resolved, disproved, or neutral. A separate focused maintenance call then applies qualifying lifecycle changes and may create one new falsifiable proposition. HegelPlayer applies those event-sourced changes before retrieval and command selection, constructs immediate plus retrieved context, and invokes the selected decision mode. The final model proposal then passes through the optional user checkpoint before literal interpreter submission.
+For each opening or command response, HegelPlayer appends the exact output and performs one sparse annotation call. After the opening, the hypothesis-free annotator receives only the previous annotation's location label as explicitly untrusted prior context; previous raw output and all other prior annotation fields are withheld. When the annotation proposes one or more state changes, a narrow verifier conditionally checks only those claims against numbered lines of current raw output and the prior location. HegelPlayer then indexes the completed turn, constructs immediate plus retrieved context, and invokes the selected decision mode. The final model proposal passes through the optional user checkpoint before literal interpreter submission.
+
+The raw annotation is retained unchanged in `turn_annotation`. A successful verifier records one verdict per candidate and exposes only supported claims in the derived effective annotation used by retrieval and decisions. It cannot rewrite location, outcome, objects, NPCs, observations, or interaction mode. If verification exhausts its bounded attempts, the failure and candidates remain auditable but the effective change list is empty. Turns with no candidate changes make no verifier call.
 
 Structured model calls are attempted up to `max_attempts` times (two by default for both annotation and decision roles). Every failed attempt retains the raw response, parse/schema error, finish reason, token usage, duration, configured output allowance, effective output allowance, and declared enforcement path when the server supplied them. For the oMLX backend, every call requires native grammar-constrained JSON Schema; an enforcement warning is treated as an error even though the native endpoint should fail earlier. This verifies grammar availability and compilation, not successful completion of the value. A retry receives the validator error in a separate application-controlled field. Shape and parsing failures also include the rejected response as explicitly untrusted diagnostic data, while forbidden-input failures omit that response so the prohibited command is not reinforced. When an attempt ends because of `finish_reason: length`, only its next bounded attempt receives twice the configured output allowance; ordinary calls and non-length retries keep the configured limit.
 
@@ -99,6 +103,8 @@ There is no general action ledger. The decision context contains at most the ten
 
 The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
 
+If startup does not reach the normal `>` prompt within ten seconds, HegelPlayer sends one `SPACE` continuation (followed by `ENTER`, as required by dfrotz's line-buffered dumb terminal) to dismiss a possible title, quotation, or splash screen. It then continues waiting within the configured interpreter timeout. If no prompt appears, the run fails with an error stating that the startup-space fallback was attempted. This fallback is startup-only and does not guess at later menus or prompts.
+
 ```sh
 tmux attach -f ignore-size -t <printed-session-name>
 ```
@@ -113,7 +119,7 @@ With hypotheses enabled, each nonterminal decision turn first makes one separate
 
 Annotations contain only a possible location label, explicitly mentioned objects and NPCs, interaction mode, outcome category, concise observations, apparent changes, and—when hypotheses are enabled—links to relevant hypotheses. `mentioned_objects` captures concrete parser-referable objects established anywhere in the turn output, independent of the submitted command, while excluding NPCs, locations, directions, actions, events, times, and abstractions. It is a per-turn mention list, not a global novelty check or durable object ledger. Annotations do not create authoritative rooms, exits, inventory, objects, or actor state. Observations are selected independently from hypothesis relationships; resolving or disproving a tactical hypothesis does not promote or duplicate its evidence as an observation. Relationship evidence remains source-linked in hypothesis lifecycle events, while neutral or irrelevant output never accumulates support.
 
-With `features.hypotheses = false`, annotation uses a separate snapshotted `annotation-v2` contract. The request omits `active_hypotheses`, the prompt contains no hypothesis instructions, and the response schema omits `hypothesis_relevance`. Enabled runs retain the original `annotation-v1` relationship path. The configured feature flag, selected prompt version, hash, snapshot, and exact schema remain recorded in the run manifest.
+With the default `features.hypotheses = false`, annotation uses the snapshotted `annotation-v2` contract. The request omits `active_hypotheses`, the prompt contains no hypothesis instructions, the response schema omits `hypothesis_relevance`, and only prior location is supplied after the opening. Hypotheses can still be enabled as an experimental variation, which selects the original `annotation-v1` relationship path instead. The configured feature flags, selected prompt versions, hashes, snapshots, and exact schemas remain recorded in the run manifest.
 
 The annotation contract treats descriptive examinations as informational, explicitly achieved changes as success, unchanged responses as no-effect, game-world obstruction as blocked, parser rejections as parser errors, and confirmation questions as yes/no interactions. Movement, item transfer or consumption, open/closed state, posture, and obstruction changes are called out with fictional examples. Every `success` must name at least one sparse, source-grounded `apparent_state_changes` entry; an internally inconsistent response enters the existing bounded structured retry rather than being repaired by application inference. Commands alone never establish changes, and raw output remains authoritative. A hypothesis is an uncertain, decision-relevant proposition with a reasonably foreseeable observation that would disprove it. Each canonical record contains its statement, disproof condition, decision relevance, active/falsified/resolved/retired status, and source-linked history. Parser failure, absence of mention, compatible evidence, and unsuccessful tests are neutral unless the output explicitly states a decisive fact.
 
@@ -177,3 +183,72 @@ To replay a retained failed one-shot context across the structured-output ablati
 ```
 
 The utility loads the configured model once, uses matched explicit seeds across variants, prints per-trial progress and a final JSON summary, and unloads the model. `--variant native_full` restricts a longer reliability sample to one contract.
+
+The retained 9:05, Bronze, and Lost Pig runs also supply a 30-turn partial-gold annotation benchmark. It tests important expected and forbidden semantics without requiring one exact sparse paraphrase:
+
+```sh
+PYTHONPATH=src python3 scripts/materialize_annotation_context_gold.py
+PYTHONPATH=src python3 scripts/benchmark_annotation_context.py \
+  --trials 3 --output runs/annotation-context-benchmark-fixed.json
+PYTHONPATH=src:scripts python3 scripts/replay_annotation_context.py \
+  --output runs/annotation-context-benchmark-sequential.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_annotation_inverse.py \
+  --output runs/annotation-inverse-benchmark-targeted.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_annotation_inverse.py \
+  --feedback-style balanced --output runs/annotation-inverse-benchmark-balanced.json
+PYTHONPATH=src:scripts python3 scripts/replay_annotation_context.py \
+  --inverse-invariant --max-attempts 2 \
+  --output runs/annotation-inverse-benchmark-sequential-balanced.json
+PYTHONPATH=src python3 scripts/materialize_annotation_parser_gold.py
+PYTHONPATH=src:scripts python3 scripts/benchmark_annotation_parser.py \
+  --trials 5 --output runs/annotation-parser-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_annotation_stages.py \
+  --output runs/annotation-stages-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_parser_resolution.py \
+  --output runs/parser-resolution-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_parser_resolution_scaffolded.py \
+  --output runs/parser-resolution-scaffolded-benchmark.json
+PYTHONPATH=src python3 scripts/materialize_parser_resolution_validation.py
+PYTHONPATH=src:scripts python3 scripts/benchmark_parser_resolution_validation.py \
+  --trials 3 --output runs/parser-resolution-validation-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/rescore_parser_resolution_validation.py \
+  --input runs/parser-resolution-validation-benchmark.json \
+  --output runs/parser-resolution-validation-final.json
+PYTHONPATH=src:scripts python3 scripts/benchmark_parser_error_binary.py \
+  --trials 3 --output runs/parser-error-binary-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/rescore_parser_error_binary.py \
+  --input runs/parser-error-binary-benchmark.json \
+  --output runs/parser-error-binary-final.json
+PYTHONPATH=src python3 scripts/materialize_candidate_change_verification.py
+PYTHONPATH=src:scripts python3 scripts/benchmark_candidate_change_verification.py \
+  --trials 3 --output runs/candidate-change-verification-strict-request-relaxed-validator-benchmark.json
+PYTHONPATH=src:scripts python3 scripts/rescore_candidate_change_verification.py \
+  --input runs/candidate-change-verification-strict-request-relaxed-validator-benchmark.json \
+  --output runs/candidate-change-verification-strict-request-relaxed-validator-final.json
+```
+
+The paired benchmark compares the unchanged annotation contract, prior annotated location alone, and prior location plus prior raw output. The sequential replay feeds each newly generated location into the next annotation to expose cascading errors. The inverse benchmark reuses those retained responses and retries only annotations whose nonempty state-change list conflicts with a nonsuccess outcome; its named feedback styles preserve both wording experiments. The parser benchmark uses a separate balanced 24-turn boundary set and compares current versus expanded parser guidance while holding prior-location context fixed; it also reruns the 30-turn general gold set as a regression control. The staged benchmark reuses that saved one-call control and compares an always-staged evidence-extraction/adjudication pair with conditional adjudication of nonsuccess or inconsistent annotations. The narrow resolver benchmarks test only whether a complete action and its required referents reached the game world; the scaffolded variant adds balanced examples and the first annotation's evidence fields while withholding its proposed outcome. The expanded 47-turn validation set combines the nonoverlapping existing-fixture core with de-duplicated Curses and Violet cases, yielding 29 resolved and 18 unresolved examples across five games. The rescorer supports a transparent fixture audit without repeating model calls: it retains every matched call for each still-materialized fixture and records its derivation from the raw superset artifact.
+
+The candidate-change validation corpus contains 36 fixtures and 37 independently gold-labeled candidates across five games. The approved treatment uses the exact strict-request prompt (SHA-256 `3f51f8e55eed92c6c957d26f8d49234feff10f773a2c3529dfcd357aaac8ea1c`) and response schema v2 now used by production: raw output is presented as turn-local numbered lines, verdicts cite `current_output_line_ids`, and each verdict records whether it used prior-location comparison. Supported and uncertain verdicts require citations; citations on unsupported verdicts remain optional audit metadata. Earlier prompt variants and retained results are historical experiment records, not runtime compatibility paths.
+
+The first v2 benchmark retained perfect raw semantic classification (111/111) and no cross-repeat instability, but only 99/108 calls passed the evidence contract. Three unsupported fixture families deterministically omitted line citations, so the treatment fails the 98% first-attempt-validity gate and remains experimental.
+
+Offline revalidation with optional unsupported citations accepts all 108 retained calls. A fresh run accepts 105/108 calls (97.2%): every valid judgment is correct and every supported judgment cites evidence, but one Violet fixture returns deterministically truncated JSON in all three repetitions. The relaxed evidence policy works as intended, while first-attempt model-output validity remains just below the gate.
+
+The final treatment keeps the stricter citation request in the prompt while retaining the relaxed acceptance rule. Its fresh run passes all gates: 108/108 valid calls, 111/111 correct candidate judgments, no instability, and citations on all 69 supported judgments. Unsupported citation coverage is 27/42 and remains diagnostic rather than operational.
+
+The latest parser experiment freshly reruns the hypothesis-free annotator with prior location, then calls a two-label parser-error classifier only for nonsuccess annotations. The resolver receives previous/current raw turns but no annotation conclusions, and candidate-change verification is excluded. It is structurally reliable and produces no false parser errors, but detects only 4/18 actual parser failures and misses both errors missed by the baseline annotator. The asymmetric integration therefore changes nothing while adding 99 calls; it is retained as a negative experiment, not a production component.
+
+`fixtures/parser-resolution-validation/TAXONOMY_REVIEW.md` is the human review sheet for a proposed replacement of the overloaded `parser_error` doctrine. It defines `command_not_understood`, `referent_unresolved`, and `clarification_requested` alongside ordinary world outcomes, gives a provisional classification for every one of the 47 fixtures, and leaves space for the author's classification and notes. It is review material only and changes no schema or runtime behavior.
+
+`fixtures/interaction-taxonomy-boundaries/` supplements that review with retained multi-turn examples of missing-argument clarification, terminal menus, splash continuation, story-styled confirmation, and sensory/perception boundaries. Three explicitly constructed sequences cover multiple-object disambiguation, name entry, and cancellation of a pending clarification where no retained run supplied a suitable example. Outcome classification and expected next-input mode are recorded separately; these fixtures remain review-only and do not alter production.
+
+The accepted reviews are materialized as 66 turn-level fixtures in `fixtures/turn-taxonomy-gold/`: 60 retained-run turns and six explicitly constructed doctrine tests. Its experimental contract separates outcome classification, subsequent interaction mode, and a nullable description of the requested input. The narrow refinement benchmark freshly runs the established hypothesis-free annotator with prior location and then tests the proposed taxonomy call on every fixture; it also projects several possible conditional triggers offline:
+
+```sh
+PYTHONPATH=src python3 scripts/materialize_turn_taxonomy_gold.py
+PYTHONPATH=src:scripts python3 scripts/benchmark_turn_taxonomy_refinement.py \
+  --trials 3 --output runs/turn-taxonomy-refinement-benchmark.json
+```
+
+Prompt v1 was run for three repetitions: all 396 model calls completed and all 198 paired results were structurally valid, with no cross-seed instability. Semantic performance failed: classification accuracy was 65.2% and supported-class macro F1 was 0.557. Every `referent_unresolved` case was mislabeled `command_not_understood`; retained-run turns scored 61.7% while the constructed cases scored 100%, and no projected conditional trigger rescued the treatment. Interaction-mode accuracy was 89.4% and requested-input presence accuracy was 95.5%, but those partial results do not justify production use. `fixtures/turn-taxonomy-gold/RESULTS-v1.md` records the detailed audit and an input/gold mismatch discovered for sequence-dependent cases. Production prompts, schemas, and runtime behavior remain unchanged.

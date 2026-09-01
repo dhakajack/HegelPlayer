@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The cabinet is now unlocked.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "unlock cabinet with key",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nYou unlock the cabinet.\n\nJulia is here to sabotage you.  I'm sure of it.  She's in her office across the hall now, talking\nloudly with her door open.",
+    "turn_id": 14
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly unlocks the cabinet.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-014-cabinet-unlocked",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 14
+  }
+}

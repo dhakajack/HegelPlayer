@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The keys are now carried.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "take keys",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:11 am\n\nTaken.",
+    "turn_id": 6
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-006-take-keys",
+  "prior_turn_context": {
+    "location_label": "Bedroom"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 6
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "fixture_version": 1,
+  "id": "905-036-examine-laundry",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 36
+  },
+  "categories": [
+    "informational",
+    "entity_fidelity"
+  ],
+  "prior_turn": {
+    "turn_id": 35,
+    "command": "west",
+    "output": " Bedroom                                                                 Time:  9:39 am\n\nBedroom\nThis bedroom is extremely spare, with dirty laundry scattered haphazardly all over the floor. A\nbathroom lies to the south, while a door to the east leads to the living room.\n\nOn the end table are a telephone and a wallet.",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 36,
+    "command": "examine dirty laundry",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:40 am\n\nShirts, pants, the usual."
+  },
+  "expected": {
+    "location_label": "Bedroom",
+    "outcome": "informational",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "dirty laundry"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "laundry",
+          "shirts",
+          "pants"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

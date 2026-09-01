@@ -1,0 +1,71 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bathroom",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "sink",
+      "toilet",
+      "shower"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "bathroom"
+        ]
+      }
+    ]
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Bathroom."
+    ],
+    "location_label": "Bathroom",
+    "mentioned_objects": [
+      "sink",
+      "toilet",
+      "shower"
+    ],
+    "npcs": [],
+    "observations": [
+      "The bathroom has a sink, toilet and shower."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "south",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:29 am\n\nBathroom\nThis is a far from luxurious but still quite functional bathroom, with a sink, toilet and shower.\nThe bedroom lies to the north.",
+    "turn_id": 25
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "905-025-south-bathroom",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "take id card",
+    "output": " Bedroom                                                                 Time:  9:28 am\n\nTaken.",
+    "turn_id": 24
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260830T151006825945Z",
+    "source_fixture": "parser-resolution-validation/905-025-south-bathroom.json",
+    "turn_id": 25
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

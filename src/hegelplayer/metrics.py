@@ -173,6 +173,22 @@ def derive_metrics(
     repair_failures = [event for event in events if event.get("type") == "repeat_repair_failed"]
     role_fallbacks = [event for event in events if event.get("type") == "model_role_fallback_used"]
     fallback_roles = Counter(str(event.get("data", {}).get("role")) for event in role_fallbacks)
+    change_verifications = [
+        event for event in events if event.get("type") == "candidate_change_verification"
+    ]
+    change_verification_degraded = [
+        event for event in events if event.get("type") == "candidate_change_verification_degraded"
+    ]
+    change_verdicts = Counter(
+        str(verdict.get("verdict"))
+        for event in change_verifications
+        for verdict in event.get("data", {}).get("verdicts", [])
+        if isinstance(verdict, Mapping)
+    )
+    change_candidates_considered = sum(
+        len(event.get("data", {}).get("candidates", []))
+        for event in [*change_verifications, *change_verification_degraded]
+    )
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
@@ -198,6 +214,12 @@ def derive_metrics(
             for event in attempts
         ),
         "degraded_annotations": sum(event.get("type") == "annotation_degraded" for event in events),
+        "candidate_change_verifications": len(change_verifications),
+        "candidate_change_verification_degraded": len(change_verification_degraded),
+        "candidate_changes_considered": change_candidates_considered,
+        "candidate_changes_supported": change_verdicts["supported"],
+        "candidate_changes_unsupported": change_verdicts["unsupported"],
+        "candidate_changes_uncertain": change_verdicts["uncertain"],
         "degraded_hypothesis_maintenance": sum(
             event.get("type") == "hypothesis_maintenance_degraded" for event in events
         ),

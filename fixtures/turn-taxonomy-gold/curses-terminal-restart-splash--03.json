@@ -1,0 +1,47 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "SPACE",
+    "command_kind": "key",
+    "output": " ",
+    "turn_id": 8
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The immediate output is blank, but the following turn proves that the requested continuation was accepted. This label depends on sequence evidence.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "curses-terminal-restart-splash--03",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "RESTART",
+    "output": "                        Nine times she waved the fluttering wimple round,\n                        And made a little plot of magic ground.\n                        And in that daisied circle, as men say,\n                        Is Merlin prisoner till the judgement day...\n\n                        -- Matthew Arnold, Tristram and Iseult III (1852)\n\n                                        Welcome to CURSES\n\n                                  [Please press SPACE to begin.]",
+    "turn_id": 7
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 8
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "terminal_state",
+      "terminal_menu",
+      "restart",
+      "splash_continue",
+      "blank_immediate_output"
+    ],
+    "id": "curses-terminal-restart-splash",
+    "turn_count": 4,
+    "turn_index": 2
+  }
+}

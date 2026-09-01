@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The book is now carried.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "examine teachests",
+    "command_kind": "line",
+    "output": " (in Meldrew Hall)                                              Turns: 3           June 3rd, 1993\n\nIt's become a matter of p  What you don't know would make a great book.  is must be up here\nsomewhere in all this clu                                                last trip. And it's your\nown fault. It looks as if  -- The Rev. Sydney Smith                      idy up these lofts...\n\nThat was the first place you tried, hours and hours ago now, and there's nothing there but that\nboring old book. You pick it up anyway, bored as you are.",
+    "turn_id": 3
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly says the player picks up the book.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "curses-003-book-acquisition",
+  "prior_turn_context": {
+    "location_label": "Attic"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "turn_id": 3
+  }
+}

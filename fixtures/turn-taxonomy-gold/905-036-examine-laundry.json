@@ -1,0 +1,67 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "informational",
+    "required_facts": [
+      {
+        "contains_all": [
+          "laundry",
+          "shirts",
+          "pants"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [
+      "dirty laundry"
+    ],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Bedroom",
+    "mentioned_objects": [
+      "shirts",
+      "pants"
+    ],
+    "npcs": [],
+    "observations": [
+      "Shirts, pants, the usual."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "examine dirty laundry",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:40 am\n\nShirts, pants, the usual.",
+    "turn_id": 36
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "905-036-examine-laundry",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "west",
+    "output": " Bedroom                                                                 Time:  9:39 am\n\nBedroom\nThis bedroom is extremely spare, with dirty laundry scattered haphazardly all over the floor. A\nbathroom lies to the south, while a door to the east leads to the living room.\n\nOn the end table are a telephone and a wallet.",
+    "turn_id": 35
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260830T151006825945Z",
+    "source_fixture": "parser-resolution-validation/905-036-examine-laundry.json",
+    "turn_id": 36
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

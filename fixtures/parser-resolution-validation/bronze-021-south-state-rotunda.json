@@ -1,0 +1,76 @@
+{
+  "categories": [
+    "movement_success",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "south",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded.",
+    "turn_id": 21
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "floor",
+      "map"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "state",
+          "rotunda"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the State Rotunda"
+    ],
+    "location_label": "State Rotunda",
+    "mentioned_objects": [
+      "floor"
+    ],
+    "npcs": [],
+    "observations": [
+      "The floor is inlaid with a map of all the lands once commanded by the palace."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-021-south-state-rotunda",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "look",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.\n\n(And what will become of you, if He is gone?)",
+    "turn_id": 20
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 21
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Records Room",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-021-south-state-rotunda.json"
+  }
+}

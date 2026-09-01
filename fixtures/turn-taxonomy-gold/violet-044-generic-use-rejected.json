@@ -1,0 +1,60 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "office",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [
+      "computer"
+    ],
+    "npcs": [
+      "Julia",
+      "Historic Pfister"
+    ],
+    "observations": [
+      "Julia is laughing inauthentically.",
+      "Julia tells Historic Pfister 'You are so clever.'"
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "use computer",
+    "command_kind": "line",
+    "output": "                                             violet\n                             (last try: a bit tired, but come on!)\n\nWe've gone round about this before.  You say USE CAR; I say \"DRIVE?\"  You say USE TELEPHONE; I say\n\"CALL?\"  Anything you want to do by saying \"USE,\" you can do with a more specific verb, and then I\nwon't have to guess how you're wanting to use your computer.\n\nYou are distracted by Julia laughing inauthentically and telling Historic Pfister \"You are so\nclever.\"",
+    "turn_id": 44
+  },
+  "expected": {
+    "classification": "command_not_understood",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "violet-044-generic-use-rejected",
+  "prior_turn": {
+    "annotation_location_label": "office",
+    "command": "write dissertation",
+    "output": "                                             violet\n                             (last try: a bit tired, but come on!)\n\n(first sitting on chair)\nYou start trying to focus on the screen and type, but you are very tired.   I realise that you\nhardly slept last night between being all worked up from our fight and then being banished to the\ndodgy futon in our living room.\n\nStill.  I know you won't let a little grogginess stop you.  You are determined.  For us!",
+    "turn_id": 43
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "violet-20260831T145445734858Z",
+    "source_fixture": "parser-resolution-validation/violet-044-generic-use-rejected.json",
+    "turn_id": 44
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

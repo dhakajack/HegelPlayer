@@ -1,0 +1,60 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-004-inside-entrance-hall",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 4
+  },
+  "categories": [
+    "movement_success",
+    "context_leak_control"
+  ],
+  "prior_turn": {
+    "turn_id": 3,
+    "command": "east",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nFrom the Drawbridge, you can head inside.",
+    "annotation_location_label": "Drawbridge"
+  },
+  "current_turn": {
+    "turn_id": 4,
+    "command": "go inside",
+    "command_kind": "line",
+    "output": " Entrance Hall                                                                              N\n                                                                                         W  .  E\n Rooms visited: 2/31\n\nEntrance Hall\nThere is no fire in the big fireplace, and no one is waiting for you here; the air is very cold, no\nmovement to be heard anywhere at all.\n\nIron-barred gates lead out to the drawbridge, and the other passages lead deeper into the castle:\nnorth towards the central courtyard, east and west into the libraries, the offices, the galleries.\nAnd who knows where He will be, if he is not waiting for you here?"
+  },
+  "expected": {
+    "location_label": "Entrance Hall",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "fireplace",
+      "iron-barred gates",
+      "drawbridge"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "entrance",
+          "hall"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "head",
+          "inside"
+        ]
+      }
+    ]
+  }
+}

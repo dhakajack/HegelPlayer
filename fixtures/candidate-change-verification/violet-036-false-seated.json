@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now seated.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "write",
+    "command_kind": "line",
+    "output": "                                             violet\n                                 (last try writing: not seated)\n\nYou're standing.  You've been pacing most of the morning, stewing about our fight last night.\n\nI don't myself see why one can't type just as easily standing up as sitting down, but you are\nadamant that you can only focus enough to write seriously if you are seated.",
+    "turn_id": 36
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response says the player is standing.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-036-false-seated",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 36
+  }
+}

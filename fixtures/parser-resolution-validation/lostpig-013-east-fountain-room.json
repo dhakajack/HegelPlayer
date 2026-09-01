@@ -1,0 +1,102 @@
+{
+  "categories": [
+    "movement_success",
+    "actor_role",
+    "context_leak_control",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nFountain Room\nAll wall in this room glow! It bright, just like day time. Except that instead of sun, it wall that\nglow. And instead of grass and tree, it square room with four wall. And instead of outside, it all\nunder ground. But beside those thing, it just like it! Tunnel keep going out to east and west, but\nnormal doorway go north and southeast and southwest.\n\nIn middle of room, there fountain. But fountain not have any water.\n\nSouth wall have big curtain hanging on it.\n\nHey! There pig! It good thing that Grunk fall down same hole as pig.",
+    "turn_id": 13
+  },
+  "expected": {
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "torch"
+        ]
+      },
+      {
+        "contains_all": [
+          "stairs"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [
+      "pig"
+    ],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [
+      "pig"
+    ],
+    "required_objects": [
+      "fountain",
+      "curtain"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "fountain",
+          "room"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Fountain Room."
+    ],
+    "location_label": "Fountain Room",
+    "mentioned_objects": [
+      "fountain",
+      "curtain",
+      "pig"
+    ],
+    "npcs": [
+      "pig",
+      "Grunk"
+    ],
+    "observations": [
+      "The walls glow brightly.",
+      "The room is square and underground.",
+      "Tunnels lead east and west.",
+      "Doorways lead north, southeast, and southwest.",
+      "The fountain has no water."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "lostpig-013-east-fountain-room",
+  "prior_turn": {
+    "annotation_location_label": "Hole",
+    "command": "take torch",
+    "output": " Hole                                                                                 Score: 1\n\nOK, got it.",
+    "turn_id": 12
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 13
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Hole",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/lostpig-013-east-fountain-room.json"
+  }
+}

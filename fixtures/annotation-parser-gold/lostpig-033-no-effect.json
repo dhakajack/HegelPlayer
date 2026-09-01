@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "no_effect",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "search wall",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nNothing special there that Grunk can see.\n\nPig peek over at glowing wall too.",
+    "turn_id": 33
+  },
+  "diagnostic_subtype": "accepted_unchanged",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-033-no-effect",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "examine wall",
+    "output": " Fountain Room                                                                        Score: 1\n\nAll wall in this room glow in dark! Except that since wall glowing, there no dark for wall to glow\nin.",
+    "turn_id": 32
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 33
+  }
+}

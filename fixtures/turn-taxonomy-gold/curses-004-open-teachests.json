@@ -1,0 +1,54 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Attic",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Meldrew Hall",
+    "mentioned_objects": [
+      "teachests"
+    ],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "open teachests",
+    "command_kind": "line",
+    "output": " (in Meldrew Hall)                                              Turns: 4           June 3rd, 1993\n\nThat's not something you can open.",
+    "turn_id": 4
+  },
+  "expected": {
+    "classification": "no_effect",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "curses-004-open-teachests",
+  "prior_turn": {
+    "annotation_location_label": "Attic",
+    "command": "examine teachests",
+    "output": " (in Meldrew Hall)                                              Turns: 3           June 3rd, 1993\n\nIt's become a matter of p  What you don't know would make a great book.  is must be up here\nsomewhere in all this clu                                                last trip. And it's your\nown fault. It looks as if  -- The Rev. Sydney Smith                      idy up these lofts...\n\nThat was the first place you tried, hours and hours ago now, and there's nothing there but that\nboring old book. You pick it up anyway, bored as you are.",
+    "turn_id": 3
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "parser-resolution-validation/curses-004-open-teachests.json",
+    "turn_id": 4
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

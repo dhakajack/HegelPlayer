@@ -1,0 +1,65 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-008-down-off-wall",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 8
+  },
+  "categories": [
+    "posture_success",
+    "actor_role"
+  ],
+  "prior_turn": {
+    "turn_id": 7,
+    "command": "climb wall",
+    "output": " Outside                                                                              Score: 0\n\nBut Grunk already on wall.",
+    "annotation_location_label": null
+  },
+  "current_turn": {
+    "turn_id": 8,
+    "command": "down",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get off wall.\n\nOutside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there,\nand Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm\nback to south.\n\nGrunk hear noise! It come from some place in bushes, but Grunk not sure which way it come from."
+  },
+  "expected": {
+    "location_label": "Outside",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "required_facts": [
+      {
+        "contains_all": [
+          "noise",
+          "bushes"
+        ]
+      },
+      {
+        "contains_all": [
+          "not",
+          "sure",
+          "way"
+        ]
+      }
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "grunk",
+          "off",
+          "wall"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

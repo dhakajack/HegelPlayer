@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The crack is now visible.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "search crack",
+    "command_kind": "line",
+    "output": "That's not something you need to refer to in the course of this game.",
+    "turn_id": 18
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The parser rejects the crack as a referent.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "curses-018-false-crack-visible",
+  "prior_turn_context": {
+    "location_label": "Old Winery"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "turn_id": 18
+  }
+}

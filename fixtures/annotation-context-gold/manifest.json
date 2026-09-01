@@ -1,0 +1,27 @@
+{
+  "category_counts": {
+    "actor_role": 7,
+    "context_leak_control": 6,
+    "dialogue": 1,
+    "entity_fidelity": 3,
+    "informational": 6,
+    "interaction_mode": 1,
+    "movement_blocked": 2,
+    "movement_no_effect": 1,
+    "movement_success": 10,
+    "object_success": 5,
+    "parser_error": 4,
+    "posture_success": 1,
+    "relation_fidelity": 3,
+    "status_distraction": 3,
+    "ui_distraction": 1
+  },
+  "evaluation_policy": "Partial gold assertions constrain important semantics; unasserted sparse details are not errors. Facts use case-insensitive contains-all matching after punctuation normalization.",
+  "fixture_count": 30,
+  "fixture_set_version": 1,
+  "source_runs": [
+    "905-20260830T151006825945Z",
+    "bronze-20260830T140815359400Z",
+    "lostpig-20260830T160100096302Z"
+  ]
+}

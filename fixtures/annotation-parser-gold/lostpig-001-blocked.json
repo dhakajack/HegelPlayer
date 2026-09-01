@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "blocked",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "west",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk not allowed in field. That probably OK, because Grunk not think pig tall enough to climb over\nwall.",
+    "turn_id": 1
+  },
+  "diagnostic_subtype": "world_obstacle",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Outside",
+    "outcome": "blocked",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-001-blocked",
+  "prior_turn": {
+    "annotation_location_label": "Outside",
+    "command": null,
+    "output": "Using normal formatting.\nLoading /Users/jack03/Documents/Projects/HegelPlayer/games/LostPig.z8.\n Outside                                                                              Score: 0\n\nPig lost! Boss say that it Grunk fault. Say Grunk forget about closing gate. Maybe boss right. Grunk\nnot remember forgetting, but maybe Grunk just forget. Boss say Grunk go find pig, bring it back. Him\nsay, if Grunk not bring back pig, not bring back Grunk either. Grunk like working at pig farm, so\nnow Grunk need find pig.\n\nLost Pig\nAnd Place Under Ground\nRelease 2 / Serial number 080406 / Inform v6.30 6/11 / ZCODE-1-070917-994E\n(For help, use \"HELP\".)\n\nOutside\nGrunk think that pig probably go this way. It hard to tell at night time, because moon not bright as\nsun. There forest to east and north. It even darker there, and Grunk hear lots of strange animal.\nWest of Grunk, there big field with little stone wall. Farm back to south.",
+    "turn_id": 0
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 1
+  }
+}

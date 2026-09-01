@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 import hashlib
 import html
@@ -347,6 +348,37 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         consumed.update({"error_type", "error", "fallback"})
         lines.extend([f"Annotation degraded after {_inline(data.get('error_type'))}: {_inline(data.get('error'))}.", ""])
         lines.extend(_details("Fallback sparse annotation", data.get("fallback")))
+    elif event_type == "candidate_change_verification":
+        consumed.update({
+            "status", "source_output_sha256", "candidates", "verdicts",
+            "supported_state_changes", "effective_annotation",
+        })
+        verdicts = data.get("verdicts", [])
+        counts = Counter(
+            str(item.get("verdict"))
+            for item in verdicts
+            if isinstance(item, Mapping)
+        )
+        lines.extend([
+            f"Candidate changes verified against source {_inline(data.get('source_output_sha256'))}: "
+            f"{counts['supported']} supported, {counts['unsupported']} unsupported, "
+            f"{counts['uncertain']} uncertain.", "",
+        ])
+        lines.extend(_details("Candidate claims", data.get("candidates")))
+        lines.extend(_details("Verification verdicts and line citations", verdicts))
+        lines.extend(_details("Supported changes exposed downstream", data.get("supported_state_changes")))
+        lines.extend(_details("Effective sparse annotation", data.get("effective_annotation")))
+    elif event_type == "candidate_change_verification_degraded":
+        consumed.update({
+            "status", "error_type", "error", "source_output_sha256", "candidates",
+            "supported_state_changes", "effective_annotation",
+        })
+        lines.extend([
+            f"Candidate-change verification unavailable after {_inline(data.get('error_type'))}: "
+            f"{_inline(data.get('error'))}. No candidate changes were exposed downstream.", "",
+        ])
+        lines.extend(_details("Unverified candidate claims retained for audit", data.get("candidates")))
+        lines.extend(_details("Effective sparse annotation", data.get("effective_annotation")))
     elif event_type in {"player_proposal", "thesis", "revision", "synthesis"}:
         consumed.update({"decision", "final", "mode", "choice", "rationale"})
         decision = data.get("decision") or {}

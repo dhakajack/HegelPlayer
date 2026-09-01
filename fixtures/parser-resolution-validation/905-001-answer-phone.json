@@ -1,0 +1,77 @@
+{
+  "categories": [
+    "object_success",
+    "actor_role",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "answer telephone",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:06 am\n\nYou pick up the phone. \"Hadley!\" a shrill voice cries. \"Hadley, haven't you even left yet?? You knew\nthat our presentation was at nine o'clock sharp! First the thing with the printers, now this - there\nwon't even be enough left of you for Bowman to fire once he's done with you. Now get the hell down\nhere!!\"\n\nClick.",
+    "turn_id": 1
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [
+      "Hadley"
+    ],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "phone"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "phone",
+          "pick"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player has picked up the phone."
+    ],
+    "location_label": "Bedroom",
+    "mentioned_objects": [
+      "phone"
+    ],
+    "npcs": [],
+    "observations": [
+      "A shrill voice on the phone yells at Hadley about a missed presentation and potential firing by Bowman."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "905-001-answer-phone",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": null,
+    "output": "Using normal formatting.\nLoading /Users/jack03/Documents/Projects/HegelPlayer/games/905.z5.\n Bedroom                                                                 Time:  9:05 am\n\nThe phone rings.\n\nOh, no - how long have you been asleep? Sure, it was a tough night, but... This is bad. This is very\nbad.\n\nThe phone rings.\n\n  -----\n9:05 by Adam Cadre\nv1.11 (2012.0724) / Original release 2000.0103\n  -----\n\nBedroom (in bed)\nThis bedroom is extremely spare, with dirty laundry scattered haphazardly all over the floor.\nCleaner clothing can be found in the dresser. A bathroom lies to the south, while a door to the east\nleads to the living room.\n\nOn the end table are a telephone, a wallet and some keys.\n\nThe phone rings.",
+    "turn_id": 0
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 1
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Bedroom",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/905-001-answer-phone.json"
+  }
+}

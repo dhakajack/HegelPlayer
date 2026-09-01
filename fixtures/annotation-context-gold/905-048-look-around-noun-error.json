@@ -1,0 +1,40 @@
+{
+  "fixture_version": 1,
+  "id": "905-048-look-around-noun-error",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 48
+  },
+  "categories": [
+    "parser_error"
+  ],
+  "prior_turn": {
+    "turn_id": 47,
+    "command": "south",
+    "output": " Bathroom                                                                Time:  9:51 am\n\nBathroom\nThis is a far from luxurious but still quite functional bathroom, with a sink, toilet and shower.\nThe bedroom lies to the north.",
+    "annotation_location_label": "Bathroom"
+  },
+  "current_turn": {
+    "turn_id": 48,
+    "command": "look around",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:51 am\n\n[!: Noun error. (This could mean a number of things: a noun used in your command may not be present,\nor it may be present but not visible; it may be scenery you can't interact with; you may have\nspecified too many indirect objects; you may have misspelled something; the list goes on.)]"
+  },
+  "expected": {
+    "location_label": "Bathroom",
+    "outcome": "parser_error",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

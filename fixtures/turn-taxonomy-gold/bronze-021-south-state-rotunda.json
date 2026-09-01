@@ -1,0 +1,69 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "floor",
+      "map"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "state",
+          "rotunda"
+        ]
+      }
+    ]
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the State Rotunda"
+    ],
+    "location_label": "State Rotunda",
+    "mentioned_objects": [
+      "floor"
+    ],
+    "npcs": [],
+    "observations": [
+      "The floor is inlaid with a map of all the lands once commanded by the palace."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "south",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded.",
+    "turn_id": 21
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "bronze-021-south-state-rotunda",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "look",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.\n\n(And what will become of you, if He is gone?)",
+    "turn_id": 20
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "bronze-20260830T140815359400Z",
+    "source_fixture": "parser-resolution-validation/bronze-021-south-state-rotunda.json",
+    "turn_id": 21
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

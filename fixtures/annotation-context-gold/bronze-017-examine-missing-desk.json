@@ -1,0 +1,43 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-017-examine-missing-desk",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 17
+  },
+  "categories": [
+    "parser_error",
+    "entity_fidelity"
+  ],
+  "prior_turn": {
+    "turn_id": 16,
+    "command": "search for papers",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou can't see any such thing.",
+    "annotation_location_label": "Records Room"
+  },
+  "current_turn": {
+    "turn_id": 17,
+    "command": "examine desk",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou can't see any such thing."
+  },
+  "expected": {
+    "location_label": "Records Room",
+    "outcome": "parser_error",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [
+      "desk"
+    ],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

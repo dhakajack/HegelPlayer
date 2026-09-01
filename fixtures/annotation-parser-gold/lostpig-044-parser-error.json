@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "parser_error",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "use long green pole on top shelf",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nGrunk not know what that mean.",
+    "turn_id": 44
+  },
+  "diagnostic_subtype": "whole_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Shelf Room",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-044-parser-error",
+  "prior_turn": {
+    "annotation_location_label": "Shelf Room",
+    "command": "search shelves",
+    "output": " Shelf Room                                                                           Score: 1\n\nLots of metal shelfs, all hooked to wall. Grunk not see anything on those shelfs. But Grunk not see\nup on top shelf, because that one too high up.",
+    "turn_id": 43
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 44
+  }
+}

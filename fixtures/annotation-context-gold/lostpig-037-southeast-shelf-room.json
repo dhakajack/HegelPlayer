@@ -1,0 +1,52 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-037-southeast-shelf-room",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 37
+  },
+  "categories": [
+    "movement_success"
+  ],
+  "prior_turn": {
+    "turn_id": 36,
+    "command": "look",
+    "output": " Fountain Room                                                                        Score: 1\n\nFountain Room\nAll wall in this room glow. It bright, just like day time. Except that instead of sun, it wall that\nglow. And instead of grass and tree, it square room with four wall. And instead of outside, it all\nunder ground. But beside those thing, it just like it! Tunnel keep going out to east and west, but\nnormal doorway go north and southeast and southwest.\n\nIn middle of room, there fountain. But fountain not have any water.\n\nSouth wall have big curtain hanging on it.\n\nPig here too.",
+    "annotation_location_label": "Fountain Room"
+  },
+  "current_turn": {
+    "turn_id": 37,
+    "command": "southeast",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nShelf Room\nThere lots of shelfs in this room. Them on every wall. This room probably have lots and lots of\nthing in it before. But shelfs all empty now. Grunk not see any thing there at all. Maybe Grunk see\nmore if Grunk have torch that on fire. But probably not, because lots of light come from northwest\ndoorway. There doorway to west too.\n\nThere stone chest at back of room.\n\nLong green pole lean against wall next to doorway."
+  },
+  "expected": {
+    "location_label": "Shelf Room",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "shelfs",
+      "stone chest",
+      "long green pole"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "shelf",
+          "room"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

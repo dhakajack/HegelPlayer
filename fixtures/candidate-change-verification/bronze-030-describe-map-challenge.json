@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The displayed map has now changed.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "describe map",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nSince the lands of the Kingdom were once quite dispersed the cartographer has, from indolence,\nfancy, or an urge to flatter, omitted all the territories that intervened, so that here floating in\na cherry-wood sea are the State of Medici-Credenza; the Emirate of Elzibad; the Equine Protectorate\nof Argos; a goodly portion of Essex; and Malta, the only true island of the lot.",
+    "turn_id": 30
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response describes the existing map rather than changing it.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "bronze-030-describe-map-challenge",
+  "prior_turn_context": {
+    "location_label": "State Rotunda"
+  },
+  "review": {
+    "basis": "reviewed source fixture and candidate-specific raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 30
+  }
+}

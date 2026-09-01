@@ -1,0 +1,90 @@
+{
+  "categories": [
+    "movement_success",
+    "context_leak_control",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Kitchenette                                                             Time:  9:13 am\n\nKitchenette\nYou don't really have time to poke around and cook yourself a fabulous breakfast right now. Best to\nkeep your time here limited. The exit is west.\n\nOn the counter are a toaster and a Pop-Tart.",
+    "turn_id": 8
+  },
+  "expected": {
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "furniture"
+        ]
+      },
+      {
+        "contains_all": [
+          "stereo"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchenette",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "counter",
+      "toaster",
+      "Pop-Tart"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "kitchenette"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Kitchenette"
+    ],
+    "location_label": "Kitchenette",
+    "mentioned_objects": [
+      "counter",
+      "toaster",
+      "Pop-Tart"
+    ],
+    "npcs": [],
+    "observations": [
+      "The exit is west."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "905-008-east-kitchenette",
+  "prior_turn": {
+    "annotation_location_label": "Living room",
+    "command": "east",
+    "output": " Living room                                                             Time:  9:12 am\n\nLiving room\nThe furniture isn't as carefully arranged as one might like, and it's a bit lacking in the luxuries\nthat might make this a more pleasant place to spend an evening - no stereo, no TV, no DVD, none of\nthat - but this living room is still nicer than most of those in this neighborhood. A kitchenette\nlies to the east, the bedroom to the west and the front door to the south.",
+    "turn_id": 7
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 8
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Living room",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/905-008-east-kitchenette.json"
+  }
+}

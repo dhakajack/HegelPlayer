@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "no_effect",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "reach top shelf with long green pole",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nGrunk not think pole do much for top shelf.",
+    "turn_id": 46
+  },
+  "diagnostic_subtype": "accepted_unchanged",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Shelf Room",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-046-no-effect",
+  "prior_turn": {
+    "annotation_location_label": "Shelf Room",
+    "command": "use long green pole to reach top shelf",
+    "output": " Shelf Room                                                                           Score: 1\n\nGrunk not know what that mean.",
+    "turn_id": 45
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 46
+  }
+}

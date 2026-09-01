@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Old Winery.",
+      "provenance": "constructed_omitted_change"
+    }
+  ],
+  "current_turn": {
+    "command": "north",
+    "command_kind": "line",
+    "output": " Old Winery                                                     Score: 0\n (in Meldrew Hall)                                              Turns: 2           June 3rd, 1993\n\nOld Winery\nThis small cavity at the north end of the attic once housed all manner of home-made wine\nparaphernalia, now lost and unlamented. Steps, provided with a good strong banister rail, lead down\nand to the west, and the banister rail continues along a passage east.\n\nYou can see a labelled glass demijohn (which is closed and contains a nasty-looking red battery and\na tourist map) here.\n\nAs you disturb the still air, the attic key, which was balanced on top of the demijohn, slips onto\nthe floor and disappears into a crack in the floorboards. Your spirits sink as it does, rattling\ndown some distance. How on earth are you going to get it back?",
+    "turn_id": 10
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The current output establishes a different room.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "curses-010-move-old-winery",
+  "prior_turn_context": {
+    "location_label": "Attic"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "turn_id": 10
+  }
+}

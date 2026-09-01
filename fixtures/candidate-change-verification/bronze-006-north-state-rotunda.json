@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the State Rotunda.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "north",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 4/31                                                                     SW S\n\nPerhaps this time He will be waiting for you: you hold your breath for the sight of him lurking in a\ncorner--\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded.\n\nPerhaps you should have stayed in the city, with your family, and not returned?",
+    "turn_id": 6
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "bronze-006-north-state-rotunda",
+  "prior_turn_context": {
+    "location_label": "Courtyard"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 6
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Courtyard.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "north",
+    "command_kind": "line",
+    "output": " Courtyard                                                                                  N\n                                                                                            .  E\n Rooms visited: 3/31                                                                        S\n\nYour footsteps sound hollow on the floor. It has never been so quiet here, that you can remember:\nthere is not even a rustle, not a squeak of the floorboard.\n\nCourtyard\nOpen to a grey sky, from which a light rain falls. You have never seen the courtyard otherwise: it\nrains in every season, winter or summer, no matter what lies beyond the moat.\n\nGreat doors lead north and south, back into the castle proper, and to the east a helical staircase\nascends to the roof.",
+    "turn_id": 5
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "bronze-005-north-courtyard",
+  "prior_turn_context": {
+    "location_label": "Entrance Hall"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 5
+  }
+}

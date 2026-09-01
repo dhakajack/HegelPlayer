@@ -1,0 +1,54 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "office",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [
+      "white rubber square"
+    ],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "examine white rubber square",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nI don't see what you are talking about.",
+    "turn_id": 19
+  },
+  "expected": {
+    "classification": "referent_unresolved",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "violet-019-stale-rubber-square",
+  "prior_turn": {
+    "annotation_location_label": "office",
+    "command": "pull yellow tab",
+    "output": "                                             violet\n                                            (write!)\n\nYou pull the tab and the balloon deflates with a pop and whoosh.  You hear me shout \"Happy\nbirthday!\" and zestily toot a kazoo.\n\nWhat's left is a white rubber square with a message written on it.  You are also holding the three-\nlegged furry thing, which you now realise is an electronic device.",
+    "turn_id": 18
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "violet-20260831T145445734858Z",
+    "source_fixture": "parser-resolution-validation/violet-019-stale-rubber-square.json",
+    "turn_id": 19
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

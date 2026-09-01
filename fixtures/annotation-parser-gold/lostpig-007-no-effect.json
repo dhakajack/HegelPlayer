@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "no_effect",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "climb wall",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nBut Grunk already on wall.",
+    "turn_id": 7
+  },
+  "diagnostic_subtype": "accepted_unchanged",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Outside",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-007-no-effect",
+  "prior_turn": {
+    "annotation_location_label": "Outside",
+    "command": "climb over wall",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get on wall.",
+    "turn_id": 6
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 7
+  }
+}

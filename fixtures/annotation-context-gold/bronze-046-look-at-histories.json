@@ -1,0 +1,58 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-046-look-at-histories",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 46
+  },
+  "categories": [
+    "informational",
+    "status_distraction"
+  ],
+  "prior_turn": {
+    "turn_id": 45,
+    "command": "north",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.",
+    "annotation_location_label": "Records Room"
+  },
+  "current_turn": {
+    "turn_id": 46,
+    "command": "look at histories",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou see nothing special about the papers."
+  },
+  "expected": {
+    "location_label": "Records Room",
+    "outcome": "informational",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "papers"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "nothing",
+          "special",
+          "papers"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "rooms",
+          "visited"
+        ]
+      }
+    ],
+    "forbidden_context_facts": []
+  }
+}

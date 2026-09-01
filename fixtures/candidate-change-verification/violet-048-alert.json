@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now plenty alert.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "drink pink liquid",
+    "command_kind": "line",
+    "output": "                                             violet\n                       (last try: seemingly insuperable fog of lethargy)\n\n(standing up first)\nHoly [bother]* is that strong!  You feel like your brain is now a giant sparkler.  You feel\ninvincible.  You feel like buying a circus.  You feel like moving to South America and starting a\nrevolution.\n\nDissertation?  You feel like writing a trilogy.  And an opera.  You feel like fathering roomfuls of\nmonkeys to type randomly until they write your dissertation for you.\n\nWhatever else, you're now plenty alert.  (I'm e-mailing Marty to find out where I can get some of\nthat.)\n\n(BTW: I've decided I'm just going to \"*\" whenever I have an aside. ASIDE or * and I'll tell you.)",
+    "turn_id": 48
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly establishes a newly alert state.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-048-alert",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 48
+  }
+}

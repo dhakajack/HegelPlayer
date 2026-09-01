@@ -1,0 +1,70 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Outside",
+    "outcome": "blocked",
+    "required_facts": [
+      {
+        "contains_all": [
+          "trouble",
+          "without",
+          "pig"
+        ]
+      }
+    ],
+    "required_npcs": [
+      "pig"
+    ],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now Outside"
+    ],
+    "location_label": null,
+    "mentioned_objects": [],
+    "npcs": [
+      "Grunk"
+    ],
+    "observations": [
+      "Grunk get in big trouble if Grunk go back with no pig."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "south",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get in big trouble if Grunk go back with no pig.",
+    "turn_id": 2
+  },
+  "expected": {
+    "classification": "blocked",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "lostpig-002-south-blocked",
+  "prior_turn": {
+    "annotation_location_label": "Outside",
+    "command": "west",
+    "output": " Outside                                                                              Score: 0\n\nGrunk not allowed in field. That probably OK, because Grunk not think pig tall enough to climb over\nwall.",
+    "turn_id": 1
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "lostpig-20260830T160100096302Z",
+    "source_fixture": "parser-resolution-validation/lostpig-002-south-blocked.json",
+    "turn_id": 2
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player has picked up the phone.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "answer telephone",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:06 am\n\nYou pick up the phone. \"Hadley!\" a shrill voice cries. \"Hadley, haven't you even left yet?? You knew\nthat our presentation was at nine o'clock sharp! First the thing with the printers, now this - there\nwon't even be enough left of you for Bowman to fire once he's done with you. Now get the hell down\nhere!!\"\n\nClick.",
+    "turn_id": 1
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-001-answer-phone",
+  "prior_turn_context": {
+    "location_label": "Bedroom"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 1
+  }
+}

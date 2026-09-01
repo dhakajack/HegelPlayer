@@ -1,0 +1,43 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "brass",
+    "command_kind": "line",
+    "output": "Taken.",
+    "turn_id": "synthetic-2"
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The answer resolves the pending referent and completes the original action.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "constructed-multiple-object-disambiguation--02",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "take key",
+    "output": "Which do you mean, the brass key or the iron key?",
+    "turn_id": "synthetic-1"
+  },
+  "provenance": {
+    "construction_purpose": "No retained run contains an unambiguous multiple-matching-object prompt followed by a successful answer.",
+    "kind": "constructed",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json"
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "multiple_object_disambiguation",
+      "answer_continuation"
+    ],
+    "id": "constructed-multiple-object-disambiguation",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

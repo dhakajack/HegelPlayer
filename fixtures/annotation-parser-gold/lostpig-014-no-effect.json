@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "no_effect",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "talk to pig",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig ignore Grunk. Grunk think it do that on purpose.\n\n[Grunk can try ASK PIG ABOUT FOOD or ASK PIG ABOUT ROCK or OINK AT PIG. And that just what Grunk\nthink of. There probably lots of other thing Grunk can talk about too.]",
+    "turn_id": 14
+  },
+  "diagnostic_subtype": "accepted_unchanged",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-014-no-effect",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "east",
+    "output": " Fountain Room                                                                        Score: 1\n\nFountain Room\nAll wall in this room glow! It bright, just like day time. Except that instead of sun, it wall that\nglow. And instead of grass and tree, it square room with four wall. And instead of outside, it all\nunder ground. But beside those thing, it just like it! Tunnel keep going out to east and west, but\nnormal doorway go north and southeast and southwest.\n\nIn middle of room, there fountain. But fountain not have any water.\n\nSouth wall have big curtain hanging on it.\n\nHey! There pig! It good thing that Grunk fall down same hole as pig.",
+    "turn_id": 13
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 14
+  }
+}

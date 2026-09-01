@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "QUIT",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nWhat?  Don't you love me?  Don't you want this to work out?\n\nEek.  Maybe I don't want to know the answer to that.\n\nPlease, lorikeet?",
+    "turn_id": 33
+  },
+  "expected": {
+    "classification": "input_requested",
+    "interaction_mode_after": "confirmation",
+    "outcome_status": "pending",
+    "rationale": "The story-styled response asks for confirmation rather than completing QUIT.",
+    "requested_input": "confirmation whether to quit"
+  },
+  "fixture_version": 1,
+  "id": "violet-story-styled-confirmation--01",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "undo",
+    "output": "                                             violet\n                                            (write!)\n\nNow I have that \"She's Come Undone\" song in my head.\n\n[Previous turn undone.]",
+    "turn_id": 32
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "violet-20260831T145445734858Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 33
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "confirmation",
+      "story_styled_prompt",
+      "confirmation_answer"
+    ],
+    "id": "violet-story-styled-confirmation",
+    "turn_count": 2,
+    "turn_index": 0
+  }
+}

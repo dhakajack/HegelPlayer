@@ -1,0 +1,57 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-031-open-curtain",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 31
+  },
+  "categories": [
+    "object_success"
+  ],
+  "prior_turn": {
+    "turn_id": 30,
+    "command": "examine curtain",
+    "output": " Fountain Room                                                                        Score: 1\n\nLook like big rug, but it on wall instead of floor, so that make it curtain instead. Curtain have\nbig picture of little man on it. Grunk think little man maybe called \"gnome\". Him holding burning\ntorch in dark cave. Point at way out of cave.",
+    "annotation_location_label": "Fountain Room"
+  },
+  "current_turn": {
+    "turn_id": 31,
+    "command": "open curtain",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nGrunk push back curtain and peek behind it. Wall back there glow too!"
+  },
+  "expected": {
+    "location_label": "Fountain Room",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "curtain",
+      "wall"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "wall",
+          "glow"
+        ]
+      }
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "curtain",
+          "open"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

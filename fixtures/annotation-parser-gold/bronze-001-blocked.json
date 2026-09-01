@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "blocked",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "enter",
+    "command_kind": "line",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\n(the light rain)\nYou are too far from the light rain to do anything but look.",
+    "turn_id": 1
+  },
+  "diagnostic_subtype": "world_obstacle",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Drawbridge",
+    "outcome": "blocked",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-001-blocked",
+  "prior_turn": {
+    "annotation_location_label": "Drawbridge",
+    "command": null,
+    "output": "Using normal formatting.\nLoading /Users/jack03/Documents/Projects/HegelPlayer/games/bronze.z5.\n Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nWhen the seventh day comes and it is time for you to return to the castle in the forest, your father\nand your sisters cling to your sleeves. \"Don't go back,\" they say, and \"When will we ever see you\nagain?\"\n\nBut, having promised the Beast, you have no choice but to return...\n\nBronze\nAn Interactive Fiction by Emily Short\nRelease 1 / Serial number 060121 / Inform 7 build 3E48 (I6/v6.30 lib 6/10N)\n\nDrawbridge\nEven in your short absence, the castle has come to look strange to you again. The towers are so high\nthat the tops are lost in cloud, and looking east or west, you cannot see the furthest extent of the\nwalls.\n\nInside is the Entrance Hall, and surely he will be waiting.",
+    "turn_id": 0
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 1
+  }
+}

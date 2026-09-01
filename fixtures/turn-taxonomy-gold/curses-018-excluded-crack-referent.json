@@ -1,0 +1,52 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Old Winery",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "search crack",
+    "command_kind": "line",
+    "output": "That's not something you need to refer to in the course of this game.",
+    "turn_id": 18
+  },
+  "expected": {
+    "classification": "referent_unresolved",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "curses-018-excluded-crack-referent",
+  "prior_turn": {
+    "annotation_location_label": "Old Winery",
+    "command": "look at floorboards",
+    "output": "You can't see any such thing.",
+    "turn_id": 17
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "parser-resolution-validation/curses-018-excluded-crack-referent.json",
+    "turn_id": 18
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

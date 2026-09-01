@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Living room",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Living room                                                             Time:  9:12 am\n\nLiving room\nThe furniture isn't as carefully arranged as one might like, and it's a bit lacking in the luxuries\nthat might make this a more pleasant place to spend an evening - no stereo, no TV, no DVD, none of\nthat - but this living room is still nicer than most of those in this neighborhood. A kitchenette\nlies to the east, the bedroom to the west and the front door to the south.",
+    "turn_id": 7
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-007-east-living-room",
+  "prior_turn_context": {
+    "location_label": "Bedroom"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 7
+  }
+}

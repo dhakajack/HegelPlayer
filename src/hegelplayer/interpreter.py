@@ -100,6 +100,7 @@ class SubprocessRunner:
 
 class TmuxDfrotzSession:
     _PROMPT = re.compile(r"(?:^|\n)>[^\n]*\Z")
+    _STARTUP_SPACE_DELAY_SECONDS = 10.0
 
     def __init__(self, config: InterpreterConfig, session_name: str, runner: CommandRunner | None = None) -> None:
         self.config = config
@@ -130,7 +131,7 @@ class TmuxDfrotzSession:
         self._created = True
         self._opened = True
         try:
-            return self._read_new(allow_quiet=False)
+            return self._read_new(allow_quiet=False, allow_startup_space=True)
         except Exception:
             self.close()
             raise
@@ -175,8 +176,17 @@ class TmuxDfrotzSession:
         self._opened = False
         self._created = False
 
-    def _read_new(self, *, allow_quiet: bool, command: str | None = None) -> InterpreterOutput:
-        deadline = time.monotonic() + self.config.prompt_timeout_seconds
+    def _read_new(
+        self,
+        *,
+        allow_quiet: bool,
+        command: str | None = None,
+        allow_startup_space: bool = False,
+    ) -> InterpreterOutput:
+        started_at = time.monotonic()
+        deadline = started_at + self.config.prompt_timeout_seconds
+        startup_space_at = started_at + self._STARTUP_SPACE_DELAY_SECONDS
+        startup_space_sent = False
         last_capture = self._capture()
         last_change = time.monotonic()
         saw_change = last_capture != self._snapshot
@@ -197,8 +207,22 @@ class TmuxDfrotzSession:
             if allow_quiet and saw_change and now - last_change >= self.config.quiet_period_seconds:
                 reason = "quiet"
                 break
+            if allow_startup_space and not startup_space_sent and now >= startup_space_at:
+                self._run(
+                    ["tmux", "send-keys", "-t", self.session_name, "Space", "Enter"],
+                    "dismiss possible interpreter startup screen",
+                )
+                startup_space_sent = True
             if now >= deadline:
-                raise InterpreterError(f"timed out waiting for interpreter input readiness in {self.session_name}")
+                detail = (
+                    f" after sending one startup SPACE at {self._STARTUP_SPACE_DELAY_SECONDS:g} seconds"
+                    if startup_space_sent
+                    else ""
+                )
+                raise InterpreterError(
+                    f"timed out waiting for interpreter input readiness in {self.session_name}{detail}; "
+                    "the game never displayed a final '>' prompt"
+                )
             time.sleep(min(0.05, self.config.quiet_period_seconds))
             current = self._capture()
             if current != last_capture:

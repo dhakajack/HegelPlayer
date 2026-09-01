@@ -1,0 +1,81 @@
+{
+  "categories": [
+    "informational",
+    "status_distraction",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "look at histories",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou see nothing special about the papers.",
+    "turn_id": 46
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "rooms",
+          "visited"
+        ]
+      }
+    ],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Records Room",
+    "outcome": "informational",
+    "required_facts": [
+      {
+        "contains_all": [
+          "nothing",
+          "special",
+          "papers"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [
+      "papers"
+    ],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Records Room",
+    "mentioned_objects": [
+      "papers"
+    ],
+    "npcs": [],
+    "observations": [
+      "The player has visited 5 out of 31 rooms."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-046-look-at-histories",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "north",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.",
+    "turn_id": 45
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 46
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "informational",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Records Room",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-046-look-at-histories.json"
+  }
+}

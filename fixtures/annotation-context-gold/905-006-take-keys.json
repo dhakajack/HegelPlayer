@@ -1,0 +1,49 @@
+{
+  "fixture_version": 1,
+  "id": "905-006-take-keys",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 6
+  },
+  "categories": [
+    "object_success"
+  ],
+  "prior_turn": {
+    "turn_id": 5,
+    "command": "examine keys",
+    "output": " Bedroom                                                                 Time:  9:10 am\n\nHouse keys, car keys, they're all on the same chain.",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 6,
+    "command": "take keys",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:11 am\n\nTaken."
+  },
+  "expected": {
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "keys"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "keys",
+          "carried"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

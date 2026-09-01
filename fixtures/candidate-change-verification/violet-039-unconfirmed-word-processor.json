@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The word processor is now open.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "open word processor",
+    "command_kind": "line",
+    "output": "                                             violet\n                              (last try: word processor not open)\n\nAs you move your hand to open the word processor, you look briefly at the tattoo on the back of your\nhand.\n\nOpen.  Chapter 3 of your dissertation awaits.  You can do it!\n\nYou look out the window for a moment, at the wonderfully serene park across the street.  We could be\nfrolicking right now.  We could be canoodling in the shrubbery.  Please just write.",
+    "turn_id": 39
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response reports an interrupted attempt, not completion.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-039-unconfirmed-word-processor",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 39
+  }
+}

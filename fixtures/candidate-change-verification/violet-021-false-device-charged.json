@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The platyPod is now charged.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "scrunch brow",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nYou will need to charge the platyPod before you can turn it on.",
+    "turn_id": 21
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response says charging is still required.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-021-false-device-charged",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 21
+  }
+}

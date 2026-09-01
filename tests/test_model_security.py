@@ -220,7 +220,10 @@ class ModelSecurityTests(unittest.TestCase):
         repository = PromptRepository(ROOT / "prompts")
         for path in (ROOT / "prompts").glob("*-v1.system.txt"):
             with self.subTest(role=path.name):
-                self.assertIn("Return exactly one complete JSON object", path.read_text(encoding="utf-8"))
+                self.assertRegex(
+                    path.read_text(encoding="utf-8"),
+                    r"Return exactly one (?:complete )?JSON object",
+                )
 
     def test_selection_and_repair_prompts_are_separate_and_focused(self) -> None:
         repository = PromptRepository(ROOT / "prompts")

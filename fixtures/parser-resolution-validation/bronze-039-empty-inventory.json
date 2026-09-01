@@ -1,0 +1,81 @@
+{
+  "categories": [
+    "informational",
+    "status_distraction",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "inventory",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nYou are carrying nothing.",
+    "turn_id": 39
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "exits"
+        ]
+      },
+      {
+        "contains_all": [
+          "rooms",
+          "visited"
+        ]
+      }
+    ],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "State Rotunda",
+    "outcome": "informational",
+    "required_facts": [
+      {
+        "contains_all": [
+          "carrying",
+          "nothing"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "State Rotunda",
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [
+      "The player is in the State Rotunda."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-039-empty-inventory",
+  "prior_turn": {
+    "annotation_location_label": "State Rotunda",
+    "command": "listen to the ground",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nYou can't see any such thing.",
+    "turn_id": 38
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 39
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "informational",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "State Rotunda",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-039-empty-inventory.json"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "classification_counts": {
+    "blocked": 2,
+    "clarification_requested": 4,
+    "command_not_understood": 9,
+    "informational": 12,
+    "input_requested": 2,
+    "no_effect": 4,
+    "referent_unresolved": 9,
+    "success": 24
+  },
+  "fixture_count": 66,
+  "fixture_set_version": 1,
+  "gold_policy": "Outcome classification, subsequent interaction mode, and requested input are separate. A completed action may enter a non-normal mode.",
+  "interaction_mode_counts": {
+    "clarification": 3,
+    "confirmation": 1,
+    "continue": 1,
+    "disambiguation": 1,
+    "menu": 4,
+    "normal": 55,
+    "text_entry": 1
+  },
+  "known_limitations": [
+    "The 47-turn core was used in earlier parser-resolution experiments and is not blind.",
+    "Six boundary turns are constructed doctrine tests rather than retained game evidence.",
+    "Rare interaction modes have very small support and require per-case inspection in addition to aggregate metrics."
+  ],
+  "production_status": "experimental_only",
+  "provenance_counts": {
+    "constructed": 6,
+    "retained_run": 60
+  },
+  "review_status": "accepted_after_human_review",
+  "source_counts": {
+    "boundary_turns": 19,
+    "parser_resolution_review": 47
+  }
+}

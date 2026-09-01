@@ -1,0 +1,47 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "RESTART",
+    "command_kind": "line",
+    "output": "                        Nine times she waved the fluttering wimple round,\n                        And made a little plot of magic ground.\n                        And in that daisied circle, as men say,\n                        Is Merlin prisoner till the judgement day...\n\n                        -- Matthew Arnold, Tristram and Iseult III (1852)\n\n                                        Welcome to CURSES\n\n                                  [Please press SPACE to begin.]",
+    "turn_id": 7
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "continue",
+    "outcome_status": "completed",
+    "rationale": "RESTART is accepted and advances to a splash screen that requests a key.",
+    "requested_input": "space continuation key"
+  },
+  "fixture_version": 1,
+  "id": "curses-terminal-restart-splash--02",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "down",
+    "output": " House                                                          Final score: 0/550\n (in Meldrew Hall)                                              Turns: 5           June 3rd, 1993\n\nYes, probably just as well to give up looking, and heaven knows there's enough packing to do, what\nwith the rest of the family in uproar. Oh well.\n\n    *** You have missed the point entirely ***\n\nIn that game you scored 0 out of a possible 550, in 5 turns, earning you the rank of hapless\nTourist.\n\nWould you like to RESTART, RESTORE a saved game, give the FULL score for that game or QUIT?\n? ",
+    "turn_id": 6
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 7
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "terminal_state",
+      "terminal_menu",
+      "restart",
+      "splash_continue",
+      "blank_immediate_output"
+    ],
+    "id": "curses-terminal-restart-splash",
+    "turn_count": 4,
+    "turn_index": 1
+  }
+}

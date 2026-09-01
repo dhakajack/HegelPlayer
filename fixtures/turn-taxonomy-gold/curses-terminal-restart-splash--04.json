@@ -1,0 +1,47 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "look",
+    "command_kind": "line",
+    "output": " Attic                                                          Score: 0\n (in Meldrew Hall)                                              Turns: 1           June 3rd, 1993\n\nIt's become a matter of pride now not to give up. That tourist map of Paris must be up here\nsomewhere in all this clutter, even if it has been five years since your last trip. And it's your\nown fault. It looks as if your great-grandfather was the last person to tidy up these lofts...\n\nCURSES\nAn Interactive Diversion\nCopyright (c) 1993/4 by Graham Nelson. New players should type \"help\".\nRelease 12 for Acorn User / Serial number 940604\nCompiled by Inform v1258 / Interpreter 1 Version F\n\nAttic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends\nnorth, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy\nall these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+    "turn_id": 9
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The ordinary LOOK response confirms that normal command mode has resumed.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "curses-terminal-restart-splash--04",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "SPACE",
+    "output": " ",
+    "turn_id": 8
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 9
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "terminal_state",
+      "terminal_menu",
+      "restart",
+      "splash_continue",
+      "blank_immediate_output"
+    ],
+    "id": "curses-terminal-restart-splash",
+    "turn_count": 4,
+    "turn_index": 3
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "yes",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nThat's the spirit, muttonplum.\n\nI can't do this anymore.  Even if I am only imaginary-me instead of actual-me.  I don't know why you\nrefuse even to try to WRITE, but I'm not waiting any longer.\n\n    *** Our relationship is over ***\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+    "turn_id": 34
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "menu",
+    "outcome_status": "terminal",
+    "rationale": "The confirmation is accepted and control returns to the terminal menu.",
+    "requested_input": "terminal-menu choice: undo, restart, restore, or quit"
+  },
+  "fixture_version": 1,
+  "id": "violet-story-styled-confirmation--02",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "QUIT",
+    "output": "                                             violet\n                                            (write!)\n\nWhat?  Don't you love me?  Don't you want this to work out?\n\nEek.  Maybe I don't want to know the answer to that.\n\nPlease, lorikeet?",
+    "turn_id": 33
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "violet-20260831T145445734858Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 34
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "confirmation",
+      "story_styled_prompt",
+      "confirmation_answer"
+    ],
+    "id": "violet-story-styled-confirmation",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

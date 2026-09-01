@@ -1,0 +1,52 @@
+{
+  "fixture_version": 1,
+  "id": "905-001-answer-phone",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 1
+  },
+  "categories": [
+    "object_success",
+    "actor_role"
+  ],
+  "prior_turn": {
+    "turn_id": 0,
+    "command": null,
+    "output": "Using normal formatting.\nLoading /Users/jack03/Documents/Projects/HegelPlayer/games/905.z5.\n Bedroom                                                                 Time:  9:05 am\n\nThe phone rings.\n\nOh, no - how long have you been asleep? Sure, it was a tough night, but... This is bad. This is very\nbad.\n\nThe phone rings.\n\n  -----\n9:05 by Adam Cadre\nv1.11 (2012.0724) / Original release 2000.0103\n  -----\n\nBedroom (in bed)\nThis bedroom is extremely spare, with dirty laundry scattered haphazardly all over the floor.\nCleaner clothing can be found in the dresser. A bathroom lies to the south, while a door to the east\nleads to the living room.\n\nOn the end table are a telephone, a wallet and some keys.\n\nThe phone rings.",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 1,
+    "command": "answer telephone",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:06 am\n\nYou pick up the phone. \"Hadley!\" a shrill voice cries. \"Hadley, haven't you even left yet?? You knew\nthat our presentation was at nine o'clock sharp! First the thing with the printers, now this - there\nwon't even be enough left of you for Bowman to fire once he's done with you. Now get the hell down\nhere!!\"\n\nClick."
+  },
+  "expected": {
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "phone"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [
+      "Hadley"
+    ],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "phone",
+          "pick"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

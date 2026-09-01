@@ -182,6 +182,12 @@ class RunStore:
                 annotation = event.get("data", {}).get("annotation")
                 if isinstance(annotation, dict):
                     annotations[turn_id] = annotation
+            elif event.get("type") in {
+                "candidate_change_verification", "candidate_change_verification_degraded"
+            } and isinstance(turn_id, int):
+                annotation = event.get("data", {}).get("effective_annotation")
+                if isinstance(annotation, dict):
+                    annotations[turn_id] = annotation
             elif event.get("type") == "game_output":
                 outputs.append(event)
         turns = []

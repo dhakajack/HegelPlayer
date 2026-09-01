@@ -1,0 +1,53 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-002-south-blocked",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 2
+  },
+  "categories": [
+    "movement_blocked",
+    "actor_role"
+  ],
+  "prior_turn": {
+    "turn_id": 1,
+    "command": "west",
+    "output": " Outside                                                                              Score: 0\n\nGrunk not allowed in field. That probably OK, because Grunk not think pig tall enough to climb over\nwall.",
+    "annotation_location_label": null
+  },
+  "current_turn": {
+    "turn_id": 2,
+    "command": "south",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get in big trouble if Grunk go back with no pig."
+  },
+  "expected": {
+    "location_label": "Outside",
+    "outcome": "blocked",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [],
+    "required_npcs": [
+      "pig"
+    ],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "required_facts": [
+      {
+        "contains_all": [
+          "trouble",
+          "without",
+          "pig"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

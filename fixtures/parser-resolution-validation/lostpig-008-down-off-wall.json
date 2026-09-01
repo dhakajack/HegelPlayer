@@ -1,0 +1,99 @@
+{
+  "categories": [
+    "posture_success",
+    "actor_role",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "down",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get off wall.\n\nOutside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there,\nand Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm\nback to south.\n\nGrunk hear noise! It come from some place in bushes, but Grunk not sure which way it come from.",
+    "turn_id": 8
+  },
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Outside",
+    "outcome": "success",
+    "required_facts": [
+      {
+        "contains_all": [
+          "noise",
+          "bushes"
+        ]
+      },
+      {
+        "contains_all": [
+          "not",
+          "sure",
+          "way"
+        ]
+      }
+    ],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "grunk",
+          "off",
+          "wall"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Outside",
+    "mentioned_objects": [
+      "moon",
+      "forest",
+      "field",
+      "stone wall",
+      "farm",
+      "bushes"
+    ],
+    "npcs": [
+      "Grunk"
+    ],
+    "observations": [
+      "It is nighttime.",
+      "There is a forest to the east and north.",
+      "There is a big field with a little stone wall to the west.",
+      "There is a farm to the south.",
+      "There is noise coming from the bushes."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "lostpig-008-down-off-wall",
+  "prior_turn": {
+    "annotation_location_label": "Outside",
+    "command": "climb wall",
+    "output": " Outside                                                                              Score: 0\n\nBut Grunk already on wall.",
+    "turn_id": 7
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 8
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "no_effect",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": null,
+    "prior_location_overridden": true,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/lostpig-008-down-off-wall.json"
+  }
+}

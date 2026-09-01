@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Kitchenette",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Kitchenette                                                             Time:  9:13 am\n\nKitchenette\nYou don't really have time to poke around and cook yourself a fabulous breakfast right now. Best to\nkeep your time here limited. The exit is west.\n\nOn the counter are a toaster and a Pop-Tart.",
+    "turn_id": 8
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-008-east-kitchenette",
+  "prior_turn_context": {
+    "location_label": "Living room"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 8
+  }
+}

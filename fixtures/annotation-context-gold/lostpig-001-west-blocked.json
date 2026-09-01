@@ -1,0 +1,75 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-001-west-blocked",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 1
+  },
+  "categories": [
+    "movement_blocked",
+    "actor_role",
+    "relation_fidelity"
+  ],
+  "prior_turn": {
+    "turn_id": 0,
+    "command": null,
+    "output": "Using normal formatting.\nLoading /Users/jack03/Documents/Projects/HegelPlayer/games/LostPig.z8.\n Outside                                                                              Score: 0\n\nPig lost! Boss say that it Grunk fault. Say Grunk forget about closing gate. Maybe boss right. Grunk\nnot remember forgetting, but maybe Grunk just forget. Boss say Grunk go find pig, bring it back. Him\nsay, if Grunk not bring back pig, not bring back Grunk either. Grunk like working at pig farm, so\nnow Grunk need find pig.\n\nLost Pig\nAnd Place Under Ground\nRelease 2 / Serial number 080406 / Inform v6.30 6/11 / ZCODE-1-070917-994E\n(For help, use \"HELP\".)\n\nOutside\nGrunk think that pig probably go this way. It hard to tell at night time, because moon not bright as\nsun. There forest to east and north. It even darker there, and Grunk hear lots of strange animal.\nWest of Grunk, there big field with little stone wall. Farm back to south.",
+    "annotation_location_label": "Outside"
+  },
+  "current_turn": {
+    "turn_id": 1,
+    "command": "west",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nGrunk not allowed in field. That probably OK, because Grunk not think pig tall enough to climb over\nwall."
+  },
+  "expected": {
+    "location_label": "Outside",
+    "outcome": "blocked",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "field",
+      "wall"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [
+      "pig"
+    ],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "required_facts": [
+      {
+        "contains_all": [
+          "grunk",
+          "not",
+          "allowed",
+          "field"
+        ]
+      },
+      {
+        "contains_all": [
+          "pig",
+          "not",
+          "tall",
+          "wall"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "wall",
+          "too",
+          "tall",
+          "grunk"
+        ]
+      }
+    ],
+    "forbidden_context_facts": []
+  }
+}

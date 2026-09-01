@@ -1,0 +1,50 @@
+{
+  "fixture_version": 1,
+  "id": "905-024-take-id-card",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 24
+  },
+  "categories": [
+    "object_success"
+  ],
+  "prior_turn": {
+    "turn_id": 23,
+    "command": "examine id card",
+    "output": " Bedroom                                                                 Time:  9:27 am\n\nThe size and shape of a credit card, this bears a magnetic strip on the back and some identification\non the front:\n\nBRIAN HADLEY\nLOUNGENT TECHNOLOGIES\n215 COLLINS STREET\nLAS MESAS, DO 88701",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 24,
+    "command": "take id card",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:28 am\n\nTaken."
+  },
+  "expected": {
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "id card"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "id",
+          "card",
+          "carried"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

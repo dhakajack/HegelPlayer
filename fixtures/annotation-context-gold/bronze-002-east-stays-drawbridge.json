@@ -1,0 +1,47 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-002-east-stays-drawbridge",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 2
+  },
+  "categories": [
+    "movement_no_effect"
+  ],
+  "prior_turn": {
+    "turn_id": 1,
+    "command": "enter",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\n(the light rain)\nYou are too far from the light rain to do anything but look.",
+    "annotation_location_label": "Drawbridge"
+  },
+  "current_turn": {
+    "turn_id": 2,
+    "command": "east",
+    "command_kind": "line",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nFrom the Drawbridge, you can head inside."
+  },
+  "expected": {
+    "location_label": "Drawbridge",
+    "outcome": "no_effect",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "head",
+          "inside"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

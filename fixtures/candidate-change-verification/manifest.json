@@ -1,0 +1,30 @@
+{
+  "candidate_count": 37,
+  "candidate_provenance_counts": {
+    "actual_prior_location_annotation": 16,
+    "constructed_challenge": 12,
+    "constructed_omitted_change": 1,
+    "production_annotation_without_prior_location": 8
+  },
+  "evidence_contract": "Exact raw output is presented as turn-local numbered lines; supported and uncertain verdicts require current_output_line_ids, while unsupported citations are optional audit metadata.",
+  "fixture_count": 36,
+  "fixture_set_version": 1,
+  "gold_policy": "supported only when current raw output establishes that the claimed transition occurred this turn; otherwise unsupported. Ambiguous source turns are excluded rather than forced into binary gold.",
+  "gold_verdict_counts": {
+    "supported": 23,
+    "unsupported": 14
+  },
+  "invocation_policy": "One verifier call per fixture, only because candidate_changes is nonempty.",
+  "model_calls_per_trial": 36,
+  "production_changed": false,
+  "provenance_note": "Curses and Violet production annotations had hypotheses disabled but lacked prior-turn context. Their non-movement actual candidates retain that provenance; every verifier fixture supplies an audited previous location. Constructed challenges are explicitly labeled.",
+  "selection_policy": "Actual prior-location annotation candidates from the reviewed 30-turn corpus, supplemented by audited Curses/Violet candidates and constructed challenges grounded in retained raw turns.",
+  "source_game_fixture_counts": {
+    "905": 8,
+    "bronze": 6,
+    "curses-r12": 6,
+    "lostpig": 5,
+    "violet": 11
+  },
+  "verifier_contract_version": 2
+}

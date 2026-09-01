@@ -1,0 +1,52 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bathroom",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Bathroom",
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "look around",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:51 am\n\n[!: Noun error. (This could mean a number of things: a noun used in your command may not be present,\nor it may be present but not visible; it may be scenery you can't interact with; you may have\nspecified too many indirect objects; you may have misspelled something; the list goes on.)]",
+    "turn_id": 48
+  },
+  "expected": {
+    "classification": "referent_unresolved",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "905-048-look-around-noun-error",
+  "prior_turn": {
+    "annotation_location_label": "Bathroom",
+    "command": "south",
+    "output": " Bathroom                                                                Time:  9:51 am\n\nBathroom\nThis is a far from luxurious but still quite functional bathroom, with a sink, toilet and shower.\nThe bedroom lies to the north.",
+    "turn_id": 47
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260830T151006825945Z",
+    "source_fixture": "parser-resolution-validation/905-048-look-around-noun-error.json",
+    "turn_id": 48
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

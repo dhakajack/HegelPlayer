@@ -169,6 +169,36 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(1, events.call_count)
             self.assertEqual(snapshot.events[-1]["event_id"], "E00000013")
 
+    def test_report_renders_candidate_change_verification_as_known_event(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            effective = {**ANNOTATION, "apparent_state_changes": ["The drawer opened."]}
+            store.append_event(
+                "candidate_change_verification",
+                {
+                    "status": "verified",
+                    "source_output_sha256": "abc123",
+                    "candidates": [
+                        {"candidate_id": "C1", "claim": "The drawer opened."},
+                        {"candidate_id": "C2", "claim": "The key is carried."},
+                    ],
+                    "verdicts": [
+                        {"candidate_id": "C1", "verdict": "supported", "current_output_line_ids": ["L1"]},
+                        {"candidate_id": "C2", "verdict": "unsupported", "current_output_line_ids": []},
+                    ],
+                    "supported_state_changes": ["The drawer opened."],
+                    "effective_annotation": effective,
+                },
+                turn_id=1,
+            )
+
+            report = render_mechanics_report(capture_run_snapshot(store))
+
+            self.assertIn("1 supported, 1 unsupported, 0 uncertain", report)
+            self.assertIn("Verification verdicts and line citations", report)
+            self.assertIn("Supported changes exposed downstream", report)
+            self.assertNotIn("Unknown event type", report)
+
     def test_report_renders_offline_hypothesis_quality_signals(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))

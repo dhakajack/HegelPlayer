@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Shelf Room.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "southeast",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nShelf Room\nThere lots of shelfs in this room. Them on every wall. This room probably have lots and lots of\nthing in it before. But shelfs all empty now. Grunk not see any thing there at all. Maybe Grunk see\nmore if Grunk have torch that on fire. But probably not, because lots of light come from northwest\ndoorway. There doorway to west too.\n\nThere stone chest at back of room.\n\nLong green pole lean against wall next to doorway.",
+    "turn_id": 37
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "lostpig-037-southeast-shelf-room",
+  "prior_turn_context": {
+    "location_label": "Fountain Room"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 37
+  }
+}

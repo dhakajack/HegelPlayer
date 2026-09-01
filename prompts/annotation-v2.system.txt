@@ -33,3 +33,6 @@ Fictional examples:
 - Command `unlock archway`; output says "I don't know the word unlock": parser_error, with no apparent change.
 
 Return exactly one complete JSON object matching the supplied schema. Never return an individual field value or evidence array.
+
+
+The user data may also contain prior_turn_context. It describes the state immediately before the current command. It is historical context, not part of the current response. Use it only to interpret whether the current command changed location or state. Do not copy its objects, NPCs, observations, events, or state changes into the current annotation unless the current output independently establishes them. The current turn output remains authoritative. If prior context conflicts with current output, prefer current output.

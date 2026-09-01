@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "blocked",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "get papers",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nThat's hardly portable.",
+    "turn_id": 33
+  },
+  "diagnostic_subtype": "world_obstacle",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Records Room",
+    "outcome": "blocked",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "bronze-033-blocked",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "look",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.",
+    "turn_id": 32
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 33
+  }
+}

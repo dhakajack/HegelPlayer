@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The desk drawer is now open.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "open desk drawer",
+    "command_kind": "line",
+    "output": "                                             violet\n\nYou open the drawer and there's a shiny little key and your notebook.\n\nAlthough you write on your computer, you still like to keep a pen and notebook handy because it\nsometimes helps to work out more complicated sentences in longhand before typing them in.  You've\nseveral pens in your bag.\n\nHey, budgie: where's your bag?",
+    "turn_id": 10
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly opens the drawer.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-010-drawer-open",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 10
+  }
+}

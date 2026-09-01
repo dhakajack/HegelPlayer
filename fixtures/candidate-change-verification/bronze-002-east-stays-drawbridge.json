@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Drawbridge.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "east",
+    "command_kind": "line",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nFrom the Drawbridge, you can head inside.",
+    "turn_id": 2
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "bronze-002-east-stays-drawbridge",
+  "prior_turn_context": {
+    "location_label": "Drawbridge"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 2
+  }
+}

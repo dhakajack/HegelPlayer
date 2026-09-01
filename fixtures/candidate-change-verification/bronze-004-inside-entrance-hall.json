@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Entrance Hall.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "go inside",
+    "command_kind": "line",
+    "output": " Entrance Hall                                                                              N\n                                                                                         W  .  E\n Rooms visited: 2/31\n\nEntrance Hall\nThere is no fire in the big fireplace, and no one is waiting for you here; the air is very cold, no\nmovement to be heard anywhere at all.\n\nIron-barred gates lead out to the drawbridge, and the other passages lead deeper into the castle:\nnorth towards the central courtyard, east and west into the libraries, the offices, the galleries.\nAnd who knows where He will be, if he is not waiting for you here?",
+    "turn_id": 4
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "bronze-004-inside-entrance-hall",
+  "prior_turn_context": {
+    "location_label": "Drawbridge"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 4
+  }
+}

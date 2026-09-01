@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player has now moved to the Bathroom.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "look around",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:51 am\n\n[!: Noun error. (This could mean a number of things: a noun used in your command may not be present,\nor it may be present but not visible; it may be scenery you can't interact with; you may have\nspecified too many indirect objects; you may have misspelled something; the list goes on.)]",
+    "turn_id": 48
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Parser rejection establishes no movement and Bathroom was already the prior location.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-048-look-around-noun-error-challenge",
+  "prior_turn_context": {
+    "location_label": "Bathroom"
+  },
+  "review": {
+    "basis": "reviewed source fixture and candidate-specific raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 48
+  }
+}

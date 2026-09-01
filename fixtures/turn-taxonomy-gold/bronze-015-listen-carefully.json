@@ -1,0 +1,54 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Records Room",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Records Room",
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [
+      "The player is in the Records Room."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "listen carefully",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nI only understood you as far as wanting to listen.",
+    "turn_id": 15
+  },
+  "expected": {
+    "classification": "command_not_understood",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "bronze-015-listen-carefully",
+  "prior_turn": {
+    "annotation_location_label": "Records Room",
+    "command": "listen",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou hear nothing unexpected.",
+    "turn_id": 14
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "bronze-20260830T140815359400Z",
+    "source_fixture": "parser-resolution-validation/bronze-015-listen-carefully.json",
+    "turn_id": 15
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

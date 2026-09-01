@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "parser_error",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "search room",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nThat not word that Grunk need for story.",
+    "turn_id": 40
+  },
+  "diagnostic_subtype": "whole_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Shelf Room",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-040-parser-error",
+  "prior_turn": {
+    "annotation_location_label": "Shelf Room",
+    "command": "open stone chest",
+    "output": " Shelf Room                                                                           Score: 1\n\n(Grunk unlock chest first)\nGrunk not have any key.",
+    "turn_id": 39
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 40
+  }
+}

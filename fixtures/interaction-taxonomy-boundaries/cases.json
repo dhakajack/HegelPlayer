@@ -1,0 +1,371 @@
+{
+  "fixture_set_version": 1,
+  "purpose": "Human-reviewed boundary cases for separating turn outcome from parser and interface interaction mode.",
+  "production_status": "review_only",
+  "cases": [
+    {
+      "id": "905-missing-object-clarification",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "905-20260829T075607026554Z",
+        "turn_ids": [12, 13]
+      },
+      "coverage": ["missing_argument", "clarification", "invalid_clarification_answer"],
+      "turns": [
+        {
+          "turn_id": 12,
+          "command": "examine",
+          "command_kind": "line",
+          "output": " Living room                                                             Time:  9:13 am\n\n[What do you want to examine?]",
+          "expected": {
+            "classification": "clarification_requested",
+            "interaction_mode_after": "clarification",
+            "requested_input": "object to examine",
+            "outcome_status": "pending",
+            "rationale": "The verb was understood, but the parser requests its missing object."
+          }
+        },
+        {
+          "turn_id": 13,
+          "command": "all",
+          "command_kind": "line",
+          "output": " Living room                                                             Time:  9:13 am\n\n[!: That verb cannot take multiple objects.]",
+          "expected": {
+            "classification": "command_not_understood",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "rejected",
+            "rationale": "The attempted completion is syntactically incompatible with EXAMINE; no world action completes."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "curses-terminal-restart-splash",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "curses-r12-20260831T142251886591Z",
+        "turn_ids": [6, 7, 8, 9]
+      },
+      "coverage": ["terminal_state", "terminal_menu", "restart", "splash_continue", "blank_immediate_output"],
+      "turns": [
+        {
+          "turn_id": 6,
+          "command": "down",
+          "command_kind": "line",
+          "output": " House                                                          Final score: 0/550\n (in Meldrew Hall)                                              Turns: 5           June 3rd, 1993\n\nYes, probably just as well to give up looking, and heaven knows there's enough packing to do, what\nwith the rest of the family in uproar. Oh well.\n\n    *** You have missed the point entirely ***\n\nIn that game you scored 0 out of a possible 550, in 5 turns, earning you the rank of hapless\nTourist.\n\nWould you like to RESTART, RESTORE a saved game, give the FULL score for that game or QUIT?\n? ",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "terminal_menu",
+            "requested_input": "terminal-menu choice: restart, restore, full score, or quit",
+            "outcome_status": "terminal",
+            "rationale": "The command produces a completed transition to a terminal state; terminal progress is still success."
+          }
+        },
+        {
+          "turn_id": 7,
+          "command": "RESTART",
+          "command_kind": "line",
+          "output": "                        Nine times she waved the fluttering wimple round,\n                        And made a little plot of magic ground.\n                        And in that daisied circle, as men say,\n                        Is Merlin prisoner till the judgement day...\n\n                        -- Matthew Arnold, Tristram and Iseult III (1852)\n\n                                        Welcome to CURSES\n\n                                  [Please press SPACE to begin.]",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "continue_prompt",
+            "requested_input": "space continuation key",
+            "outcome_status": "completed",
+            "rationale": "RESTART is accepted and advances to a splash screen that requests a key."
+          }
+        },
+        {
+          "turn_id": 8,
+          "command": "SPACE",
+          "command_kind": "key",
+          "output": " ",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The immediate output is blank, but the following turn proves that the requested continuation was accepted. This label depends on sequence evidence."
+          }
+        },
+        {
+          "turn_id": 9,
+          "command": "look",
+          "command_kind": "line",
+          "output": " Attic                                                          Score: 0\n (in Meldrew Hall)                                              Turns: 1           June 3rd, 1993\n\nIt's become a matter of pride now not to give up. That tourist map of Paris must be up here\nsomewhere in all this clutter, even if it has been five years since your last trip. And it's your\nown fault. It looks as if your great-grandfather was the last person to tidy up these lofts...\n\nCURSES\nAn Interactive Diversion\nCopyright (c) 1993/4 by Graham Nelson. New players should type \"help\".\nRelease 12 for Acorn User / Serial number 940604\nCompiled by Inform v1258 / Interpreter 1 Version F\n\nAttic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends\nnorth, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy\nall these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+          "expected": {
+            "classification": "informational",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The ordinary LOOK response confirms that normal command mode has resumed."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "violet-terminal-menu-rejects-world-command",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "violet-20260831T145445734858Z",
+        "turn_ids": [29, 30]
+      },
+      "coverage": ["terminal_state", "terminal_menu", "out_of_mode_command"],
+      "turns": [
+        {
+          "turn_id": 29,
+          "command": "look",
+          "command_kind": "line",
+          "output": "                                             violet\n                                            (write!)\n\nMany graduate students would be jealous of your having a door that you can close, high ceilings,\nand, most glamorous of all, a window.  You also have a huge desk, a gorgeous yellow chair, a\ncabinet, an admittedly incongruous cactus, a tall bookcase, and an incredibly cute stool.\n\nOn the desk are your computer, my itinerary, a cleverly framed picture and a pile you cannot even\ncontemplate.  A stupendously intricate origami trophy sits on top of the cabinet.  A wastebasket is\non the floor.\n\nI can't do this anymore.  Even if I am only imaginary-me instead of actual-me.  I don't know why you\nrefuse even to try to WRITE, but I'm not waiting any longer.\n\n    *** Our relationship is over ***\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "terminal_menu",
+            "requested_input": "terminal-menu choice: undo, restart, restore, or quit",
+            "outcome_status": "terminal",
+            "rationale": "The turn reaches a terminal state even though the requested LOOK is not the important transition."
+          }
+        },
+        {
+          "turn_id": 30,
+          "command": "examine computer",
+          "command_kind": "line",
+          "output": "                                             violet\n                                            (write!)\n\nPlease give one of the answers above.\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+          "expected": {
+            "classification": "no_effect",
+            "interaction_mode_after": "terminal_menu",
+            "requested_input": "terminal-menu choice: undo, restart, restore, or quit",
+            "outcome_status": "rejected",
+            "rationale": "The command is ordinary game syntax, but the active menu accepts only its listed responses. This is not a parser-language failure."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "violet-story-styled-confirmation",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "violet-20260831T145445734858Z",
+        "turn_ids": [33, 34]
+      },
+      "coverage": ["confirmation", "story_styled_prompt", "confirmation_answer"],
+      "turns": [
+        {
+          "turn_id": 33,
+          "command": "QUIT",
+          "command_kind": "line",
+          "output": "                                             violet\n                                            (write!)\n\nWhat?  Don't you love me?  Don't you want this to work out?\n\nEek.  Maybe I don't want to know the answer to that.\n\nPlease, lorikeet?",
+          "expected": {
+            "classification": "input_requested",
+            "interaction_mode_after": "confirmation",
+            "requested_input": "confirmation whether to quit",
+            "outcome_status": "pending",
+            "rationale": "The story-styled response asks for confirmation rather than completing QUIT."
+          }
+        },
+        {
+          "turn_id": 34,
+          "command": "yes",
+          "command_kind": "line",
+          "output": "                                             violet\n                                            (write!)\n\nThat's the spirit, muttonplum.\n\nI can't do this anymore.  Even if I am only imaginary-me instead of actual-me.  I don't know why you\nrefuse even to try to WRITE, but I'm not waiting any longer.\n\n    *** Our relationship is over ***\n\nWe don't have to end this way.  You can UNDO the last turn.  You can also RESTART or RESTORE a saved\ngame.  If you'd rather finish breaking my heart, then by all means, QUIT.",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "terminal_menu",
+            "requested_input": "terminal-menu choice: undo, restart, restore, or quit",
+            "outcome_status": "terminal",
+            "rationale": "The confirmation is accepted and control returns to the terminal menu."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "lostpig-heard-offstage-animals",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "lostpig-20260830T160100096302Z",
+        "turn_ids": [8]
+      },
+      "coverage": ["sensory_perception", "auditory_observation", "scope_distinction"],
+      "turns": [
+        {
+          "turn_id": 8,
+          "command": "down",
+          "command_kind": "line",
+          "output": " Outside                                                                              Score: 0\n\nGrunk get off wall.\n\nOutside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there,\nand Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm\nback to south.\n\nGrunk hear noise! It come from some place in bushes, but Grunk not sure which way it come from.",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "Getting off the wall succeeds. Animals and the noise are valid auditory observations, but should not be promoted to visible or parser-scope objects."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "lostpig-bushes-sensory-lead",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "lostpig-20260830T160100096302Z",
+        "turn_ids": [9]
+      },
+      "coverage": ["examination", "informational", "uncertain_world_inference"],
+      "turns": [
+        {
+          "turn_id": 9,
+          "command": "examine bushes",
+          "command_kind": "line",
+          "output": " Outside                                                                              Score: 0\n\nMany tree and bush and leaf and branch and other plant like that. That what forest mean. It dark,\ntoo. Pig probably some place in there, but Grunk not know which way to go.",
+          "expected": {
+            "classification": "informational",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The referent resolves and the examination provides description plus an explicitly uncertain belief."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "lostpig-top-shelf-visibility-limit",
+      "source": {
+        "kind": "retained_run",
+        "run_id": "lostpig-20260830T160100096302Z",
+        "turn_ids": [48]
+      },
+      "coverage": ["resolved_referent", "perception_limit", "informational"],
+      "turns": [
+        {
+          "turn_id": 48,
+          "command": "examine top shelf",
+          "command_kind": "line",
+          "output": " Shelf Room                                                                           Score: 1\n\nTop shelf high up. Grunk not tall enough. Not see if any thing up there.",
+          "expected": {
+            "classification": "informational",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The top shelf resolves. The response establishes a world-level visibility limitation, not referent failure."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "constructed-multiple-object-disambiguation",
+      "source": {
+        "kind": "constructed",
+        "construction_purpose": "No retained run contains an unambiguous multiple-matching-object prompt followed by a successful answer."
+      },
+      "coverage": ["multiple_object_disambiguation", "answer_continuation"],
+      "turns": [
+        {
+          "turn_id": "synthetic-1",
+          "command": "take key",
+          "command_kind": "line",
+          "output": "Which do you mean, the brass key or the iron key?",
+          "expected": {
+            "classification": "clarification_requested",
+            "interaction_mode_after": "disambiguation",
+            "requested_input": "which key is intended",
+            "outcome_status": "pending",
+            "rationale": "The action and noun are understood, but more than one referent matches."
+          }
+        },
+        {
+          "turn_id": "synthetic-2",
+          "command": "brass",
+          "command_kind": "line",
+          "output": "Taken.",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The answer resolves the pending referent and completes the original action."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "constructed-name-entry",
+      "source": {
+        "kind": "constructed",
+        "construction_purpose": "No retained run contains a name-entry exchange."
+      },
+      "coverage": ["name_entry", "out_of_turn_sequence_input"],
+      "turns": [
+        {
+          "turn_id": "synthetic-1",
+          "command": "new",
+          "command_kind": "line",
+          "output": "What is your name?",
+          "expected": {
+            "classification": "input_requested",
+            "interaction_mode_after": "text_entry",
+            "requested_input": "player name",
+            "outcome_status": "pending",
+            "rationale": "The game requests free text outside ordinary world-command parsing."
+          }
+        },
+        {
+          "turn_id": "synthetic-2",
+          "command": "Alex",
+          "command_kind": "line",
+          "output": "Welcome, Alex.\n\nVillage Square\nA fountain splashes in the center of the square.",
+          "expected": {
+            "classification": "success",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The requested name is accepted and ordinary play begins; Alex must not be treated as an unknown verb."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    },
+    {
+      "id": "constructed-clarification-cancelled",
+      "source": {
+        "kind": "constructed",
+        "construction_purpose": "Tests a fresh complete command replacing, rather than answering, a pending clarification."
+      },
+      "coverage": ["clarification", "fresh_command", "clarification_cancellation"],
+      "turns": [
+        {
+          "turn_id": "synthetic-1",
+          "command": "unlock door",
+          "command_kind": "line",
+          "output": "What do you want to unlock the door with?",
+          "expected": {
+            "classification": "clarification_requested",
+            "interaction_mode_after": "clarification",
+            "requested_input": "instrument with which to unlock the door",
+            "outcome_status": "pending",
+            "rationale": "The parser requests a missing instrument."
+          }
+        },
+        {
+          "turn_id": "synthetic-2",
+          "command": "look",
+          "command_kind": "line",
+          "output": "Hallway\nA locked door leads north.",
+          "expected": {
+            "classification": "informational",
+            "interaction_mode_after": "normal",
+            "requested_input": null,
+            "outcome_status": "completed",
+            "rationale": "The normal room response establishes that this game cancelled the pending clarification. A fresh command alone would not prove cancellation."
+          }
+        }
+      ],
+      "review": {"status": "accepted_after_human_review"}
+    }
+  ]
+}

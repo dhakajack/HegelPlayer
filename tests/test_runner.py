@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
-from hegelplayer.config import AppConfig, GenerationConfig, ModelConfig, RunConfig
+from hegelplayer.config import AppConfig, FeatureConfig, GenerationConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
@@ -203,6 +203,9 @@ class RunnerTests(unittest.TestCase):
     def _config(self):
         return AppConfig(run=RunConfig(max_turns=5, human_checkpoint=False), model=ModelConfig(model_id="test", managed=False))
 
+    def _hypothesis_config(self):
+        return replace(self._config(), features=FeatureConfig(hypotheses=True))
+
     def test_end_to_end_fake_run_retains_transcript_events_and_no_reflection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -241,7 +244,7 @@ class RunnerTests(unittest.TestCase):
             store = make_store(root / "runs")
             roles = HypothesisRoles()
             runner = GameRunner(
-                config=self._config(), store=store, session=FakeSession(), roles=roles,
+                config=self._hypothesis_config(), store=store, session=FakeSession(), roles=roles,
                 checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
             )
             self.assertEqual("terminal", runner.run(story))
@@ -268,7 +271,7 @@ class RunnerTests(unittest.TestCase):
             story.write_text("fixture", encoding="utf-8")
             store = make_store(root / "runs")
             runner = GameRunner(
-                config=self._config(), store=store, session=FakeSession(),
+                config=self._hypothesis_config(), store=store, session=FakeSession(),
                 roles=HypothesisRoles(degrade=True), checkpoint=ConsoleCheckpoint(False),
                 runtime=None, output_function=lambda value: None,
             )
@@ -435,7 +438,7 @@ class RunnerTests(unittest.TestCase):
                 extra_body={"chat_template_kwargs": {"enable_thinking": False}}
             )
             config = replace(
-                self._config(),
+                self._hypothesis_config(),
                 model=replace(
                     self._config().model,
                     annotation=no_think,
@@ -526,10 +529,32 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("v2", annotation["version"])
                 self.assertEqual("annotation-v2.system.txt", annotation["filename"])
                 self.assertEqual(
+                    "c7e2c179f861ff928e5d20d443c32e44a4140d5062447d958c6c5582c512154e",
+                    annotation["sha256"],
+                )
+                self.assertEqual(
                     ["turn_annotation_no_hypotheses_v1"],
                     [schema["name"] for schema in annotation["schemas"]],
                 )
                 self.assertNotIn("hypothesis-maintenance", manifest["prompts"])
+                self.assertFalse(manifest["features"]["hypotheses"])
+                self.assertTrue(manifest["features"]["candidate_change_verification"])
+                verifier = manifest["prompts"]["candidate-change-verifier"]
+                self.assertEqual("v1", verifier["version"])
+                self.assertEqual("candidate-change-verifier-v1.system.txt", verifier["filename"])
+                self.assertEqual(
+                    ["candidate_change_verification_v2"],
+                    [schema["name"] for schema in verifier["schemas"]],
+                )
+                self.assertEqual(
+                    "3f51f8e55eed92c6c957d26f8d49234feff10f773a2c3529dfcd357aaac8ea1c",
+                    verifier["sha256"],
+                )
+                verifier_snapshot = store.directory / verifier["snapshot"]
+                self.assertEqual(
+                    (prompts / "candidate-change-verifier-v1.system.txt").read_text(encoding="utf-8"),
+                    verifier_snapshot.read_text(encoding="utf-8"),
+                )
                 snapshot = store.directory / annotation["snapshot"]
                 self.assertEqual(
                     (prompts / "annotation-v2.system.txt").read_text(encoding="utf-8"),

@@ -1,0 +1,40 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-015-listen-carefully",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 15
+  },
+  "categories": [
+    "parser_error"
+  ],
+  "prior_turn": {
+    "turn_id": 14,
+    "command": "listen",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nYou hear nothing unexpected.",
+    "annotation_location_label": "Records Room"
+  },
+  "current_turn": {
+    "turn_id": 15,
+    "command": "listen carefully",
+    "command_kind": "line",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nI only understood you as far as wanting to listen."
+  },
+  "expected": {
+    "location_label": "Records Room",
+    "outcome": "parser_error",
+    "interaction_mode": "normal",
+    "required_objects": [],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

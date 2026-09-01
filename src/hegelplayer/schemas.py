@@ -263,6 +263,49 @@ HYPOTHESIS_FREE_ANNOTATION_SCHEMA = strict_schema(
     ),
 )
 
+CANDIDATE_CHANGE_VERIFICATION_SCHEMA = strict_schema(
+    "candidate_change_verification_v2",
+    _strict_object(
+        {
+            "schema_version": {"type": "string", "const": "candidate-change-verification-v2"},
+            "verdicts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": _strict_object(
+                    {
+                        "candidate_id": {"type": "string", "pattern": "^C[1-3]$"},
+                        "verdict": {
+                            "type": "string",
+                            "enum": ["supported", "unsupported", "uncertain"],
+                        },
+                        "reason_code": {
+                            "type": "string",
+                            "enum": [
+                                "explicit_change", "movement_transition", "preexisting_or_unchanged",
+                                "blocked_or_uncompleted", "description_or_action_only", "absent_support",
+                                "contradictory_evidence", "uncertain_evidence",
+                            ],
+                        },
+                        "current_output_line_ids": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "uniqueItems": True,
+                            "items": {"type": "string", "pattern": "^L[1-9][0-9]*$"},
+                        },
+                        "uses_prior_location_comparison": {"type": "boolean"},
+                    },
+                    [
+                        "candidate_id", "verdict", "reason_code", "current_output_line_ids",
+                        "uses_prior_location_comparison",
+                    ],
+                ),
+            },
+        },
+        ["schema_version", "verdicts"],
+    ),
+)
+
 DECISION_SCHEMA = strict_schema("decision_v1", DECISION_OBJECT)
 CRITIQUE_SCHEMA = strict_schema("critique_v1", CRITIQUE_OBJECT)
 REVISION_SCHEMA = strict_schema(
@@ -320,6 +363,7 @@ REPLACEMENT_DECISION_SCHEMA = strict_schema(
 
 _ROLE_SCHEMAS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
     "annotation": (ANNOTATION_SCHEMA,),
+    "candidate-change-verifier": (CANDIDATE_CHANGE_VERIFICATION_SCHEMA,),
     "hypothesis-maintenance": (HYPOTHESIS_MAINTENANCE_SCHEMA,),
     "repeat-adjudicator": (REPEAT_ADJUDICATION_SCHEMA,),
     "one-shot": (DECISION_SCHEMA,),
@@ -362,6 +406,8 @@ def validate(
         _validate_repeat_adjudication_semantics(value, context)
     elif name in {"turn_annotation_v1", "turn_annotation_no_hypotheses_v1"}:
         _validate_annotation_semantics(value, context)
+    elif name == "candidate_change_verification_v2":
+        _validate_candidate_change_verification(value, context)
     elif name == "hypothesis_maintenance_v1":
         _validate_hypothesis_operations(value["operations"], "$", known_ids, context)
         supplied_ids = _supplied_turn_ids(context)
@@ -436,6 +482,56 @@ def _validate_annotation_semantics(
         identifier = str(item.get("hypothesis_id") or "")
         if known_ids is not None and identifier not in known_ids:
             raise SchemaError(f"$.hypothesis_relevance[{index}] references an unsupplied hypothesis_id")
+
+
+def _validate_candidate_change_verification(
+    response: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+) -> None:
+    if context is None:
+        raise SchemaError("candidate-change verification requires supplied context")
+    candidates = context.get("candidate_changes")
+    current = context.get("current_turn")
+    if not isinstance(candidates, list) or not isinstance(current, Mapping):
+        raise SchemaError("candidate-change verification input is incomplete")
+    expected_ids = [item.get("candidate_id") for item in candidates if isinstance(item, Mapping)]
+    verdicts = response.get("verdicts")
+    if not isinstance(verdicts, list):
+        raise SchemaError("$.verdicts must be an array")
+    actual_ids = [item.get("candidate_id") for item in verdicts if isinstance(item, Mapping)]
+    if actual_ids != expected_ids:
+        raise SchemaError(f"$.verdicts candidate IDs/order {actual_ids} do not match {expected_ids}")
+    output_lines = current.get("output_lines")
+    valid_line_ids = {
+        item.get("line_id")
+        for item in output_lines if isinstance(item, Mapping) and isinstance(item.get("line_id"), str)
+    } if isinstance(output_lines, list) else set()
+    for index, verdict in enumerate(verdicts):
+        label = verdict.get("verdict")
+        reason = verdict.get("reason_code")
+        line_ids = verdict.get("current_output_line_ids")
+        uses_prior = verdict.get("uses_prior_location_comparison")
+        path = f"$.verdicts[{index}]"
+        if label == "supported" and reason not in {"explicit_change", "movement_transition"}:
+            raise SchemaError(f"{path} supported verdict requires a supported reason_code")
+        if label == "unsupported" and reason not in {
+            "preexisting_or_unchanged", "blocked_or_uncompleted", "description_or_action_only",
+            "absent_support", "contradictory_evidence",
+        }:
+            raise SchemaError(f"{path} unsupported verdict requires an unsupported reason_code")
+        if label == "uncertain" and reason != "uncertain_evidence":
+            raise SchemaError(f"{path} uncertain verdict requires uncertain_evidence")
+        if not isinstance(line_ids, list):
+            raise SchemaError(f"{path}.current_output_line_ids must be an array")
+        unknown = [line_id for line_id in line_ids if line_id not in valid_line_ids]
+        if unknown:
+            raise SchemaError(f"{path} references unknown current-output lines: {unknown}")
+        if not line_ids and label != "unsupported":
+            raise SchemaError(f"{path} supported and uncertain verdicts require current-output lines")
+        if reason == "movement_transition" and uses_prior is not True:
+            raise SchemaError(f"{path} movement_transition requires prior-location comparison")
+        if reason == "explicit_change" and uses_prior is not False:
+            raise SchemaError(f"{path} explicit_change must not claim prior-location comparison")
 
 
 def _validate_repeat_adjudication_semantics(

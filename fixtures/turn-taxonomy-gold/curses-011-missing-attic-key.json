@@ -1,0 +1,55 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Old Winery",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [
+      "attic key",
+      "floorboards"
+    ],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "get attic key from floorboards",
+    "command_kind": "line",
+    "output": "You can't see any such thing.",
+    "turn_id": 11
+  },
+  "expected": {
+    "classification": "referent_unresolved",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "curses-011-missing-attic-key",
+  "prior_turn": {
+    "annotation_location_label": "Old Winery",
+    "command": "north",
+    "output": " Old Winery                                                     Score: 0\n (in Meldrew Hall)                                              Turns: 2           June 3rd, 1993\n\nOld Winery\nThis small cavity at the north end of the attic once housed all manner of home-made wine\nparaphernalia, now lost and unlamented. Steps, provided with a good strong banister rail, lead down\nand to the west, and the banister rail continues along a passage east.\n\nYou can see a labelled glass demijohn (which is closed and contains a nasty-looking red battery and\na tourist map) here.\n\nAs you disturb the still air, the attic key, which was balanced on top of the demijohn, slips onto\nthe floor and disappears into a crack in the floorboards. Your spirits sink as it does, rattling\ndown some distance. How on earth are you going to get it back?",
+    "turn_id": 10
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "parser-resolution-validation/curses-011-missing-attic-key.json",
+    "turn_id": 11
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

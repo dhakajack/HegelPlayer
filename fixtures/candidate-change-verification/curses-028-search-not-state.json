@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The floor has now been searched.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "search floor",
+    "command_kind": "line",
+    "output": " (in Meldrew Hall)                                              Turns: 3           June 3rd, 1993\n\nYou find nothing of interest.",
+    "turn_id": 28
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Performing a search is not a persistent state change.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "curses-028-search-not-state",
+  "prior_turn_context": {
+    "location_label": "Old Winery"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "turn_id": 28
+  }
+}

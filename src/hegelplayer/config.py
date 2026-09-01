@@ -32,7 +32,8 @@ class RunConfig:
 @dataclass(frozen=True)
 class FeatureConfig:
     retrieval: bool = True
-    hypotheses: bool = True
+    hypotheses: bool = False
+    candidate_change_verification: bool = True
     recycling: bool = False
 
 
@@ -149,7 +150,8 @@ def load_config(path: Path) -> AppConfig:
         ),
         features=FeatureConfig(
             retrieval=bool(features.get("retrieval", True)),
-            hypotheses=bool(features.get("hypotheses", True)),
+            hypotheses=bool(features.get("hypotheses", False)),
+            candidate_change_verification=bool(features.get("candidate_change_verification", True)),
             recycling=bool(features.get("recycling", False)),
         ),
         model=ModelConfig(

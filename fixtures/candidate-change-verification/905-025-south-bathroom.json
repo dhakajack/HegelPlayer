@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now in the Bathroom.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "south",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:29 am\n\nBathroom\nThis is a far from luxurious but still quite functional bathroom, with a sink, toilet and shower.\nThe bedroom lies to the north.",
+    "turn_id": 25
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "905-025-south-bathroom",
+  "prior_turn_context": {
+    "location_label": "Bedroom"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 25
+  }
+}

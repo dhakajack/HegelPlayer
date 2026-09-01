@@ -1,0 +1,51 @@
+{
+  "fixture_version": 1,
+  "id": "905-025-south-bathroom",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 25
+  },
+  "categories": [
+    "movement_success"
+  ],
+  "prior_turn": {
+    "turn_id": 24,
+    "command": "take id card",
+    "output": " Bedroom                                                                 Time:  9:28 am\n\nTaken.",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 25,
+    "command": "south",
+    "command_kind": "line",
+    "output": " Bathroom                                                                Time:  9:29 am\n\nBathroom\nThis is a far from luxurious but still quite functional bathroom, with a sink, toilet and shower.\nThe bedroom lies to the north."
+  },
+  "expected": {
+    "location_label": "Bathroom",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "sink",
+      "toilet",
+      "shower"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "bathroom"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

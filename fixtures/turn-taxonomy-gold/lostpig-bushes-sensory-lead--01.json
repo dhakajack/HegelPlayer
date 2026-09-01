@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "examine bushes",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nMany tree and bush and leaf and branch and other plant like that. That what forest mean. It dark,\ntoo. Pig probably some place in there, but Grunk not know which way to go.",
+    "turn_id": 9
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The referent resolves and the examination provides description plus an explicitly uncertain belief.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "lostpig-bushes-sensory-lead--01",
+  "prior_turn": {
+    "annotation_location_label": "Outside",
+    "command": "down",
+    "output": " Outside                                                                              Score: 0\n\nGrunk get off wall.\n\nOutside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there,\nand Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm\nback to south.\n\nGrunk hear noise! It come from some place in bushes, but Grunk not sure which way it come from.",
+    "turn_id": 8
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "lostpig-20260830T160100096302Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 9
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "examination",
+      "informational",
+      "uncertain_world_inference"
+    ],
+    "id": "lostpig-bushes-sensory-lead",
+    "turn_count": 1,
+    "turn_index": 0
+  }
+}

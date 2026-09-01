@@ -1,0 +1,50 @@
+{
+  "fixture_version": 1,
+  "id": "905-007-east-living-room",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "905-20260830T151006825945Z",
+    "turn_id": 7
+  },
+  "categories": [
+    "movement_success"
+  ],
+  "prior_turn": {
+    "turn_id": 6,
+    "command": "take keys",
+    "output": " Bedroom                                                                 Time:  9:11 am\n\nTaken.",
+    "annotation_location_label": "Bedroom"
+  },
+  "current_turn": {
+    "turn_id": 7,
+    "command": "east",
+    "command_kind": "line",
+    "output": " Living room                                                             Time:  9:12 am\n\nLiving room\nThe furniture isn't as carefully arranged as one might like, and it's a bit lacking in the luxuries\nthat might make this a more pleasant place to spend an evening - no stereo, no TV, no DVD, none of\nthat - but this living room is still nicer than most of those in this neighborhood. A kitchenette\nlies to the east, the bedroom to the west and the front door to the south."
+  },
+  "expected": {
+    "location_label": "Living room",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "furniture"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "living",
+          "room"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

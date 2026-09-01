@@ -111,6 +111,50 @@ class InterpreterTests(unittest.TestCase):
     def test_overlap_delta_handles_trimmed_scrollback(self) -> None:
         self.assertEqual("four", TmuxDfrotzSession._overlap_delta("one\ntwo\nthree", "threefour"))
 
+    def test_startup_sends_one_space_after_ten_seconds_and_waits_for_prompt(self) -> None:
+        session = TmuxDfrotzSession(InterpreterConfig(), "game-session", FakeRunner([]))
+        opening = "A quotation.\n[Press something to continue.]"
+        ready = opening + "\nThe Attic\nA cramped room.\n>"
+        with (
+            patch.object(session, "_capture", side_effect=[opening, ready]),
+            patch.object(session, "_session_exists", return_value=True),
+            patch.object(session, "_pane_dead", return_value=False),
+            patch.object(session, "_run", return_value=completed()) as run,
+            patch("hegelplayer.interpreter.time.monotonic", side_effect=[0.0, 0.0, 10.0, 10.1]),
+            patch("hegelplayer.interpreter.time.sleep"),
+        ):
+            result = session._read_new(allow_quiet=False, allow_startup_space=True)
+
+        run.assert_called_once_with(
+            ["tmux", "send-keys", "-t", "game-session", "Space", "Enter"],
+            "dismiss possible interpreter startup screen",
+        )
+        self.assertEqual("prompt", result.ready_reason)
+        self.assertIn("A quotation.", result.text)
+        self.assertIn("The Attic", result.text)
+
+    def test_startup_reports_failed_space_fallback_without_sending_it_twice(self) -> None:
+        session = TmuxDfrotzSession(
+            InterpreterConfig(prompt_timeout_seconds=10.1),
+            "game-session",
+            FakeRunner([]),
+        )
+        with (
+            patch.object(session, "_capture", side_effect=["Splash", "Splash"]),
+            patch.object(session, "_session_exists", return_value=True),
+            patch.object(session, "_pane_dead", return_value=False),
+            patch.object(session, "_run", return_value=completed()) as run,
+            patch("hegelplayer.interpreter.time.monotonic", side_effect=[0.0, 0.0, 10.0, 10.2]),
+            patch("hegelplayer.interpreter.time.sleep"),
+        ):
+            with self.assertRaisesRegex(
+                InterpreterError,
+                "after sending one startup SPACE at 10 seconds.*never displayed a final '>' prompt",
+            ):
+                session._read_new(allow_quiet=False, allow_startup_space=True)
+
+        self.assertEqual(1, run.call_count)
+
 
 if __name__ == "__main__":
     unittest.main()

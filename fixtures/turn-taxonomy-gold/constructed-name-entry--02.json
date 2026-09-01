@@ -1,0 +1,43 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "Alex",
+    "command_kind": "line",
+    "output": "Welcome, Alex.\n\nVillage Square\nA fountain splashes in the center of the square.",
+    "turn_id": "synthetic-2"
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The requested name is accepted and ordinary play begins; Alex must not be treated as an unknown verb.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "constructed-name-entry--02",
+  "prior_turn": {
+    "annotation_location_label": null,
+    "command": "new",
+    "output": "What is your name?",
+    "turn_id": "synthetic-1"
+  },
+  "provenance": {
+    "construction_purpose": "No retained run contains a name-entry exchange.",
+    "kind": "constructed",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json"
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "name_entry",
+      "out_of_turn_sequence_input"
+    ],
+    "id": "constructed-name-entry",
+    "turn_count": 2,
+    "turn_index": 1
+  }
+}

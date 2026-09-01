@@ -1,0 +1,78 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Shelf Room",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "shelfs",
+      "stone chest",
+      "long green pole"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "shelf",
+          "room"
+        ]
+      }
+    ]
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Shelf Room."
+    ],
+    "location_label": "Shelf Room",
+    "mentioned_objects": [
+      "shelfs",
+      "stone chest",
+      "long green pole"
+    ],
+    "npcs": [
+      "Grunk"
+    ],
+    "observations": [
+      "The room contains many empty shelves on every wall.",
+      "Light comes from the northwest doorway.",
+      "There is a doorway to the west.",
+      "A stone chest is at the back of the room.",
+      "A long green pole leans against the wall next to the doorway."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "southeast",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nShelf Room\nThere lots of shelfs in this room. Them on every wall. This room probably have lots and lots of\nthing in it before. But shelfs all empty now. Grunk not see any thing there at all. Maybe Grunk see\nmore if Grunk have torch that on fire. But probably not, because lots of light come from northwest\ndoorway. There doorway to west too.\n\nThere stone chest at back of room.\n\nLong green pole lean against wall next to doorway.",
+    "turn_id": 37
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "lostpig-037-southeast-shelf-room",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "look",
+    "output": " Fountain Room                                                                        Score: 1\n\nFountain Room\nAll wall in this room glow. It bright, just like day time. Except that instead of sun, it wall that\nglow. And instead of grass and tree, it square room with four wall. And instead of outside, it all\nunder ground. But beside those thing, it just like it! Tunnel keep going out to east and west, but\nnormal doorway go north and southeast and southwest.\n\nIn middle of room, there fountain. But fountain not have any water.\n\nSouth wall have big curtain hanging on it.\n\nPig here too.",
+    "turn_id": 36
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "lostpig-20260830T160100096302Z",
+    "source_fixture": "parser-resolution-validation/lostpig-037-southeast-shelf-room.json",
+    "turn_id": 37
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

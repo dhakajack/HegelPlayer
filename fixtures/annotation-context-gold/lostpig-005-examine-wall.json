@@ -1,0 +1,68 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-005-examine-wall",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 5
+  },
+  "categories": [
+    "informational",
+    "relation_fidelity",
+    "actor_role"
+  ],
+  "prior_turn": {
+    "turn_id": 4,
+    "command": "north",
+    "output": " Outside                                                                              Score: 0\n\nForest look dark. Pig probably some place in there, but Grunk not know which way to go. Not want end\nup lost in forest with no pig.",
+    "annotation_location_label": null
+  },
+  "current_turn": {
+    "turn_id": 5,
+    "command": "examine stone wall",
+    "command_kind": "line",
+    "output": " Outside                                                                              Score: 0\n\nWall made of many big rock. It not very tall; Grunk lots taller than wall. Maybe it too hard, find\nenough big rock to make big wall. There field on other side of wall."
+  },
+  "expected": {
+    "location_label": "Outside",
+    "outcome": "informational",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "stone wall",
+      "field"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
+    "required_facts": [
+      {
+        "contains_all": [
+          "wall",
+          "rocks"
+        ]
+      },
+      {
+        "contains_all": [
+          "grunk",
+          "taller",
+          "wall"
+        ]
+      },
+      {
+        "contains_all": [
+          "field",
+          "other",
+          "side"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

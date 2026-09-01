@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "examine",
+    "command_kind": "line",
+    "output": " Living room                                                             Time:  9:13 am\n\n[What do you want to examine?]",
+    "turn_id": 12
+  },
+  "expected": {
+    "classification": "clarification_requested",
+    "interaction_mode_after": "clarification",
+    "outcome_status": "pending",
+    "rationale": "The verb was understood, but the parser requests its missing object.",
+    "requested_input": "object to examine"
+  },
+  "fixture_version": 1,
+  "id": "905-missing-object-clarification--01",
+  "prior_turn": {
+    "annotation_location_label": "Living room",
+    "command": "clean",
+    "output": " Living room                                                             Time:  9:13 am\n\n[!: Verb error.]",
+    "turn_id": 11
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260829T075607026554Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 12
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "missing_argument",
+      "clarification",
+      "invalid_clarification_answer"
+    ],
+    "id": "905-missing-object-clarification",
+    "turn_count": 2,
+    "turn_index": 0
+  }
+}

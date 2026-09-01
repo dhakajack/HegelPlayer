@@ -1,0 +1,45 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "examine top shelf",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nTop shelf high up. Grunk not tall enough. Not see if any thing up there.",
+    "turn_id": 48
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "outcome_status": "completed",
+    "rationale": "The top shelf resolves. The response establishes a world-level visibility limitation, not referent failure.",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "lostpig-top-shelf-visibility-limit--01",
+  "prior_turn": {
+    "annotation_location_label": "Shelf Room",
+    "command": "search for key",
+    "output": " Shelf Room                                                                           Score: 1\n\nGrunk not know where that at.",
+    "turn_id": 47
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "lostpig-20260830T160100096302Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 48
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "resolved_referent",
+      "perception_limit",
+      "informational"
+    ],
+    "id": "lostpig-top-shelf-visibility-limit",
+    "turn_count": 1,
+    "turn_index": 0
+  }
+}

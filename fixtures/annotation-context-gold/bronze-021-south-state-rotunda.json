@@ -1,0 +1,51 @@
+{
+  "fixture_version": 1,
+  "id": "bronze-021-south-state-rotunda",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 21
+  },
+  "categories": [
+    "movement_success"
+  ],
+  "prior_turn": {
+    "turn_id": 20,
+    "command": "look",
+    "output": " Records Room\n                                                                                            .  E\n Rooms visited: 5/31                                                                        S\n\nRecords Room\nWhere all the papers and histories are kept, not only for the royal family, but for kin in every\nkind and direction.\n\n(And what will become of you, if He is gone?)",
+    "annotation_location_label": "Records Room"
+  },
+  "current_turn": {
+    "turn_id": 21,
+    "command": "south",
+    "command_kind": "line",
+    "output": " State Rotunda                                                                              N NE\n                                                                                         W  .\n Rooms visited: 5/31                                                                     SW S\n\nState Rotunda\nBuilt for the bureaucratic offices of the palace. Inlaid in the floor is the map of all the lands\nthat once this palace commanded."
+  },
+  "expected": {
+    "location_label": "State Rotunda",
+    "outcome": "success",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "floor",
+      "map"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [],
+    "forbidden_npcs": [],
+    "required_facts": [],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "state",
+          "rotunda"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_context_facts": []
+  }
+}

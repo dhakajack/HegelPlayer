@@ -1,0 +1,47 @@
+{
+  "annotation_expectations": null,
+  "baseline_annotation_evidence": null,
+  "current_turn": {
+    "command": "down",
+    "command_kind": "line",
+    "output": " House                                                          Final score: 0/550\n (in Meldrew Hall)                                              Turns: 5           June 3rd, 1993\n\nYes, probably just as well to give up looking, and heaven knows there's enough packing to do, what\nwith the rest of the family in uproar. Oh well.\n\n    *** You have missed the point entirely ***\n\nIn that game you scored 0 out of a possible 550, in 5 turns, earning you the rank of hapless\nTourist.\n\nWould you like to RESTART, RESTORE a saved game, give the FULL score for that game or QUIT?\n? ",
+    "turn_id": 6
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "menu",
+    "outcome_status": "terminal",
+    "rationale": "The command produces a completed transition to a terminal state; terminal progress is still success.",
+    "requested_input": "terminal-menu choice: restart, restore, full score, or quit"
+  },
+  "fixture_version": 1,
+  "id": "curses-terminal-restart-splash--01",
+  "prior_turn": {
+    "annotation_location_label": "Meldrew Hall",
+    "command": "examine trapdoor",
+    "output": " (in Meldrew Hall)                                              Turns: 5           June 3rd, 1993\n\nYou see nothing special about the hinged trapdoor.",
+    "turn_id": 5
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "interaction-taxonomy-boundaries/cases.json",
+    "turn_id": 6
+  },
+  "review": {
+    "source": "interaction-taxonomy-boundaries/REVIEW.md",
+    "status": "accepted_after_human_review"
+  },
+  "sequence": {
+    "coverage": [
+      "terminal_state",
+      "terminal_menu",
+      "restart",
+      "splash_continue",
+      "blank_immediate_output"
+    ],
+    "id": "curses-terminal-restart-splash",
+    "turn_count": 4,
+    "turn_index": 0
+  }
+}

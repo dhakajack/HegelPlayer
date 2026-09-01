@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The curtain is now open.",
+      "provenance": "actual_prior_location_annotation"
+    }
+  ],
+  "current_turn": {
+    "command": "open curtain",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nGrunk push back curtain and peek behind it. Wall back there glow too!",
+    "turn_id": 31
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "Audited against reviewed raw turn.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "lostpig-031-open-curtain",
+  "prior_turn_context": {
+    "location_label": "Fountain Room"
+  },
+  "review": {
+    "basis": "reviewed source fixture and raw-output audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 31
+  }
+}

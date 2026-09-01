@@ -1,0 +1,38 @@
+{
+  "categories": [
+    "informational",
+    "parser_boundary"
+  ],
+  "current_turn": {
+    "command": "examine top shelf",
+    "command_kind": "line",
+    "output": " Shelf Room                                                                           Score: 1\n\nTop shelf high up. Grunk not tall enough. Not see if any thing up there.",
+    "turn_id": 48
+  },
+  "diagnostic_subtype": "accepted_descriptive",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Shelf Room",
+    "outcome": "informational",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "fixture_version": 1,
+  "id": "lostpig-048-informational",
+  "prior_turn": {
+    "annotation_location_label": "Shelf Room",
+    "command": "search for key",
+    "output": " Shelf Room                                                                           Score: 1\n\nGrunk not know where that at.",
+    "turn_id": 47
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 48
+  }
+}

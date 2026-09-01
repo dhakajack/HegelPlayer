@@ -1,0 +1,35 @@
+{
+  "development_source_turns_excluded": 5,
+  "existing_fixture_count": 25,
+  "first_annotation_policy": "Each fixture carries the first annotator's evidence fields while excluding its outcome and interaction mode from the resolver input projection. Core fixtures use the saved deterministic prior-location control; new-game fixtures use their retained production annotation.",
+  "fixture_count": 47,
+  "fixture_set_version": 2,
+  "gold_policy": "parser_error maps to unresolved; blocked, no_effect, informational, and success map to resolved.",
+  "gold_resolution_counts": {
+    "resolved": 29,
+    "unresolved": 18
+  },
+  "known_limitations": [
+    "This is a mixed validation corpus rather than a genuinely blind benchmark.",
+    "The 25-case core appeared in earlier annotation regression work; Curses and Violet are new to resolver development.",
+    "Curation was performed after observing raw turns, so this tests cross-game behavior but is not a blind benchmark.",
+    "Two Violet narrative interruptions (take key and take notebook) were excluded because their output does not establish whether the requested referent reached world-action processing."
+  ],
+  "new_game_fixture_count": 22,
+  "prior_location_overrides": 3,
+  "selection_policy": "All reviewed annotation-context fixtures whose exact run/turn source does not occur in annotation-parser-gold, plus curated distinct Curses and Violet boundary cases. Near-duplicate commands from the Curses repeat loop are excluded to prevent one failure family dominating.",
+  "source_game_counts": {
+    "905": 10,
+    "bronze": 8,
+    "curses-r12": 9,
+    "lostpig": 7,
+    "violet": 13
+  },
+  "source_outcome_counts": {
+    "blocked": 1,
+    "informational": 5,
+    "no_effect": 7,
+    "parser_error": 18,
+    "success": 16
+  }
+}

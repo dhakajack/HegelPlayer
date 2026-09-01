@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The cabinet is now open.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "open cabinet",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nLast night, near the very end:\n\"I want you to have your birthday present regardless.\"\n\"Violet, I'll write the thousand words.\"\n\"I planned a treasure hunt for you.  I wrote clues!  It was going to end in your office.\"\n\"I am going to write tomorrow.  I promise.\"\n\"Look in that cabinet you never use.  You'll like how I wrapped it.\"\n\nYou open the cabinet, revealing a very odd balloon and a plastic bottle filled with a fluorescent\npink liquid.",
+    "turn_id": 16
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly opens the cabinet.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-016-cabinet-open",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 16
+  }
+}

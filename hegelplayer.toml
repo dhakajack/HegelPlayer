@@ -7,7 +7,8 @@ max_repeat_repair_rounds = 5
 
 [features]
 retrieval = true
-hypotheses = true
+hypotheses = false
+candidate_change_verification = true
 recycling = false
 
 [model]

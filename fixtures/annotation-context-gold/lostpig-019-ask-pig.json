@@ -1,0 +1,69 @@
+{
+  "fixture_version": 1,
+  "id": "lostpig-019-ask-pig",
+  "review": {
+    "status": "accepted_without_additional_human_review",
+    "basis": "assistant semantic audit of the three retained 50-turn runs"
+  },
+  "source": {
+    "run_id": "lostpig-20260830T160100096302Z",
+    "turn_id": 19
+  },
+  "categories": [
+    "dialogue",
+    "interaction_mode",
+    "ui_distraction"
+  ],
+  "prior_turn": {
+    "turn_id": 18,
+    "command": "tell pig about glowing wall",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig walk toward Grunk and look at ground and sniff ground and oink and oink and oink.\n\n[Grunk can try ASK PIG ABOUT CAVE or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]",
+    "annotation_location_label": "Fountain Room"
+  },
+  "current_turn": {
+    "turn_id": 19,
+    "command": "ask pig about cave",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig oink and look at ground.\n\n[Grunk can try ASK PIG ABOUT WOOD or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]"
+  },
+  "expected": {
+    "location_label": "Fountain Room",
+    "outcome": "no_effect",
+    "interaction_mode": "normal",
+    "required_objects": [
+      "ground"
+    ],
+    "forbidden_objects": [],
+    "required_npcs": [
+      "pig"
+    ],
+    "forbidden_npcs": [],
+    "required_facts": [
+      {
+        "contains_all": [
+          "pig",
+          "oink",
+          "ground"
+        ]
+      }
+    ],
+    "required_state_changes": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "wood"
+        ]
+      },
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "food"
+        ]
+      }
+    ],
+    "forbidden_context_facts": []
+  }
+}

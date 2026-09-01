@@ -1,0 +1,94 @@
+{
+  "categories": [
+    "movement_success",
+    "context_leak_control",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "north",
+    "command_kind": "line",
+    "output": " Courtyard                                                                                  N\n                                                                                            .  E\n Rooms visited: 3/31                                                                        S\n\nYour footsteps sound hollow on the floor. It has never been so quiet here, that you can remember:\nthere is not even a rustle, not a squeak of the floorboard.\n\nCourtyard\nOpen to a grey sky, from which a light rain falls. You have never seen the courtyard otherwise: it\nrains in every season, winter or summer, no matter what lies beyond the moat.\n\nGreat doors lead north and south, back into the castle proper, and to the east a helical staircase\nascends to the roof.",
+    "turn_id": 5
+  },
+  "expected": {
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "fireplace"
+        ]
+      },
+      {
+        "contains_all": [
+          "iron",
+          "gates"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Courtyard",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "great doors",
+      "helical staircase",
+      "roof"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "courtyard"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Courtyard."
+    ],
+    "location_label": "Courtyard",
+    "mentioned_objects": [
+      "great doors",
+      "helical staircase",
+      "roof"
+    ],
+    "npcs": [],
+    "observations": [
+      "The player is in the Courtyard.",
+      "Light rain is falling from a grey sky.",
+      "Great doors lead north and south.",
+      "A helical staircase leads east to the roof."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-005-north-courtyard",
+  "prior_turn": {
+    "annotation_location_label": "Entrance Hall",
+    "command": "go inside",
+    "output": " Entrance Hall                                                                              N\n                                                                                         W  .  E\n Rooms visited: 2/31\n\nEntrance Hall\nThere is no fire in the big fireplace, and no one is waiting for you here; the air is very cold, no\nmovement to be heard anywhere at all.\n\nIron-barred gates lead out to the drawbridge, and the other passages lead deeper into the castle:\nnorth towards the central courtyard, east and west into the libraries, the offices, the galleries.\nAnd who knows where He will be, if he is not waiting for you here?",
+    "turn_id": 4
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 5
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Entrance Hall",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-005-north-courtyard.json"
+  }
+}

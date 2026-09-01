@@ -1,0 +1,52 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Old Winery",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "look around",
+    "command_kind": "line",
+    "output": "What do you want to look that up in?",
+    "turn_id": 34
+  },
+  "expected": {
+    "classification": "clarification_requested",
+    "interaction_mode_after": "clarification",
+    "requested_input": "container in which to look up 'around'"
+  },
+  "fixture_version": 1,
+  "id": "curses-034-look-around-reinterpreted",
+  "prior_turn": {
+    "annotation_location_label": "Old Winery",
+    "command": "search attic",
+    "output": "You can't see any such thing.",
+    "turn_id": 33
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "curses-r12-20260831T142251886591Z",
+    "source_fixture": "parser-resolution-validation/curses-034-look-around-reinterpreted.json",
+    "turn_id": 34
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

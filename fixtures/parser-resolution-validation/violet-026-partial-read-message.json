@@ -1,0 +1,66 @@
+{
+  "categories": [
+    "parser_error",
+    "new_game_validation",
+    "resolution_unresolved",
+    "partial_command"
+  ],
+  "current_turn": {
+    "command": "read message on white rubber square",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nI only understood you as far as wanting to read Library message debug.",
+    "turn_id": 26
+  },
+  "diagnostic_subtype": "partial_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "office",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": null,
+    "mentioned_objects": [
+      "white rubber square"
+    ],
+    "npcs": [],
+    "observations": [
+      "The message on the white rubber square says 'violet (write!)' and mentions reading a Library message debug."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "violet-026-partial-read-message",
+  "prior_turn": {
+    "annotation_location_label": "office",
+    "command": "examine three-legged furry thing",
+    "output": "                                             violet\n                                            (write!)\n\nI don't see what you are talking about.",
+    "turn_id": 25
+  },
+  "review": {
+    "basis": "assistant semantic audit of the retained Curses and Violet raw turns",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 26
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "no_effect",
+    "first_annotation_source": "violet-20260831T145445734858Z/events.jsonl turn_annotation",
+    "gold_resolution": "unresolved",
+    "original_prior_location_label": null,
+    "prior_location_overridden": true,
+    "resolver_development_overlap": false,
+    "selection_policy": "curated distinct boundary case; near-duplicate repeat-loop turns excluded",
+    "source_fixture": null
+  }
+}

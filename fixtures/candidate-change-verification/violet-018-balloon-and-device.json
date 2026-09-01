@@ -1,0 +1,45 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The balloon is now deflated.",
+      "provenance": "production_annotation_without_prior_location"
+    },
+    {
+      "candidate_id": "C2",
+      "claim": "The player is now holding the three-legged furry thing/electronic device.",
+      "provenance": "production_annotation_without_prior_location"
+    }
+  ],
+  "current_turn": {
+    "command": "pull yellow tab",
+    "command_kind": "line",
+    "output": "                                             violet\n                                            (write!)\n\nYou pull the tab and the balloon deflates with a pop and whoosh.  You hear me shout \"Happy\nbirthday!\" and zestily toot a kazoo.\n\nWhat's left is a white rubber square with a message written on it.  You are also holding the three-\nlegged furry thing, which you now realise is an electronic device.",
+    "turn_id": 18
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response explicitly deflates the balloon.",
+      "verdict": "supported"
+    },
+    {
+      "candidate_id": "C2",
+      "rationale": "The response explicitly says the player is holding the device.",
+      "verdict": "supported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-018-balloon-and-device",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 18
+  }
+}

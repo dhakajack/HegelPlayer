@@ -1,0 +1,86 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "wood"
+        ]
+      },
+      {
+        "contains_all": [
+          "ask",
+          "pig",
+          "food"
+        ]
+      }
+    ],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Fountain Room",
+    "outcome": "no_effect",
+    "required_facts": [
+      {
+        "contains_all": [
+          "pig",
+          "oink",
+          "ground"
+        ]
+      }
+    ],
+    "required_npcs": [
+      "pig"
+    ],
+    "required_objects": [
+      "ground"
+    ],
+    "required_state_changes": []
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Fountain Room",
+    "mentioned_objects": [
+      "pig",
+      "ground"
+    ],
+    "npcs": [
+      "pig"
+    ],
+    "observations": [
+      "Pig oink and look at ground."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "ask pig about cave",
+    "command_kind": "line",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig oink and look at ground.\n\n[Grunk can try ASK PIG ABOUT WOOD or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]",
+    "turn_id": 19
+  },
+  "expected": {
+    "classification": "informational",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "lostpig-019-ask-pig",
+  "prior_turn": {
+    "annotation_location_label": "Fountain Room",
+    "command": "tell pig about glowing wall",
+    "output": " Fountain Room                                                                        Score: 1\n\nPig walk toward Grunk and look at ground and sniff ground and oink and oink and oink.\n\n[Grunk can try ASK PIG ABOUT CAVE or ASK PIG ABOUT FOOD or ASK PIG ABOUT METAL. And probably lots of\nother thing too.]",
+    "turn_id": 18
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "lostpig-20260830T160100096302Z",
+    "source_fixture": "parser-resolution-validation/lostpig-019-ask-pig.json",
+    "turn_id": 19
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

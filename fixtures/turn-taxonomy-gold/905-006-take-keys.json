@@ -1,0 +1,65 @@
+{
+  "annotation_expectations": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Bedroom",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "keys"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "keys",
+          "carried"
+        ]
+      }
+    ]
+  },
+  "baseline_annotation_evidence": {
+    "apparent_state_changes": [
+      "The keys are now carried."
+    ],
+    "location_label": "Bedroom",
+    "mentioned_objects": [
+      "keys"
+    ],
+    "npcs": [],
+    "observations": [],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "current_turn": {
+    "command": "take keys",
+    "command_kind": "line",
+    "output": " Bedroom                                                                 Time:  9:11 am\n\nTaken.",
+    "turn_id": 6
+  },
+  "expected": {
+    "classification": "success",
+    "interaction_mode_after": "normal",
+    "requested_input": null
+  },
+  "fixture_version": 1,
+  "id": "905-006-take-keys",
+  "prior_turn": {
+    "annotation_location_label": "Bedroom",
+    "command": "examine keys",
+    "output": " Bedroom                                                                 Time:  9:10 am\n\nHouse keys, car keys, they're all on the same chain.",
+    "turn_id": 5
+  },
+  "provenance": {
+    "kind": "retained_run",
+    "run_id": "905-20260830T151006825945Z",
+    "source_fixture": "parser-resolution-validation/905-006-take-keys.json",
+    "turn_id": 6
+  },
+  "review": {
+    "source": "parser-resolution-validation/TAXONOMY_REVIEW.md",
+    "status": "accepted_after_human_review"
+  }
+}

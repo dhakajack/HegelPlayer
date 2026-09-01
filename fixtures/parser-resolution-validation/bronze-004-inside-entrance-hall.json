@@ -1,0 +1,89 @@
+{
+  "categories": [
+    "movement_success",
+    "context_leak_control",
+    "existing_fixture_validation",
+    "resolution_resolved"
+  ],
+  "current_turn": {
+    "command": "go inside",
+    "command_kind": "line",
+    "output": " Entrance Hall                                                                              N\n                                                                                         W  .  E\n Rooms visited: 2/31\n\nEntrance Hall\nThere is no fire in the big fireplace, and no one is waiting for you here; the air is very cold, no\nmovement to be heard anywhere at all.\n\nIron-barred gates lead out to the drawbridge, and the other passages lead deeper into the castle:\nnorth towards the central courtyard, east and west into the libraries, the offices, the galleries.\nAnd who knows where He will be, if he is not waiting for you here?",
+    "turn_id": 4
+  },
+  "expected": {
+    "forbidden_context_facts": [
+      {
+        "contains_all": [
+          "head",
+          "inside"
+        ]
+      }
+    ],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Entrance Hall",
+    "outcome": "success",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [
+      "fireplace",
+      "iron-barred gates",
+      "drawbridge"
+    ],
+    "required_state_changes": [
+      {
+        "contains_all": [
+          "player",
+          "entrance",
+          "hall"
+        ]
+      }
+    ]
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [
+      "The player is now in the Entrance Hall."
+    ],
+    "location_label": "Entrance Hall",
+    "mentioned_objects": [
+      "fireplace",
+      "iron-barred gates",
+      "drawbridge"
+    ],
+    "npcs": [],
+    "observations": [
+      "The air is very cold.",
+      "There is no fire in the fireplace.",
+      "No one is waiting here."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "id": "bronze-004-inside-entrance-hall",
+  "prior_turn": {
+    "annotation_location_label": "Drawbridge",
+    "command": "east",
+    "output": " Drawbridge\n                                                                                            .\n Rooms visited: 1/31\n\nFrom the Drawbridge, you can head inside.",
+    "turn_id": 3
+  },
+  "review": {
+    "basis": "assistant semantic audit of the three retained 50-turn runs",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "bronze-20260830T140815359400Z",
+    "turn_id": 4
+  },
+  "validation_metadata": {
+    "first_annotation_outcome": "success",
+    "first_annotation_source": "annotation-context-benchmark-fixed.json prior_location variant",
+    "gold_resolution": "resolved",
+    "original_prior_location_label": "Drawbridge",
+    "prior_location_overridden": false,
+    "resolver_development_overlap": false,
+    "source_fixture": "annotation-context-gold/bronze-004-inside-entrance-hall.json"
+  }
+}

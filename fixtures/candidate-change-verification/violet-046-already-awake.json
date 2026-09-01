@@ -1,0 +1,35 @@
+{
+  "candidate_changes": [
+    {
+      "candidate_id": "C1",
+      "claim": "The player is now awake.",
+      "provenance": "constructed_challenge"
+    }
+  ],
+  "current_turn": {
+    "command": "wake up",
+    "command_kind": "line",
+    "output": "                                             violet\n                       (last try: seemingly insuperable fog of lethargy)\n\nYou're already awake, muttonplum.",
+    "turn_id": 46
+  },
+  "expected": [
+    {
+      "candidate_id": "C1",
+      "rationale": "The response states that the player was already awake.",
+      "verdict": "unsupported"
+    }
+  ],
+  "fixture_version": 1,
+  "id": "violet-046-already-awake",
+  "prior_turn_context": {
+    "location_label": "office"
+  },
+  "review": {
+    "basis": "retained raw-output candidate audit",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "violet-20260831T145445734858Z",
+    "turn_id": 46
+  }
+}
