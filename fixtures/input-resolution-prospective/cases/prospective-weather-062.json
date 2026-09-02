@@ -1,0 +1,68 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "recognized_instrument_refusal"
+  ],
+  "current_turn": {
+    "command": "pry the spade blade with the stick",
+    "command_kind": "line",
+    "output": " Rocky Outlook                                        Cloudy Twilight\n\nThe broken spade shaft won't help you do that.",
+    "turn_id": 62
+  },
+  "diagnostic_subtype": "recognized_instrument_refusal",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Rocky Outlook",
+    "outcome": "blocked",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Rocky Outlook",
+    "mentioned_objects": [
+      "spade shaft",
+      "stick"
+    ],
+    "npcs": [],
+    "observations": [
+      "The broken spade shaft won't help you do that."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-weather-062",
+  "prior_turn": {
+    "annotation_location_label": "Rocky Outlook",
+    "command": "dig out the spade blade with the stick",
+    "output": " Rocky Outlook                                        Cloudy Twilight\n\nYou can't see any such thing.",
+    "turn_id": 61
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "weather-20260901T204617415470Z",
+    "turn_id": 62
+  },
+  "validation_metadata": {
+    "boundary_category": "recognized_instrument_refusal",
+    "first_annotation_outcome": "blocked",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

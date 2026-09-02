@@ -1,0 +1,69 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "blocked_action"
+  ],
+  "current_turn": {
+    "command": "southeast",
+    "command_kind": "line",
+    "output": " Kitchen Garden                                                          Time: 12:05 am\n\nThe dense tangle of roses covers up the door of the shed, effectively preventing you from opening\nit.",
+    "turn_id": 5
+  },
+  "diagnostic_subtype": "blocked_action",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchen Garden",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Kitchen Garden",
+    "mentioned_objects": [
+      "roses",
+      "door",
+      "shed"
+    ],
+    "npcs": [],
+    "observations": [
+      "The dense tangle of roses covers up the door of the shed, effectively preventing you from opening it."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-savoir-faire-005",
+  "prior_turn": {
+    "annotation_location_label": "Kitchen Garden",
+    "command": "examine well",
+    "output": " Kitchen Garden                                                          Time: 12:04 am\n\nA dark circle of stone, the depths of which you cannot see. The water comes up within reach.\n\nA bar of iron crosses the well, to support a bucket on a rope (which, however, is itself lacking).\n\nIn the well is a body of water.",
+    "turn_id": 4
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "savoir-faire-20260901T194948158910Z",
+    "turn_id": 5
+  },
+  "validation_metadata": {
+    "boundary_category": "blocked_action",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

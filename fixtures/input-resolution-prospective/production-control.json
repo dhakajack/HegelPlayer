@@ -1,0 +1,834 @@
+{
+  "artifact_version": 1,
+  "corpus_status": "locked_before_diagnostic_execution",
+  "fixture_count": 45,
+  "variants": {
+    "prior_location": {
+      "trial_details": [
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "well",
+              "stone",
+              "bar of iron",
+              "bucket",
+              "rope",
+              "body of water"
+            ],
+            "npcs": [],
+            "observations": [
+              "The well is a dark circle of stone with water within reach.",
+              "A bar of iron crosses the well to support a bucket on a rope, but the bucket and rope are missing."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-004",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses",
+              "door",
+              "shed"
+            ],
+            "npcs": [],
+            "observations": [
+              "The dense tangle of roses covers up the door of the shed, effectively preventing you from opening it."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-005",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses",
+              "shed door"
+            ],
+            "npcs": [],
+            "observations": [],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-006",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses"
+            ],
+            "npcs": [],
+            "observations": [
+              "The player is asked what they want to use to cut the roses."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-013",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-014",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-018",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses"
+            ],
+            "npcs": [],
+            "observations": [
+              "The roses are equipped with really ferocious thorns."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-021",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses",
+              "shears"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-022",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-029",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "drainage ditch",
+              "mud"
+            ],
+            "npcs": [],
+            "observations": [
+              "The drainage ditch contains mud."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-034",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "wall"
+            ],
+            "npcs": [],
+            "observations": [
+              "The wall has nothing special about it."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-036",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses",
+              "door",
+              "shed"
+            ],
+            "npcs": [],
+            "observations": [
+              "The dense tangle of roses covers up the door of the shed, effectively preventing you from opening it."
+            ],
+            "outcome": "blocked",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-041",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "shed door"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-045",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The player is in the Kitchen Garden."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-048",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Kitchen Garden",
+            "mentioned_objects": [
+              "roses",
+              "door",
+              "shed"
+            ],
+            "npcs": [],
+            "observations": [
+              "The dense tangle of roses covers up the door of the shed, effectively preventing you from opening it."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-savoir-faire-049",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade",
+              "mud"
+            ],
+            "npcs": [],
+            "observations": [
+              "The broken spade is stuck in the dried mud.",
+              "The shaft bends slightly."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-003",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "fox"
+            ],
+            "npcs": [
+              "fox"
+            ],
+            "observations": [
+              "The fox looks inquisitive."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-008",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade"
+            ],
+            "npcs": [
+              "fox"
+            ],
+            "observations": [
+              "The sun is settling to the horizon, amid a scattering of clouds which have begun to drift in."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-014",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "fox"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-015",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "uncertain",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-019",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade",
+              "mud"
+            ],
+            "npcs": [],
+            "observations": [
+              "The spade blade is stuck in the dried mud."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-022",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The western horizon has become a surging sea of gold and scarlet waves.",
+              "The light is a cool bronze radiance that makes the grass and foliage more intensely green."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-031",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "uncertain",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade",
+              "rock"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-039",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The location is Rocky Outlook.",
+              "The time is Cloudy Twilight."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-042",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The player is at the Rocky Outlook during cloudy twilight."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-043",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-046",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade shaft",
+              "stick"
+            ],
+            "npcs": [],
+            "observations": [
+              "The broken spade shaft won't help you do that."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-052",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade"
+            ],
+            "npcs": [],
+            "observations": [
+              "You can't see any such thing."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-054",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade blade",
+              "mud",
+              "bush"
+            ],
+            "npcs": [
+              "fox"
+            ],
+            "observations": [
+              "The spade blade is stuck in the dried mud."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-060",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "spade shaft",
+              "stick"
+            ],
+            "npcs": [],
+            "observations": [
+              "The broken spade shaft won't help you do that."
+            ],
+            "outcome": "blocked",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-062",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The player is in the Rocky Outlook during a misty evening."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-067",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "underbrush"
+            ],
+            "npcs": [],
+            "observations": [
+              "The underbrush is too dense in that direction."
+            ],
+            "outcome": "blocked",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-070",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "yes_no",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The location is Rocky Outlook during a Misty Evening."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-072",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [
+              "bush"
+            ],
+            "npcs": [
+              "fox"
+            ],
+            "observations": [
+              "The fox appears under a nearby bush.",
+              "The fox darts at something in the undergrowth."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-073",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "Rocky Outlook",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The player is in the Rocky Outlook during a misty evening."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-weather-074",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "uncertain",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The game is a non-standard parser where typing object names changes the narrative instead of using traditional verbs."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-001",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [
+              "window"
+            ],
+            "npcs": [],
+            "observations": [
+              "The window is closed."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-003",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [
+              "window"
+            ],
+            "npcs": [],
+            "observations": [
+              "The window is open."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-004",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The game is a non-traditional text adventure where typing the name of an object focuses on it."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-006",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [
+              "window",
+              "table",
+              "vase",
+              "candle"
+            ],
+            "npcs": [],
+            "observations": [
+              "The window is open.",
+              "The table is set for two.",
+              "An empty white glass vase stands beside a single lit candle."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-007",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "This is not a traditional text adventure. Verbs such as 'take', 'drop', 'open', and 'examine' are not relevant. Instead, objects (or attributes or aspects) are brought into (or out of) the narrative thread. Type the name of something to focus on it."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-018",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "The game is not a traditional text adventure; objects are brought into the narrative thread by typing their name."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-021",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "There is no 'woman' near the narrative."
+            ],
+            "outcome": "no_effect",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-035",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [
+              "window",
+              "table",
+              "vase",
+              "candle",
+              "door",
+              "floor"
+            ],
+            "npcs": [
+              "She"
+            ],
+            "observations": [
+              "The window is open.",
+              "The table is set for two.",
+              "An empty white glass vase stands beside a single lit candle.",
+              "Shadows chase each other around the floor."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-041",
+          "status": "valid"
+        },
+        {
+          "annotation": {
+            "apparent_state_changes": [],
+            "interaction_mode": "normal",
+            "location_label": "The Space Under the Window",
+            "mentioned_objects": [],
+            "npcs": [],
+            "observations": [
+              "This is not a traditional text adventure. Verbs such as 'take', 'drop', 'open', and 'examine' are not relevant. Instead, objects (or attributes or aspects) are brought into (or out of) the narrative thread. Type the name of something to focus on it."
+            ],
+            "outcome": "informational",
+            "schema_version": "turn-annotation-v1"
+          },
+          "fixture_id": "prospective-sutwin-048",
+          "status": "valid"
+        }
+      ]
+    }
+  }
+}

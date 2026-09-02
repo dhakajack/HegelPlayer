@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare isolated prior-turn context variants on annotation gold fixtures."""
+"""Compare isolated annotation prompt/context variants on partial-gold fixtures."""
 
 from __future__ import annotations
 
@@ -22,6 +22,10 @@ from hegelplayer.store import atomic_write_text
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIANTS = ("baseline", "prior_location", "prior_location_output")
+EXPERIMENTAL_VARIANTS = ("actor_identity",)
+ACTOR_IDENTITY_ADDITION = (
+    ROOT / "fixtures" / "annotation-actor-identity" / "prompt-v1.addition.txt"
+).read_text(encoding="utf-8")
 CONTEXT_PROMPT = """
 
 The user data may also contain prior_turn_context. It describes the state immediately before the current command. It is historical context, not part of the current response. Use it only to interpret whether the current command changed location or state. Do not copy its objects, NPCs, observations, events, or state changes into the current annotation unless the current output independently establishes them. The current turn output remains authoritative. If prior context conflicts with current output, prefer current output.
@@ -37,7 +41,15 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=ROOT / "hegelplayer.toml")
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--seed-start", type=int, default=2401)
-    parser.add_argument("--variant", action="append", choices=VARIANTS, default=[])
+    parser.add_argument(
+        "--variant", action="append", choices=(*VARIANTS, *EXPERIMENTAL_VARIANTS), default=[]
+    )
+    parser.add_argument(
+        "--category",
+        action="append",
+        default=[],
+        help="Run only fixtures carrying at least one selected category (repeatable).",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--progress-every", type=int, default=5)
     parser.add_argument("--no-manage-model", action="store_true")
@@ -109,6 +121,8 @@ def prompt_for(base: str, variant: str) -> str:
         return base
     if variant == "prior_location":
         return base + prior_doctrine
+    if variant == "actor_identity":
+        return base + prior_doctrine + "\n\n" + ACTOR_IDENTITY_ADDITION
     return base + prior_doctrine + OUTPUT_CONTEXT_PROMPT
 
 
@@ -195,6 +209,16 @@ def main() -> None:
     if args.trials < 1 or args.progress_every < 1:
         raise SystemExit("trials and progress-every must be positive")
     fixtures = load_fixtures(args.fixtures.resolve())
+    if args.category:
+        selected_categories = set(args.category)
+        fixtures = [
+            fixture for fixture in fixtures
+            if selected_categories.intersection(map(str, fixture["categories"]))
+        ]
+        if not fixtures:
+            raise SystemExit(
+                "no fixtures matched categories: " + ", ".join(sorted(selected_categories))
+            )
     variants = args.variant or list(VARIANTS)
     config = load_config(args.config.resolve())
     base_prompt = (ROOT / "prompts" / "annotation-v2.system.txt").read_text(encoding="utf-8")
@@ -283,8 +307,16 @@ def main() -> None:
         "max_tokens": config.model.annotation.max_tokens,
         "trials_per_fixture": args.trials,
         "seed_start": args.seed_start,
+        "category_filter": list(args.category),
         "variants": all_results,
     }
+    if "actor_identity" in variants:
+        result["actor_identity_addition"] = {
+            "path": str(
+                (ROOT / "fixtures" / "annotation-actor-identity" / "prompt-v1.addition.txt").resolve()
+            ),
+            "sha256": hashlib.sha256(ACTOR_IDENTITY_ADDITION.encode()).hexdigest(),
+        }
     output = args.output.resolve()
     atomic_write_text(output, json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     display = deepcopy(result)

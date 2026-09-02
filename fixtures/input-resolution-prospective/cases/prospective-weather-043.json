@@ -1,0 +1,65 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_unresolved",
+    "partial_command"
+  ],
+  "current_turn": {
+    "command": "look around",
+    "command_kind": "line",
+    "output": " Rocky Outlook                                        Cloudy Twilight\n\nI only understood you as far as wanting to look.",
+    "turn_id": 43
+  },
+  "diagnostic_subtype": "partial_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Rocky Outlook",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Rocky Outlook",
+    "mentioned_objects": [],
+    "npcs": [],
+    "observations": [
+      "The player is at the Rocky Outlook during cloudy twilight."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "action_not_understood",
+  "id": "prospective-weather-043",
+  "prior_turn": {
+    "annotation_location_label": "Rocky Outlook",
+    "command": "examine rocky outlook",
+    "output": " Rocky Outlook                                        Cloudy Twilight\n\nThat's not something you need to refer to in the course of this game.",
+    "turn_id": 42
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "weather-20260901T204617415470Z",
+    "turn_id": 43
+  },
+  "validation_metadata": {
+    "boundary_category": "partial_command",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "unresolved",
+    "gold_resolution_kind": "action_not_understood",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

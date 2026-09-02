@@ -1,0 +1,67 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_unresolved",
+    "over_specific_referent"
+  ],
+  "current_turn": {
+    "command": "examine the weathered wood on the shed door",
+    "command_kind": "line",
+    "output": " Kitchen Garden                                                          Time: 12:28 am\n\nYou can't see any such thing.",
+    "turn_id": 45
+  },
+  "diagnostic_subtype": "over_specific_referent",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchen Garden",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Kitchen Garden",
+    "mentioned_objects": [
+      "shed door"
+    ],
+    "npcs": [],
+    "observations": [
+      "You can't see any such thing."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "referent_unresolved",
+  "id": "prospective-savoir-faire-045",
+  "prior_turn": {
+    "annotation_location_label": "Kitchen Garden",
+    "command": "search the garden for tools",
+    "output": " Kitchen Garden                                                          Time: 12:28 am\n\nYou can't see any such thing.",
+    "turn_id": 44
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "savoir-faire-20260901T194948158910Z",
+    "turn_id": 45
+  },
+  "validation_metadata": {
+    "boundary_category": "over_specific_referent",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "unresolved",
+    "gold_resolution_kind": "referent_unresolved",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

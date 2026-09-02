@@ -1,0 +1,67 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "descriptive_no_effect"
+  ],
+  "current_turn": {
+    "command": "examine wall",
+    "command_kind": "line",
+    "output": " Kitchen Garden                                                          Time: 12:23 am\n\n(the wall)\nYou see nothing special about the wall.",
+    "turn_id": 36
+  },
+  "diagnostic_subtype": "descriptive_no_effect",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchen Garden",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Kitchen Garden",
+    "mentioned_objects": [
+      "wall"
+    ],
+    "npcs": [],
+    "observations": [
+      "The wall has nothing special about it."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-savoir-faire-036",
+  "prior_turn": {
+    "annotation_location_label": "Kitchen Garden",
+    "command": "examine pipe",
+    "output": " Kitchen Garden                                                          Time: 12:22 am\n\nThe pipe leads through the wall into the house.",
+    "turn_id": 35
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "savoir-faire-20260901T194948158910Z",
+    "turn_id": 36
+  },
+  "validation_metadata": {
+    "boundary_category": "descriptive_no_effect",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

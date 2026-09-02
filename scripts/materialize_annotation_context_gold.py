@@ -111,6 +111,7 @@ SPECS: list[dict[str, object]] = [
     {"id": "lostpig-013-east-fountain-room", "run": "lostpig-20260830T160100096302Z", "turn": 13,
      "categories": ["movement_success", "actor_role", "context_leak_control"], "location": "Fountain Room", "outcome": "success",
      "objects": ["fountain", "curtain"], "npcs": ["pig"], "forbidden_objects": ["pig"],
+     "forbidden_npcs": ["Grunk"],
      "changes": [fact("player", "fountain", "room")],
      "forbidden_context_facts": [fact("torch"), fact("stairs")]},
     {"id": "lostpig-019-ask-pig", "run": "lostpig-20260830T160100096302Z", "turn": 19,

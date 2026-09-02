@@ -1,0 +1,67 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "recognized_focus_command"
+  ],
+  "current_turn": {
+    "command": "look",
+    "command_kind": "line",
+    "output": "                                    The Space Under the Window\n\nThe window is closed, so you can't go inside.\n\n    ***",
+    "turn_id": 3
+  },
+  "diagnostic_subtype": "recognized_focus_command",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "The Space Under the Window",
+    "outcome": "informational",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "The Space Under the Window",
+    "mentioned_objects": [
+      "window"
+    ],
+    "npcs": [],
+    "observations": [
+      "The window is closed."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-sutwin-003",
+  "prior_turn": {
+    "annotation_location_label": "The Space Under the Window",
+    "command": "credits",
+    "output": "                                    The Space Under the Window\n\nThe Space Under the Window is copyright 1997 by Andrew Plotkin. It may be copied, distributed, and\nplayed freely.\n\nThis work was created as part of an artistic endeavor invented by Kristin Looney. Around March 1997,\nshe invited a bunch of people to do independent creative works -- any medium, any form, but all with\nthe title The Space Under the Window. Around the same time, I had been turning over some ideas about\nnon-traditional IF. Okay, I thought, let's do both. This is the result.\n\nMore information about the The Space Under the Window project -- and, eventually, more entries --\ncan be found at:\n\n   http://www.wunderland.com/EBooks/Window\n\nThis work (despite its quirks) was created using the Inform adventure development system, which was\ncreated by Graham Nelson. You can get Inform, as well as other text adventures, from the Interactive\nFiction archive:\n\n   ftp://ftp.gmd.de/if-archive/",
+    "turn_id": 2
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "sutwin-20260902T091041312061Z",
+    "turn_id": 3
+  },
+  "validation_metadata": {
+    "boundary_category": "recognized_focus_command",
+    "first_annotation_outcome": "informational",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

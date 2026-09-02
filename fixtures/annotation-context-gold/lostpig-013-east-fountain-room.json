@@ -40,7 +40,9 @@
     "required_npcs": [
       "pig"
     ],
-    "forbidden_npcs": [],
+    "forbidden_npcs": [
+      "Grunk"
+    ],
     "required_facts": [],
     "required_state_changes": [
       {

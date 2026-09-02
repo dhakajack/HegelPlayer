@@ -1,0 +1,69 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "known_referent_blocked"
+  ],
+  "current_turn": {
+    "command": "take spade",
+    "command_kind": "line",
+    "output": " Rocky Outlook                                        Sunny Afternoon\n\nThe broken spade is stuck in the dried mud. The shaft bends slightly; perhaps you can pull it free.",
+    "turn_id": 3
+  },
+  "diagnostic_subtype": "known_referent_blocked",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Rocky Outlook",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Rocky Outlook",
+    "mentioned_objects": [
+      "spade",
+      "mud"
+    ],
+    "npcs": [],
+    "observations": [
+      "The broken spade is stuck in the dried mud.",
+      "The shaft bends slightly."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-weather-003",
+  "prior_turn": {
+    "annotation_location_label": "Rocky Outlook",
+    "command": "northeast",
+    "output": " Rocky Outlook                                        Sunny Afternoon\n\nRocky Outlook\nA wide angular tongue juts out from the hillside. The park stretches off to the north and west, a\nvast expanse of bright meadowland, patched with dark woods and stitched with streams that glitter in\nthe sunlight. In the distance, a lake reflects white fire from the setting sun.\n\nA trail leads southwest down the hill, towards the bridge. From where you stand, it turns southeast\nand continues upward, deeply cut into the hillside. A narrower trail leads more steeply up to the\neast.\n\nSomeone has dug a trench here, from the path out over the bank. Abandoned in the mud near it is a\nspade. You figure someone was using the spade to dig the trench, and you can also figure why he\nstopped; the shaft is broken off about two feet up from the blade. The handle end is nowhere in\nsight.",
+    "turn_id": 2
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "weather-20260901T204617415470Z",
+    "turn_id": 3
+  },
+  "validation_metadata": {
+    "boundary_category": "known_referent_blocked",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

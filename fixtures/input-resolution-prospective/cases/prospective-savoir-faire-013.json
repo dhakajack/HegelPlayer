@@ -1,0 +1,67 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_unresolved",
+    "missing_instrument_clarification"
+  ],
+  "current_turn": {
+    "command": "cut roses",
+    "command_kind": "line",
+    "output": " Kitchen Garden                                                          Time: 12:11 am\n\nWhat do you want to cut the roses with?",
+    "turn_id": 13
+  },
+  "diagnostic_subtype": "missing_instrument_clarification",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Kitchen Garden",
+    "outcome": "parser_error",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Kitchen Garden",
+    "mentioned_objects": [
+      "roses"
+    ],
+    "npcs": [],
+    "observations": [
+      "The player is asked what they want to use to cut the roses."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "clarification_requested",
+  "id": "prospective-savoir-faire-013",
+  "prior_turn": {
+    "annotation_location_label": "Kitchen Garden",
+    "command": "open shed door",
+    "output": " Kitchen Garden                                                          Time: 12:11 am\n\nYou would be able to go in if only the roses weren't there.",
+    "turn_id": 12
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "savoir-faire-20260901T194948158910Z",
+    "turn_id": 13
+  },
+  "validation_metadata": {
+    "boundary_category": "missing_instrument_clarification",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "unresolved",
+    "gold_resolution_kind": "clarification_requested",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}

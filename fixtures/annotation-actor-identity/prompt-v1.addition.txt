@@ -1,0 +1,1 @@
+Put non-player game-world characters mentioned or established by this turn in npcs. Exclude the controlled player character, even when third-person narration uses the character's name. A capitalized or addressed name is not automatically an NPC: use the current game evidence to distinguish the addressee or player from another character.

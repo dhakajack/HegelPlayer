@@ -1,8 +1,10 @@
-# Project handover: HegelPlayer annotator work
+# Project handover: HegelPlayer baseline and paused annotator work
 
-Date: 2026-09-01
+Date: 2026-09-02
 
 Paste this note into a fresh session to continue the project. Work from the repository root at `/Users/jack03/Documents/Projects/HegelPlayer`.
+
+Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. The next planned direction is a separately gated RemGlk transport prototype using Bocfel for Z-machine stories and Glulxe for Glulx stories. That prototype has not begun.
 
 ## First orientation
 
@@ -32,7 +34,7 @@ The architecture is transcript-first:
 - SQLite FTS retrieval and `mechanics.md` are disposable projections over canonical events.
 - The project is personal and early-stage. Prefer a small, explicit design over compatibility adapters or legacy fixture support.
 
-Decision modes—one-shot, critique/revise, and Full Hegel—are ablations over the same evidence boundary. The immediate project focus is the sparse turn annotator, because its location, entities, outcome, observations, and changes affect retrieval and later command selection.
+Decision modes—one-shot, critique/revise, and Full Hegel—are ablations over the same evidence boundary. Sparse annotation remains important but is no longer the immediate development focus. Its production behavior and unresolved experimental questions are preserved here for later return.
 
 ## Current production annotation baseline
 
@@ -121,6 +123,36 @@ Prompt v1 for a second taxonomy refinement call is rejected:
 
 Do not move this resolver to production. Its more nuanced output is useful only if it also improves the annotator's gameplay utility.
 
+### Rejected minimal actor-identity treatment
+
+The first post-handover treatment appended one concise player-character/NPC distinction to the exact production prompt and tested the seven existing `actor_role` fixtures over three matched repetitions.
+
+- 42/42 calls structurally valid; no cross-repeat instability.
+- Required-NPC accuracy unchanged at 33.3%.
+- Forbidden-NPC accuracy unchanged at 28.6%.
+- The same Hadley-as-addressee and Grunk-as-player errors persisted.
+- Mean prompt tokens rose from 1,255.6 to 1,322.6; completion tokens from 104.4 to 126.4; latency from 4.81 to 5.63 seconds.
+
+One missing gold assertion was repaired before the run: `lostpig-013-east-fountain-room` now forbids Grunk in `npcs`, consistent with its existing `actor_role` category. Non-target fields changed, sometimes favorably, but the treatment made zero actor/NPC corrections, so it was rejected without a broader regression run. Production remains unchanged. Exact results are in `fixtures/annotation-actor-identity/RESULTS-v1.md`; the ignored artifact is `runs/annotation-actor-identity-targeted-v1.json`.
+
+### Promising template-independent parser diagnostic
+
+The retained-control experiment runs the production candidate-change verifier first, then invokes a line-ID parser diagnostic whenever a commanded turn has zero effective supported changes. The trigger examines no parser-message templates or raw-output words.
+
+- Neutral v3 defines a referent, makes current-turn output authoritative, and centers the contract on `resolved` / `unresolved` rather than `parser_error`.
+- 33/47 conditional calls per repetition (70.2% call rate); all 99 calls were valid across three matched temperature-zero repetitions.
+- All 18 gold unresolved inputs triggered.
+- Promotion-only integration corrected both Bronze `listen carefully` and Violet's distorted partial READ response with no false promotion: 45/47 to 47/47 each time.
+- Symmetric integration regressed five existing unresolved judgments and is rejected.
+- Subtype accuracy was only 10/18 (55.6%): strong for action failures but only 1/9 for referent failures.
+- Mean conditional cost: 929.3 prompt tokens, 49.5 completion tokens, 5.17 seconds; amortized latency +3.63 seconds per turn.
+
+V3 passes this small matched test for binary promotion-only authority, but remains experimental because of the 47-turn corpus, high call rate, deterministic temperature-zero repetitions, and weak subtypes. Production still uses `parser_error`; terminology migration and downstream-context review remain explicit follow-up work. Exact results are in `fixtures/parser-diagnostic-verification/RESULTS-v3.md`; the three ignored artifacts are under `runs/conditional-input-resolution-v3*.json`.
+
+A clearer v4 prompt subsequently moved the central decision directly after the task sentence, replaced technical referent wording with a plain-language noun-phrase definition, described incomplete understanding at the command level, simplified the referent subtype, and explained the example notation. Three matched repetitions again produced 99/99 valid calls and promotion-only 47/47 with the same two gains and no losses. Standalone binary accuracy remained 28/33: v4 fixed one v3 referent miss but introduced another. Subtype accuracy declined from 10/18 to 8/18. V4 was therefore a readability improvement and binary tie, not an empirical accuracy improvement; both prompts were preserved unchanged for the prospective comparison below. Exact v4 retained-corpus results are in `fixtures/parser-diagnostic-verification/RESULTS-v4.md`.
+
+That prospective comparison is now complete. Forty-five distinct promotion-eligible turns were locked and gold-labeled from new Savoir-Faire, Weather, and Something Under the Window runs before invoking either prompt. V3 produced 8 true and 2 false promotions; v4 produced 11 true and 1 false promotion. Both were 45/45 valid and improved binary accuracy, but both failed the predeclared combined-corpus zero-false-promotion gate. V4 had no false promotions in the 35 conventional Savoir-Faire/Weather cases and made seven corrections there. Its sole false promotion was `sutwin`'s accepted bare `window` focus command, which also exposed an omitted production state-change candidate. Keep `sutwin` as a separately reported nontraditional-grammar stress test; do not retroactively exclude it. Exact results are in `fixtures/input-resolution-prospective/RESULTS.md`.
+
 ## Lessons from rejected experiments
 
 - Supplying prior location helps movement; supplying prior location plus previous raw output adds tokens and loses object/fact fidelity without enough benefit.
@@ -129,8 +161,10 @@ Do not move this resolver to production. Its more nuanced output is useful only 
 - An always-staged extractor/adjudicator architecture and a broad conditional adjudicator both failed badly.
 - A narrow parser resolver initially collapsed toward false parser failures; later scaffolded versions became accurate but added latency/cost without improving the already-polished annotator baseline.
 - The final simple conditional parser classifier was conservative: perfect precision but only 4/18 parser-error recall on triggered cases. It added 99 calls and corrected nothing.
+- A template-independent zero-effective-change trigger is semantically viable only with asymmetric authority: neutral v3 and clearer v4 both recovered the two missed unresolved inputs without false promotion, while symmetric replacement incorrectly erased five existing unresolved judgments.
 - A narrow second call is not automatically easier than the existing annotator. Trigger cost, information supplied, label balance, and integration policy must all be tested.
 - Constructed fixtures are useful for doctrine coherence but are poor evidence of generalization. Prompt v1's perfect synthetic score alongside weak retained-run performance is the clearest warning.
+- A concise abstract actor-identity rule did not alter the model's NPC decisions at all, despite changing several unrelated fields. Further actor work needs a more concrete evidence formulation or better-targeted fixture design, not another near-paraphrase.
 
 ## Outstanding annotator problems
 
@@ -155,9 +189,9 @@ Secondary taxonomy issues:
 - Preserve outcome and subsequent input mode as separate axes.
 - Decide whether sequence-dependent labels belong to online annotation or retrospective analysis before changing inputs or gold.
 
-## Recommended next steps
+## Paused annotator backlog
 
-Keep core annotator utility as the primary objective and taxonomy accuracy as a secondary score. A sensible next sequence is:
+Annotator development stopped before the following work began. If it resumes, keep core annotator utility as the primary objective and taxonomy accuracy as a secondary score. The retained backlog is:
 
 1. **Define one production-baseline scorecard.** Run the exact production annotator and conditional verifier, then score both raw and effective annotations. Include structural validity; location; outcome; required/forbidden objects and NPCs; required facts; raw and verified change precision/recall; parser-resolution binary accuracy; latency and tokens. Add reviewed taxonomy metrics only as secondary columns.
 2. **Repair evaluation provenance before another taxonomy run.** Mark sequence-dependent fixtures explicitly and either exclude them from an online score or provide only the preceding prompt when that prompt is genuinely required. Never use following-turn evidence in an online treatment.
@@ -167,7 +201,7 @@ Keep core annotator utility as the primary objective and taxonomy accuracy as a 
 6. **Consider decomposition only after a clear conditional niche appears.** The candidate-change verifier succeeded because it verifies concrete claims and is called only when candidates exist. A future taxonomy or interaction resolver should have similarly narrow authority and must beat “keep the first annotation” on triggered cases.
 7. **Defer production taxonomy migration.** The current runtime schema should remain unchanged until a treatment improves core utility and reaches useful per-class taxonomy performance on retained real-game cases.
 
-The most useful immediate experiment is probably a small, matched test of one minimal actor-identity/PC-versus-NPC prompt clarification against the production control, because this targets a concrete core annotation field without changing the outcome taxonomy. The alternative is a similarly small treatment for the two known partial-parser misses. Do not combine both in the first test; otherwise causal attribution will be lost.
+The prospective comparison rejected both v3 and v4 as general promotion authorities because each produced at least one false promotion. V4 is materially stronger and passed the locked conventional-game stratum, so a narrowly scoped follow-up may investigate nontraditional grammar handling and candidate-generation safeguards without changing production. Do not grant either demotion authority or expose subtype labels downstream. Production terminology migration from `parser_error` to neutral resolution naming remains separate. The production-baseline raw/effective scorecard remains another high-priority evaluation task.
 
 ## Commands and artifacts
 
@@ -179,12 +213,14 @@ PYTHONPYCACHEPREFIX=/tmp/hegelplayer-pycache PYTHONPATH=src python3 -m compileal
 git diff --check
 ```
 
-Current checkpoint: 151 tests pass.
+Current checkpoint: 160 tests pass.
 
 Relevant fixture sets and scripts:
 
 - `fixtures/annotation-context-gold/` + `scripts/benchmark_annotation_context.py` — partial-gold core annotation behavior and prior-context variants.
+- `fixtures/annotation-actor-identity/` + the `actor_identity`/`--category actor_role` benchmark options — rejected minimal actor treatment.
 - `fixtures/parser-resolution-validation/` + `scripts/benchmark_parser_error_binary.py` — 47-turn parser-resolution baseline.
+- `fixtures/parser-diagnostic-verification/` + `scripts/benchmark_conditional_parser_diagnostic.py` — promising zero-effective-change conditional verifier.
 - `fixtures/candidate-change-verification/` + `scripts/benchmark_candidate_change_verification.py` — approved conditional verifier.
 - `fixtures/turn-taxonomy-gold/` + `scripts/benchmark_turn_taxonomy_refinement.py` — reviewed taxonomy and rejected prompt v1.
 - `scripts/replay_annotation_context.py` — sequential prior-location propagation.
@@ -198,6 +234,12 @@ Important retained local artifacts under ignored `runs/`:
 - `turn-taxonomy-refinement-benchmark.json` — rejected taxonomy prompt v1 raw run.
 - `annotation-context-benchmark-fixed.json` and `annotation-context-benchmark-sequential.json` — prior-context evidence.
 - `annotation-inverse-benchmark-*.json` — deferred inverse-invariant experiments.
+- `annotation-actor-identity-targeted-v1.json` — rejected minimal actor-identity treatment.
+- `conditional-parser-diagnostic-v1.json` — historical one-repetition factorized diagnostic.
+- `conditional-input-resolution-v2.json` — rejected neutral factorized treatment with 13 semantic-validation failures.
+- `conditional-input-resolution-v3*.json` — three matched successful central-resolution repetitions.
+- `conditional-input-resolution-v4*.json` — three matched clearer-wording repetitions, tied with v3 on the binary task.
+- `input-resolution-prospective-v3.json` and `input-resolution-prospective-v4.json` — locked 45-turn comparison; both failed the overall false-promotion gate.
 
 Model runs can take minutes. Prefer benchmark scripts with periodic progress output over long silent tool polling. Do not repeat expensive calls when an offline rescore answers the question.
 

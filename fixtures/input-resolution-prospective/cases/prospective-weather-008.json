@@ -1,0 +1,69 @@
+{
+  "categories": [
+    "prospective_promotion",
+    "resolution_resolved",
+    "understood_incomplete_surface_form"
+  ],
+  "current_turn": {
+    "command": "ask fox",
+    "command_kind": "line",
+    "output": " Rocky Outlook                                        Clear Sunset\n\n(about that)\nThe fox looks inquisitive.",
+    "turn_id": 8
+  },
+  "diagnostic_subtype": "understood_incomplete_surface_form",
+  "expected": {
+    "forbidden_context_facts": [],
+    "forbidden_facts": [],
+    "forbidden_npcs": [],
+    "forbidden_objects": [],
+    "interaction_mode": "normal",
+    "location_label": "Rocky Outlook",
+    "outcome": "no_effect",
+    "required_facts": [],
+    "required_npcs": [],
+    "required_objects": [],
+    "required_state_changes": []
+  },
+  "first_annotation_evidence": {
+    "apparent_state_changes": [],
+    "location_label": "Rocky Outlook",
+    "mentioned_objects": [
+      "fox"
+    ],
+    "npcs": [
+      "fox"
+    ],
+    "observations": [
+      "The fox looks inquisitive."
+    ],
+    "trust": "untrusted_derived_annotation_evidence"
+  },
+  "fixture_version": 1,
+  "gold_resolution_kind": "none",
+  "id": "prospective-weather-008",
+  "prior_turn": {
+    "annotation_location_label": "Rocky Outlook",
+    "command": "look at fox",
+    "output": " Rocky Outlook                                        Clear Sunset\n\nThe fox's eyes gleam darkly.\n\nThe sun is lazily approaching the horizon.",
+    "turn_id": 7
+  },
+  "review": {
+    "basis": "assistant semantic audit before invoking frozen v3 or v4 diagnostics",
+    "status": "accepted_without_additional_human_review"
+  },
+  "source": {
+    "run_id": "weather-20260901T204617415470Z",
+    "turn_id": 8
+  },
+  "validation_metadata": {
+    "boundary_category": "understood_incomplete_surface_form",
+    "first_annotation_outcome": "no_effect",
+    "gold_resolution": "resolved",
+    "gold_resolution_kind": "none",
+    "prospective_prompt_hashes": {
+      "v3": "379d11c14afe7f094339b652a723cfd14118366d710962f1e65c92242a3115e4",
+      "v4": "203c83db5224c5955ed56b290a6ecb0ba2228f4d077d21b61e5d35c3a6e6d4d7"
+    },
+    "selection_policy": "locked distinct promotion-eligible boundary case; repeat-loop duplicates excluded"
+  }
+}
