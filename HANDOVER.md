@@ -4,7 +4,7 @@ Date: 2026-09-02
 
 Paste this note into a fresh session to continue the project. Work from the repository root at `/Users/jack03/Documents/Projects/HegelPlayer`.
 
-Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. The next planned direction is a separately gated RemGlk transport prototype using Bocfel for Z-machine stories and Glulxe for Glulx stories. That prototype has not begun.
+Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. A separately gated RemGlk transport prototype is implemented on `experiment/remglk-prototype`, using Bocfel for Z-machine stories and Glulxe for Glulx stories. It is opt-in: tmux/dfrotz remains the checked-in production default. Read `REMGLK_PROTOTYPE.md` before extending or promoting it.
 
 ## First orientation
 
@@ -213,7 +213,7 @@ PYTHONPYCACHEPREFIX=/tmp/hegelplayer-pycache PYTHONPATH=src python3 -m compileal
 git diff --check
 ```
 
-Current checkpoint: 160 tests pass.
+Current checkpoint: 173 tests pass.
 
 Relevant fixture sets and scripts:
 

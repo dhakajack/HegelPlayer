@@ -76,6 +76,9 @@ class ConfigSchemaTests(unittest.TestCase):
         config = load_config(ROOT / "hegelplayer.toml")
         self.assertEqual("one_shot", config.run.decision_mode)
         self.assertFalse(config.features.recycling)
+        self.assertFalse(config.features.window_context_annotation)
+        self.assertEqual("build/remglk-stack/bin/bocfel", config.interpreter.bocfel_path)
+        self.assertEqual("build/remglk-stack/bin/glulxe", config.interpreter.glulxe_path)
         self.assertEqual(2, config.model.annotation.max_attempts)
         self.assertEqual(2, config.model.decision.max_attempts)
         self.assertEqual(
@@ -92,6 +95,16 @@ class ConfigSchemaTests(unittest.TestCase):
             path = Path(temporary) / "invalid.toml"
             path.write_text(source.replace("recycling = false", "recycling = true"), encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "recycling"):
+                load_config(path)
+
+    def test_remglk_backend_is_opt_in_and_validated(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
+            path = Path(temporary) / "remglk.toml"
+            path.write_text(source.replace('backend = "tmux-dfrotz"', 'backend = "remglk"'), encoding="utf-8")
+            self.assertEqual("remglk", load_config(path).interpreter.backend)
+            path.write_text(source.replace('backend = "tmux-dfrotz"', 'backend = "unknown"'), encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "tmux-dfrotz or remglk"):
                 load_config(path)
 
     def test_decision_schema_rejects_extra_fields_and_bad_input(self) -> None:

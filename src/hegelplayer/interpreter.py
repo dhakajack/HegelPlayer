@@ -10,7 +10,7 @@ import shlex
 import shutil
 import subprocess
 import time
-from typing import Protocol, Sequence
+from typing import Any, Mapping, Protocol, Sequence
 
 from .config import InterpreterConfig
 
@@ -72,6 +72,7 @@ class InterpreterInput:
 class InterpreterOutput:
     text: str
     ready_reason: str
+    presentation: Mapping[str, Any] | None = None
 
 
 class InterpreterSession(Protocol):

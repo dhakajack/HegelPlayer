@@ -271,12 +271,26 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
     consumed: set[str] = set()
     known = True
     if event_type == "game_output":
-        consumed.update({"command", "command_kind", "output", "output_sha256"})
+        consumed.update({
+            "command", "command_kind", "output", "output_sha256",
+            "presentation", "presentation_sha256",
+        })
         lines.extend([
             f"Actual input: `{_inline(data.get('command_kind') or 'opening')}` {_inline(data.get('command'))}",
             f"Output SHA-256: {_inline(data.get('output_sha256'))}", "",
             "**Exact raw game output**", "", _pre(str(data.get("output", ""))), "",
         ])
+        if isinstance(data.get("presentation"), Mapping):
+            presentation = data["presentation"]
+            windows = presentation.get("windows", [])
+            requests = presentation.get("input_requests", [])
+            lines.extend([
+                f"Structured presentation SHA-256: {_inline(data.get('presentation_sha256'))}.",
+                f"RemGlk generation {_inline(presentation.get('generation'))}; "
+                f"{len(windows) if isinstance(windows, list) else 0} windows; "
+                f"{len(requests) if isinstance(requests, list) else 0} input requests.", "",
+            ])
+            lines.extend(_details("Exact structured presentation", presentation))
     elif event_type in {"model_call_completed", "model_call_failed"}:
         consumed.update({
             "role", "attempt", "max_attempts", "prompt_version", "prompt_sha256", "duration_seconds",
@@ -379,6 +393,19 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         ])
         lines.extend(_details("Unverified candidate claims retained for audit", data.get("candidates")))
         lines.extend(_details("Effective sparse annotation", data.get("effective_annotation")))
+    elif event_type == "window_location_diagnostic":
+        consumed.update({
+            "authority", "source_presentation_sha256", "location_label",
+            "grid_windows_compared", "matches", "comparisons",
+        })
+        lines.extend([
+            "Window/location comparison is **shadow-only** and cannot alter annotation or gameplay.", "",
+            f"Understood location: {_inline(data.get('location_label'))}; compared "
+            f"{_inline(data.get('grid_windows_compared'))} grid windows; "
+            f"{_inline(data.get('matches'))} whole-label matches.",
+            f"Source presentation SHA-256: {_inline(data.get('source_presentation_sha256'))}.", "",
+        ])
+        lines.extend(_details("Grid-window comparisons", data.get("comparisons")))
     elif event_type in {"player_proposal", "thesis", "revision", "synthesis"}:
         consumed.update({"decision", "final", "mode", "choice", "rationale"})
         decision = data.get("decision") or {}

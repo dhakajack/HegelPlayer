@@ -189,9 +189,33 @@ def derive_metrics(
         len(event.get("data", {}).get("candidates", []))
         for event in [*change_verifications, *change_verification_degraded]
     )
+    structured_outputs = [
+        event for event in outputs
+        if isinstance(event.get("data", {}).get("presentation"), Mapping)
+    ]
+    window_location_diagnostics = [
+        event for event in events if event.get("type") == "window_location_diagnostic"
+    ]
+    comparable_window_location_turns = sum(
+        int(event.get("data", {}).get("grid_windows_compared") or 0) > 0
+        and bool(event.get("data", {}).get("location_label"))
+        for event in window_location_diagnostics
+    )
+    matched_window_location_turns = sum(
+        int(event.get("data", {}).get("matches") or 0) > 0
+        for event in window_location_diagnostics
+    )
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
+        "structured_game_output_turns": len(structured_outputs),
+        "window_location_diagnostic_turns": len(window_location_diagnostics),
+        "window_location_comparable_turns": comparable_window_location_turns,
+        "window_location_matched_turns": matched_window_location_turns,
+        "window_location_match_rate": round(
+            matched_window_location_turns / comparable_window_location_turns,
+            6,
+        ) if comparable_window_location_turns else 0.0,
         "player_commands": len(executed),
         "model_calls": len(calls),
         "model_attempts": len(attempts),

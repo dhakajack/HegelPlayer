@@ -23,6 +23,14 @@ def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def canonical_json(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sha256_json(value: object) -> str:
+    return sha256_text(canonical_json(value))
+
+
 def atomic_write_json(path: Path, value: Mapping[str, Any]) -> None:
     atomic_write_text(path, json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
@@ -47,6 +55,7 @@ class TurnRecord:
     output_sha256: str
     timestamp_utc: str
     annotation: Mapping[str, Any] | None = None
+    presentation: Mapping[str, Any] | None = None
 
     def as_context(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -137,11 +146,21 @@ class RunStore:
         command: str | None,
         command_kind: str | None,
         output: str,
+        presentation: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         digest = sha256_text(output)
+        data: dict[str, Any] = {
+            "command": command,
+            "command_kind": command_kind,
+            "output": output,
+            "output_sha256": digest,
+        }
+        if presentation is not None:
+            data["presentation"] = dict(presentation)
+            data["presentation_sha256"] = sha256_json(presentation)
         event = self.append_event(
             "game_output",
-            {"command": command, "command_kind": command_kind, "output": output, "output_sha256": digest},
+            data,
             turn_id=turn_id,
         )
         command_label = "[opening]" if command is None else command
@@ -202,6 +221,9 @@ class RunStore:
                     output=data["output"],
                     output_sha256=data["output_sha256"],
                     timestamp_utc=event["timestamp_utc"],
+                    presentation=(
+                        data.get("presentation") if isinstance(data.get("presentation"), Mapping) else None
+                    ),
                     annotation=annotations.get(turn_id),
                 )
             )
@@ -220,6 +242,12 @@ class RunStore:
                 data = event.get("data", {})
                 if sha256_text(str(data.get("output", ""))) != data.get("output_sha256"):
                     errors.append(f"turn {event.get('turn_id')} output hash mismatch")
+                presentation = data.get("presentation")
+                if presentation is not None:
+                    if not isinstance(presentation, Mapping):
+                        errors.append(f"turn {event.get('turn_id')} presentation is not an object")
+                    elif sha256_json(presentation) != data.get("presentation_sha256"):
+                        errors.append(f"turn {event.get('turn_id')} presentation hash mismatch")
                 turn_id = event.get("turn_id")
                 if turn_id in seen_turns:
                     errors.append(f"duplicate game output for turn {turn_id}")

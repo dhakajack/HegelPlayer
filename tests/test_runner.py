@@ -9,12 +9,13 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
-from hegelplayer.config import AppConfig, FeatureConfig, GenerationConfig, ModelConfig, RunConfig
+from hegelplayer.config import AppConfig, FeatureConfig, GenerationConfig, InterpreterConfig, ModelConfig, RunConfig
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
 from hegelplayer.runner import GameRunner
 from hegelplayer.runner import create_run
+from hegelplayer.remglk import RemGlkSession
 from tests.helpers import make_store
 
 
@@ -63,6 +64,44 @@ class BlockingOnceSession(FakeSession):
         return super().submit(value)
 
 
+def presentation(location, generation):
+    return {
+        "schema_version": 1,
+        "protocol": "remglk",
+        "generation": generation,
+        "windows": [
+            {"id": 1, "type": "grid", "rock": 2, "text": f" {location}   Score: 0"},
+            {"id": 2, "type": "buffer", "rock": 1, "text": "Accumulated story text."},
+        ],
+        "changes": [],
+        "input_requests": [{"id": 2, "type": "line", "gen": generation}],
+        "flat_text": "Opening text." if generation == 1 else "You have won.",
+        "protocol_updates": [],
+    }
+
+
+class StructuredFakeSession:
+    vm = "zmachine"
+    executable = "/tmp/bocfel"
+
+    def __init__(self):
+        self.closed = False
+        self.inputs = []
+
+    def start(self, game_path):
+        return InterpreterOutput("Opening text.", "line_input", presentation("Outside", 1))
+
+    def submit(self, value):
+        self.inputs.append(value)
+        return InterpreterOutput("You have won.", "line_input", presentation("Inside", 2))
+
+    def is_alive(self):
+        return not self.closed
+
+    def close(self):
+        self.closed = True
+
+
 class FakeRoles:
     def __init__(self, fail=False):
         self.calls = []
@@ -82,6 +121,26 @@ class FakeRoles:
         if role == "one-shot":
             return dict(DECISION)
         raise AssertionError(role)
+
+
+class WindowContextRoles(FakeRoles):
+    def __init__(self):
+        super().__init__()
+        self.annotation_inputs = []
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "annotation":
+            self.calls.append(role)
+            self.annotation_inputs.append(data)
+            result = dict(ANNOTATION)
+            if turn_id == 1:
+                result["location_label"] = "Inside"
+                result["outcome"] = "terminal"
+            return result
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
 
 
 class RepeatingRoles(FakeRoles):
@@ -263,6 +322,43 @@ class RunnerTests(unittest.TestCase):
                 "Hypothesis maintenance proposed",
                 store.mechanics_path.read_text(encoding="utf-8"),
             )
+
+    def test_structured_window_context_is_opt_in_and_location_comparison_is_shadow_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = WindowContextRoles()
+            config = replace(
+                self._config(),
+                features=FeatureConfig(window_context_annotation=True),
+            )
+            runner = GameRunner(
+                config=config,
+                store=store,
+                session=StructuredFakeSession(),
+                roles=roles,
+                checkpoint=ConsoleCheckpoint(False),
+                runtime=None,
+                output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(2, len(store.turns()))
+            self.assertTrue(all(turn.presentation is not None for turn in store.turns()))
+            self.assertTrue(all("window_context" in item for item in roles.annotation_inputs))
+            diagnostics = [
+                event for event in store.events() if event["type"] == "window_location_diagnostic"
+            ]
+            self.assertEqual(2, len(diagnostics))
+            self.assertTrue(all(event["data"]["authority"] == "shadow_only" for event in diagnostics))
+            metrics = derive_metrics(store)
+            self.assertEqual(2, metrics["structured_game_output_turns"])
+            self.assertEqual(2, metrics["window_location_matched_turns"])
+            self.assertEqual(1.0, metrics["window_location_match_rate"])
+            report = store.mechanics_path.read_text(encoding="utf-8")
+            self.assertIn("Exact structured presentation", report)
+            self.assertIn("comparison is **shadow-only**", report)
 
     def test_hypothesis_maintenance_failure_is_explicit_and_nonfatal(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -560,6 +656,43 @@ class RunnerTests(unittest.TestCase):
                     (prompts / "annotation-v2.system.txt").read_text(encoding="utf-8"),
                     snapshot.read_text(encoding="utf-8"),
                 )
+            finally:
+                runner.retrieval.close()
+
+    def test_create_run_routes_glulx_to_opt_in_remglk_backend_and_records_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.gblorb"
+            story.write_bytes(b"FORM fixture")
+            bocfel = root / "bocfel"
+            glulxe = root / "glulxe"
+            bocfel.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            glulxe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            bocfel.chmod(0o755)
+            glulxe.chmod(0o755)
+            base = self._config()
+            config = replace(
+                base,
+                interpreter=InterpreterConfig(
+                    backend="remglk",
+                    bocfel_path=str(bocfel),
+                    glulxe_path=str(glulxe),
+                ),
+            )
+            store, runner = create_run(
+                game_path=story,
+                config=config,
+                runs_root=root / "runs",
+                prompts_path=Path(__file__).resolve().parents[1] / "prompts",
+                checkpoint=ConsoleCheckpoint(False),
+            )
+            try:
+                manifest = store.read_manifest()
+                self.assertIsInstance(runner.session, RemGlkSession)
+                self.assertEqual("remglk", manifest["interpreter"]["protocol"])
+                self.assertEqual("glulx", manifest["interpreter"]["vm"])
+                self.assertEqual(str(glulxe), manifest["interpreter"]["executable"])
+                self.assertEqual(64, len(manifest["interpreter"]["executable_sha256"]))
             finally:
                 runner.retrieval.close()
 

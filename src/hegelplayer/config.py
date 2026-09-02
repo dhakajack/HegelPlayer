@@ -34,6 +34,7 @@ class FeatureConfig:
     retrieval: bool = True
     hypotheses: bool = False
     candidate_change_verification: bool = True
+    window_context_annotation: bool = False
     recycling: bool = False
 
 
@@ -52,6 +53,8 @@ class ModelConfig:
 class InterpreterConfig:
     backend: str = "tmux-dfrotz"
     dfrotz_path: str = "dfrotz"
+    bocfel_path: str = "build/remglk-stack/bin/bocfel"
+    glulxe_path: str = "build/remglk-stack/bin/glulxe"
     width: int = 100
     height: int = 40
     prompt_timeout_seconds: float = 30.0
@@ -152,6 +155,7 @@ def load_config(path: Path) -> AppConfig:
             retrieval=bool(features.get("retrieval", True)),
             hypotheses=bool(features.get("hypotheses", False)),
             candidate_change_verification=bool(features.get("candidate_change_verification", True)),
+            window_context_annotation=bool(features.get("window_context_annotation", False)),
             recycling=bool(features.get("recycling", False)),
         ),
         model=ModelConfig(
@@ -166,6 +170,8 @@ def load_config(path: Path) -> AppConfig:
         interpreter=InterpreterConfig(
             backend=str(interpreter.get("backend", "tmux-dfrotz")),
             dfrotz_path=str(interpreter.get("dfrotz_path", "dfrotz")),
+            bocfel_path=str(interpreter.get("bocfel_path", "build/remglk-stack/bin/bocfel")),
+            glulxe_path=str(interpreter.get("glulxe_path", "build/remglk-stack/bin/glulxe")),
             width=int(interpreter.get("width", 100)),
             height=int(interpreter.get("height", 40)),
             prompt_timeout_seconds=float(interpreter.get("prompt_timeout_seconds", 30.0)),
@@ -199,8 +205,16 @@ def _validate(config: AppConfig) -> None:
         raise ConfigError("model.model_id must be configured")
     if config.model.backend not in {"omlx", "openai-compatible"}:
         raise ConfigError("model.backend must be omlx or openai-compatible")
-    if config.interpreter.backend != "tmux-dfrotz":
-        raise ConfigError("the initial implementation supports only tmux-dfrotz")
+    if config.interpreter.backend not in {"tmux-dfrotz", "remglk"}:
+        raise ConfigError("interpreter.backend must be tmux-dfrotz or remglk")
+    if not config.interpreter.dfrotz_path.strip():
+        raise ConfigError("interpreter.dfrotz_path must not be blank")
+    if not config.interpreter.bocfel_path.strip() or not config.interpreter.glulxe_path.strip():
+        raise ConfigError("interpreter Bocfel and Glulxe paths must not be blank")
+    if config.interpreter.width < 1 or config.interpreter.height < 1:
+        raise ConfigError("interpreter width and height must be positive")
+    if config.interpreter.prompt_timeout_seconds <= 0 or config.interpreter.quiet_period_seconds <= 0:
+        raise ConfigError("interpreter timeout and quiet period must be positive")
     for name, generation in (("annotation", config.model.annotation), ("decision", config.model.decision)):
         if generation.max_tokens < 1:
             raise ConfigError(f"model.{name}.max_tokens must be positive")

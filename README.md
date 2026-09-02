@@ -8,7 +8,7 @@ The initial baseline supports one-shot, critique/revise, and Full Hegel decision
 
 ## Status
 
-The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. The next planned architectural investigation is an opt-in RemGlk transport shared by Bocfel and Glulxe, but no implementation has begun. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
+The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. An opt-in RemGlk prototype now provides one structured transport for Bocfel (Z-machine) and Glulxe (Glulx), while the production default remains tmux/dfrotz. See [`REMGLK_PROTOTYPE.md`](REMGLK_PROTOTYPE.md) for its exact scope and smoke-test evidence. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
 
 ## Intended usage
 
@@ -29,6 +29,15 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 ```
 
 Other feature switches and budgets live in `hegelplayer.toml`. The production defaults keep hypotheses off and conditional candidate-change verification on. `features.hypotheses`, `features.candidate_change_verification`, `run.immediate_context_turns`, and `retrieval.use_annotations` remain explicit switches for focused comparisons.
+
+To try the structured interpreter prototype without changing the checked-in default, first build the pinned local stack and smoke-test a story without loading a model:
+
+```sh
+scripts/bootstrap_remglk.sh
+PYTHONPATH=src python3 scripts/smoke_remglk.py path/to/game.z8 --input line:look
+```
+
+Then set `interpreter.backend = "remglk"` in a local configuration. `.z1` through `.z8` and `.zblorb` route to Bocfel; `.ulx` and `.gblorb` route to Glulxe. Generic `.blorb` is rejected because its VM is ambiguous. Structured window updates are retained alongside the ordinary flat turn text. `features.window_context_annotation` is separately opt-in and false by default.
 
 Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. oMLX calls additionally use its native `structured_outputs` JSON-schema path: missing grammar support or schema-compilation failure is an HTTP error and cannot silently degrade to prompt-only JSON guidance. Native grammar acceptance does not by itself guarantee a completed valid value: a model can repeatedly choose schema-permitted whitespace until the output limit, so HegelPlayer's local parse/schema validation and bounded retry remain necessary. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table, except fields HegelPlayer owns for schema enforcement. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
 
@@ -143,6 +152,7 @@ Entering `quit` as the human command override ends the HegelPlayer run immediate
 
 - `store.py` — append-only events, hashed raw outputs, transcript, atomic manifest
 - `interpreter.py` — narrow session API and tmux/dfrotz backend
+- `remglk.py` — framed protocol reducer and Bocfel/Glulxe subprocess backend
 - `model.py` — OpenAI-compatible structured calls and optional oMLX lifecycle
 - `annotation.py` / `hypotheses.py` — sparse evidence and event-sourced hypotheses
 - `retrieval.py` / `context.py` — rebuildable FTS5 memory and bounded context
@@ -166,7 +176,7 @@ Entering `quit` as the human command override ends the HegelPlayer run immediate
 
 ## Development
 
-The implementation uses the Python standard library and `unittest`. External runtime requirements are `tmux`, `dfrotz`, and optionally oMLX for managed model loading.
+The implementation uses the Python standard library and `unittest`. The default transport requires `tmux` and `dfrotz`; the opt-in structured transport uses locally built Bocfel, Glulxe, and RemGlk binaries. oMLX is optional for managed model loading.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -174,7 +184,7 @@ python3 -m compileall -q src tests scripts
 git diff --check
 ```
 
-The fake-model/fake-interpreter suite exercises complete runs without requiring a server. A real Lost Pig transport smoke requires permission to access the host tmux socket. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.
+The fake-model/fake-interpreter suite exercises complete runs without requiring a server. A real Lost Pig dfrotz transport smoke requires permission to access the host tmux socket. The RemGlk smoke utility needs only a story and the locally built interpreters. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.
 
 To replay a retained failed one-shot context across the structured-output ablations used during development:
 

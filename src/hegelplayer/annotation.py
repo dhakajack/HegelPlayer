@@ -14,6 +14,7 @@ from .schemas import (
     SchemaError,
 )
 from .store import RunStore, TurnRecord
+from .remglk import window_context_for_annotation
 
 
 class TurnAnnotator:
@@ -24,11 +25,13 @@ class TurnAnnotator:
         store: RunStore,
         *,
         hypotheses_enabled: bool = True,
+        window_context_enabled: bool = False,
     ) -> None:
         self.roles = roles
         self.generation = generation
         self.store = store
         self.hypotheses_enabled = hypotheses_enabled
+        self.window_context_enabled = window_context_enabled
 
     def annotate(
         self,
@@ -47,6 +50,8 @@ class TurnAnnotator:
                 "output": turn.output,
             },
         }
+        if self.window_context_enabled and turn.presentation is not None:
+            data["window_context"] = window_context_for_annotation(turn.presentation)
         if self.hypotheses_enabled:
             data["active_hypotheses"] = [
                 {"trust": "untrusted_derived_memory", **dict(hypothesis)} for hypothesis in active_hypotheses

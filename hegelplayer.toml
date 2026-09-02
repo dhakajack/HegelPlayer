@@ -9,6 +9,7 @@ max_repeat_repair_rounds = 5
 retrieval = true
 hypotheses = false
 candidate_change_verification = true
+window_context_annotation = false
 recycling = false
 
 [model]
@@ -37,6 +38,8 @@ enable_thinking = false
 [interpreter]
 backend = "tmux-dfrotz"
 dfrotz_path = "dfrotz"
+bocfel_path = "build/remglk-stack/bin/bocfel"
+glulxe_path = "build/remglk-stack/bin/glulxe"
 width = 100
 height = 40
 prompt_timeout_seconds = 30.0

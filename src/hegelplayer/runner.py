@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -19,7 +20,20 @@ from .config import AppConfig
 from .context import ContextBuilder
 from .decision import DecisionEngine, create_engine, format_decision_stage
 from .hypotheses import HypothesisError, HypothesisManager
-from .interpreter import InterpreterInput, InterpreterSession, ReadOnlyTmuxClientError, TmuxDfrotzSession
+from .interpreter import (
+    InterpreterError,
+    InterpreterInput,
+    InterpreterSession,
+    ReadOnlyTmuxClientError,
+    TmuxDfrotzSession,
+)
+from .remglk import (
+    RemGlkSession,
+    location_window_comparisons,
+    remglk_executable,
+    render_window_summary,
+    story_vm,
+)
 from .model import ModelError, ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
 from .report import write_mechanics_report
@@ -58,6 +72,7 @@ class GameRunner:
             config.model.annotation,
             store,
             hypotheses_enabled=config.features.hypotheses,
+            window_context_enabled=config.features.window_context_annotation,
         )
         self.change_verifier = CandidateChangeVerifier(
             roles,
@@ -98,7 +113,12 @@ class GameRunner:
             session_name = getattr(self.session, "session_name", None)
             self.store.append_event(
                 "interpreter_started",
-                {"ready_reason": opening.ready_reason, "session_name": session_name},
+                {
+                    "ready_reason": opening.ready_reason,
+                    "session_name": session_name,
+                    "vm": getattr(self.session, "vm", None),
+                    "executable": getattr(self.session, "executable", None),
+                },
             )
             if isinstance(session_name, str) and session_name:
                 self.output_function(
@@ -108,6 +128,7 @@ class GameRunner:
                 )
             pending_command: InterpreterInput | None = None
             pending_output = opening.text
+            pending_presentation = opening.presentation
             pending_ready_reason = opening.ready_reason
             turns: list[TurnRecord] = []
             previous_decision: Mapping[str, Any] | None = None
@@ -115,15 +136,18 @@ class GameRunner:
             while True:
                 turn_id = len(turns)
                 source = "opening" if pending_command is None else f"after {pending_command.kind} input: {pending_command.text}"
+                window_summary = render_window_summary(pending_presentation) if pending_presentation else ""
                 self.output_function(
                     f"\n=== GAME OUTPUT · TURN {turn_id} · {source} ===\n"
                     f"{pending_output or '<no game output>'}"
+                    f"{f'\n--- WINDOW CONTEXT ---\n{window_summary}' if window_summary else ''}"
                 )
                 event = self.store.record_game_output(
                     turn_id=turn_id,
                     command=pending_command.text if pending_command else None,
                     command_kind=pending_command.kind if pending_command else None,
                     output=pending_output,
+                    presentation=pending_presentation,
                 )
                 turn = TurnRecord(
                     turn_id=turn_id,
@@ -132,6 +156,7 @@ class GameRunner:
                     output=pending_output,
                     output_sha256=event["data"]["output_sha256"],
                     timestamp_utc=event["timestamp_utc"],
+                    presentation=pending_presentation,
                 )
                 prior_location_label = None
                 if turns and isinstance(turns[-1].annotation, Mapping):
@@ -148,6 +173,23 @@ class GameRunner:
                     raw_annotation,
                     prior_location_label=prior_location_label,
                 )
+                if pending_presentation is not None:
+                    comparisons = location_window_comparisons(
+                        pending_presentation,
+                        annotation.get("location_label") if isinstance(annotation, Mapping) else None,
+                    )
+                    self.store.append_event(
+                        "window_location_diagnostic",
+                        {
+                            "authority": "shadow_only",
+                            "source_presentation_sha256": event["data"].get("presentation_sha256"),
+                            "location_label": annotation.get("location_label"),
+                            "grid_windows_compared": len(comparisons),
+                            "matches": sum(item["whole_label_contained"] for item in comparisons),
+                            "comparisons": comparisons,
+                        },
+                        turn_id=turn_id,
+                    )
                 turn = replace(turn, annotation=annotation)
                 turns.append(turn)
                 self.retrieval.index_turn(turn)
@@ -243,6 +285,7 @@ class GameRunner:
                 )
                 pending_command = reviewed.actual_input
                 pending_output = response.text
+                pending_presentation = response.presentation
                 pending_ready_reason = response.ready_reason
                 previous_decision = final
                 decisions += 1
@@ -253,7 +296,11 @@ class GameRunner:
             return status
         except Exception as error:
             status = "failed"
-            self.store.append_event("run_failed", {"error_type": type(error).__name__, "error": str(error)})
+            failure: dict[str, Any] = {"error_type": type(error).__name__, "error": str(error)}
+            failed_presentation = getattr(self.session, "last_presentation", None)
+            if isinstance(error, InterpreterError) and isinstance(failed_presentation, Mapping):
+                failure["interpreter_presentation"] = dict(failed_presentation)
+            self.store.append_event("run_failed", failure)
             raise
         finally:
             if session_started:
@@ -404,7 +451,11 @@ def create_run(
     )
     roles = ModelRoleRunner(client, prompts, store)
     session_name = f"hegel-{re.sub(r'[^a-z0-9-]', '-', run_id.casefold())[-60:]}"
-    session = TmuxDfrotzSession(config.interpreter, session_name)
+    session: InterpreterSession
+    if config.interpreter.backend == "remglk":
+        session = RemGlkSession(config.interpreter)
+    else:
+        session = TmuxDfrotzSession(config.interpreter, session_name)
     runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds) if config.model.backend == "omlx" and config.model.managed else None
     runner = GameRunner(
         config=config,
@@ -450,7 +501,17 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         for prompt in [prompts.load(role, version)]
     }
     git_commit, git_dirty = _git_state()
-    interpreter_path = shutil.which(config.interpreter.dfrotz_path) or config.interpreter.dfrotz_path
+    interpreter_vm = None
+    interpreter_protocol = "terminal"
+    if config.interpreter.backend == "remglk":
+        interpreter_vm = story_vm(game)
+        configured_path = remglk_executable(config.interpreter, game)
+        interpreter_protocol = "remglk"
+    else:
+        configured_path = config.interpreter.dfrotz_path
+        interpreter_vm = "zmachine"
+    interpreter_path = shutil.which(configured_path) or configured_path
+    executable_file = Path(interpreter_path)
     return {
         "schema_version": 1,
         "run_id": run_id,
@@ -467,7 +528,14 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         "interpreter": {
             "backend": config.interpreter.backend,
             "executable": interpreter_path,
-            "version": _command_version([interpreter_path, "-v"]),
+            "version": (
+                _remglk_command_version(interpreter_path)
+                if config.interpreter.backend == "remglk"
+                else _command_version([interpreter_path, "-v"])
+            ),
+            "executable_sha256": _file_sha256(executable_file) if executable_file.is_file() else None,
+            "vm": interpreter_vm,
+            "protocol": interpreter_protocol,
             "configuration": asdict(config.interpreter),
         },
         "model": {
@@ -496,6 +564,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "retrieval": config.features.retrieval,
             "hypotheses": config.features.hypotheses,
             "candidate_change_verification": config.features.candidate_change_verification,
+            "window_context_annotation": config.features.window_context_annotation,
             "human_checkpoint": config.run.human_checkpoint,
             "immediate_context_turns": config.run.immediate_context_turns,
             "max_repeat_repair_rounds": config.run.max_repeat_repair_rounds,
@@ -541,6 +610,49 @@ def _command_version(args: list[str]) -> str | None:
         return None
     value = (result.stdout or result.stderr).strip()
     return value.splitlines()[0] if value else None
+
+
+def _remglk_command_version(executable: str) -> str | None:
+    init = {
+        "type": "init",
+        "gen": 0,
+        "metrics": {"width": 80, "height": 24},
+        "support": [],
+    }
+    try:
+        result = subprocess.run(
+            [executable, "-v"],
+            input=json.dumps(init) + "\n",
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    output = (result.stdout or result.stderr).strip()
+    if not output:
+        return None
+    try:
+        update = json.loads(output)
+    except json.JSONDecodeError:
+        return output.splitlines()[0]
+    if not isinstance(update, Mapping):
+        return None
+    for content in update.get("content", []):
+        if not isinstance(content, Mapping):
+            continue
+        for paragraph in content.get("text", []):
+            if not isinstance(paragraph, Mapping):
+                continue
+            text = "".join(
+                str(run.get("text", ""))
+                for run in paragraph.get("content", [])
+                if isinstance(run, Mapping)
+            ).strip()
+            if text:
+                return text
+    return None
 
 
 def _git_state() -> tuple[str | None, bool | None]:

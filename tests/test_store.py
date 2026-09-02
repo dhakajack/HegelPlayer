@@ -30,6 +30,29 @@ class StoreTests(unittest.TestCase):
             store.append_event("annotation_regenerated", {"annotation": {"outcome": "informational"}}, turn_id=0)
             self.assertEqual("informational", store.turns()[0].annotation["outcome"])
 
+    def test_structured_presentation_is_additive_hashed_and_replayed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            presentation = {
+                "schema_version": 1,
+                "protocol": "remglk",
+                "generation": 1,
+                "windows": [{"id": 4, "type": "grid", "text": "Atrium"}],
+                "input_requests": [{"id": 7, "type": "line", "gen": 1}],
+            }
+            event = store.record_game_output(
+                turn_id=0,
+                command=None,
+                command_kind=None,
+                output="Opening",
+                presentation=presentation,
+            )
+            self.assertEqual(presentation, store.turns()[0].presentation)
+            self.assertIn("presentation_sha256", event["data"])
+            self.assertEqual([], store.verify())
+            event["data"]["presentation"]["generation"] = 2
+            self.assertIn("presentation hash mismatch", store.verify([event])[0])
+
     def test_manifest_updates_atomically_without_rewriting_events(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             store = make_store(Path(temporary))
@@ -42,4 +65,3 @@ class StoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
