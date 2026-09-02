@@ -14,10 +14,13 @@ This is an opt-in transport experiment, not a production migration. HegelPlayer 
 - The reducer retains window identity, type, geometry, grid rows and styles, turn-local buffer changes, input requests, raw protocol updates, generation, disable, special-input, and exit state.
 - The compatibility `InterpreterOutput.text` contains only new buffer prose for the exchange. Status/grid text is not silently mixed into it.
 - Line and character commands are sent only when and where the game requests that input. Named character keys remain `SPACE`, `ENTER`, `UP`, `DOWN`, `LEFT`, and `RIGHT` at HegelPlayer's boundary.
+- The current protocol input requirement is exposed separately to decision-making. A locally invalid or line/key-incompatible proposal is reconciled before dispatch and recorded as `interpreter_input_recovered`; no rejected value is sent to the game. Recognizable forms such as a blank line or `space` at a character prompt become `key: SPACE`, `yes`/`no` become `y`/`n`, and single characters retain their value. Unrecognized character responses use `SPACE`; invalid line responses use `look`, preserving run continuity with an explicit diagnostic event.
 - Structured presentations are stored additively in `game_output` events and integrity-hashed. Old event logs without them still replay and verify.
 - Run manifests record VM routing and executable provenance. Mechanics reports and metrics expose the structured data.
 
 The backend deliberately advertises no optional RemGlk capabilities. Graphics, sound, hyperlinks, mouse input, timers, file prompts, and multiple simultaneous actionable requests are not supported in this prototype. Unexpected interactive states fail explicitly instead of being auto-advanced.
+
+Input recovery is limited to errors detected before bytes are written. A broken pipe, timeout, malformed protocol update, or failure after dispatch still ends the run because the interpreter's state may be unknown and blind retry could execute a command twice.
 
 ## Build and smoke test
 
@@ -66,6 +69,7 @@ The local pinned binaries successfully reached and handled input in:
 | Lost Pig | `.z8` | opening and post-LOOK line requests; grid status plus buffer delta |
 | Curses r12 | `.z5` | opening character request, `SPACE`, then line input; grid resize regression |
 | Savoir-Faire | `.zblorb` | Z-Blorb routing and LOOK |
+| Hoosegow | `.zblorb` | opening character request, `SPACE`, transition to line input |
 | Weather | `.z5` | character startup followed by LOOK |
 | Something Under the Window | `.z5` | atypical accepted bare `window` focus command |
 | Stew | `.gblorb` | Glulx routing and LOOK |

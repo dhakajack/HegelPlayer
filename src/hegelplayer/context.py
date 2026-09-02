@@ -27,6 +27,7 @@ class ContextBuilder:
         previous = list(turns[max(0, len(turns) - self.immediate_previous_turns - 1) : -1])
         return {
             "current_turn": {"trust": "untrusted_game_data", **current.as_context()},
+            "interpreter_input_requirement": _interpreter_input_requirement(current.presentation),
             "immediate_history": [
                 {"trust": "untrusted_historical_game_data", **turn.as_context()} for turn in previous
             ],
@@ -61,3 +62,33 @@ class ContextBuilder:
                 "later evidence establishes a relevant change that supports expecting a different result."
             ),
         }
+
+
+def _interpreter_input_requirement(
+    presentation: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Project a protocol request into a small application-controlled decision constraint."""
+    if not isinstance(presentation, Mapping):
+        return None
+    requests = presentation.get("input_requests")
+    if not isinstance(requests, list):
+        return None
+    actionable = [
+        request for request in requests
+        if isinstance(request, Mapping) and request.get("type") in {"line", "char"}
+    ]
+    if len(actionable) != 1:
+        return None
+    request = actionable[0]
+    result: dict[str, Any] = {
+        "authority": "application_controlled_protocol_constraint",
+        "kind": "key" if request.get("type") == "char" else "line",
+        "window_id": request.get("id"),
+    }
+    if result["kind"] == "key":
+        result["allowed_values"] = (
+            "one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT"
+        )
+    elif isinstance(request.get("maxlen"), int):
+        result["max_length"] = request["maxlen"]
+    return result

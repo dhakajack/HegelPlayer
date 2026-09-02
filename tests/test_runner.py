@@ -13,8 +13,7 @@ from hegelplayer.config import AppConfig, FeatureConfig, GenerationConfig, Inter
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
-from hegelplayer.runner import GameRunner
-from hegelplayer.runner import create_run
+from hegelplayer.runner import GameRunner, _recover_input_for_ready_state, create_run
 from hegelplayer.remglk import RemGlkSession
 from tests.helpers import make_store
 
@@ -64,7 +63,7 @@ class BlockingOnceSession(FakeSession):
         return super().submit(value)
 
 
-def presentation(location, generation):
+def presentation(location, generation, input_type="line"):
     return {
         "schema_version": 1,
         "protocol": "remglk",
@@ -74,7 +73,7 @@ def presentation(location, generation):
             {"id": 2, "type": "buffer", "rock": 1, "text": "Accumulated story text."},
         ],
         "changes": [],
-        "input_requests": [{"id": 2, "type": "line", "gen": generation}],
+        "input_requests": [{"id": 2, "type": input_type, "gen": generation}],
         "flat_text": "Opening text." if generation == 1 else "You have won.",
         "protocol_updates": [],
     }
@@ -102,6 +101,19 @@ class StructuredFakeSession:
         self.closed = True
 
 
+class CharacterPromptSession(StructuredFakeSession):
+    def start(self, game_path):
+        return InterpreterOutput(
+            "[Press Space To Continue]",
+            "char_input",
+            presentation("Hoosegow", 1, "char"),
+        )
+
+    def submit(self, value):
+        self.inputs.append(value)
+        return InterpreterOutput("You have won.", "line_input", presentation("Jail", 2))
+
+
 class FakeRoles:
     def __init__(self, fail=False):
         self.calls = []
@@ -121,6 +133,25 @@ class FakeRoles:
         if role == "one-shot":
             return dict(DECISION)
         raise AssertionError(role)
+
+
+class BlankLineRoles(FakeRoles):
+    def __init__(self):
+        super().__init__()
+        self.decision_context = None
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "one-shot":
+            self.calls.append(role)
+            self.decision_context = data
+            return {
+                **DECISION,
+                "input": {"kind": "line", "text": " "},
+            }
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
 
 
 class WindowContextRoles(FakeRoles):
@@ -359,6 +390,54 @@ class RunnerTests(unittest.TestCase):
             report = store.mechanics_path.read_text(encoding="utf-8")
             self.assertIn("Exact structured presentation", report)
             self.assertIn("comparison is **shadow-only**", report)
+
+    def test_character_prompt_recovers_blank_line_proposal_and_continues(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.zblorb"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = BlankLineRoles()
+            session = CharacterPromptSession()
+            runner = GameRunner(
+                config=self._config(),
+                store=store,
+                session=session,
+                roles=roles,
+                checkpoint=ConsoleCheckpoint(False),
+                runtime=None,
+                output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual([InterpreterInput("SPACE", "key")], session.inputs)
+            requirement = roles.decision_context["interpreter_input_requirement"]
+            self.assertEqual("key", requirement["kind"])
+            self.assertEqual("application_controlled_protocol_constraint", requirement["authority"])
+            recoveries = [
+                event for event in store.events()
+                if event["type"] == "interpreter_input_recovered"
+            ]
+            self.assertEqual(1, len(recoveries))
+            self.assertEqual(
+                {"kind": "line", "text": " "},
+                recoveries[0]["data"]["original_input"],
+            )
+            self.assertEqual(1, derive_metrics(store)["interpreter_input_recoveries"])
+            self.assertIn(
+                "recovered before dispatch",
+                store.mechanics_path.read_text(encoding="utf-8"),
+            )
+
+    def test_input_recovery_converts_common_forms_and_uses_bounded_fallbacks(self) -> None:
+        value, detail = _recover_input_for_ready_state(InterpreterInput("yes", "line"), "char_input")
+        self.assertEqual(InterpreterInput("y", "key"), value)
+        self.assertIsNotNone(detail)
+        value, detail = _recover_input_for_ready_state(InterpreterInput("UP", "key"), "line_input")
+        self.assertEqual(InterpreterInput("up", "line"), value)
+        self.assertIsNotNone(detail)
+        value, detail = _recover_input_for_ready_state(InterpreterInput("x" * 201, "line"), "line_input")
+        self.assertEqual(InterpreterInput("look", "line"), value)
+        self.assertIn("continuity fallback", detail["reason"])
 
     def test_hypothesis_maintenance_failure_is_explicit_and_nonfatal(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

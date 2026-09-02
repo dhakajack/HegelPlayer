@@ -225,7 +225,18 @@ class GameRunner:
                 trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
                 final = dict(trace.final_decision)
                 _validate_decision_evidence(final, {item.turn_id for item in turns})
-                proposed = InterpreterInput(final["input"]["text"], final["input"]["kind"])
+                raw_proposed = InterpreterInput(final["input"]["text"], final["input"]["kind"])
+                proposed, recovery = _recover_input_for_ready_state(
+                    raw_proposed,
+                    pending_ready_reason,
+                )
+                if recovery is not None:
+                    self._record_input_recovery(
+                        recovery,
+                        stage="model_proposal",
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
                 proposed.validate()
                 reviewed = self.checkpoint.review(proposed)
                 self.store.append_event("human_checkpoint", reviewed.as_dict(), turn_id=turn_id, decision_id=decision_id)
@@ -241,24 +252,40 @@ class GameRunner:
                     break
                 if reviewed.actual_input is None:
                     raise RunError("checkpoint returned no interpreter input")
+                actual_input, dispatch_recovery = _recover_input_for_ready_state(
+                    reviewed.actual_input,
+                    pending_ready_reason,
+                )
+                if dispatch_recovery is not None:
+                    self._record_input_recovery(
+                        dispatch_recovery,
+                        stage="checkpoint_output",
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
                 self.store.append_event(
                     "command_selected",
                     {
-                        "model_proposed_input": reviewed.as_dict()["model_proposed_input"],
-                        "actual_input": reviewed.as_dict()["actual_input"],
+                        "model_proposed_input": {
+                            "kind": raw_proposed.kind,
+                            "text": raw_proposed.text,
+                        },
+                        "checkpoint_input": reviewed.as_dict()["actual_input"],
+                        "actual_input": {"kind": actual_input.kind, "text": actual_input.text},
                         "overridden": reviewed.override_input is not None,
+                        "transport_reconciled": recovery is not None or dispatch_recovery is not None,
                     },
                     turn_id=turn_id,
                     decision_id=decision_id,
                 )
                 self.store.append_event(
                     "command_dispatch_started",
-                    {"input": {"kind": reviewed.actual_input.kind, "text": reviewed.actual_input.text}},
+                    {"input": {"kind": actual_input.kind, "text": actual_input.text}},
                     turn_id=turn_id + 1,
                     decision_id=decision_id,
                 )
                 try:
-                    response = self.session.submit(reviewed.actual_input)
+                    response = self.session.submit(actual_input)
                 except ReadOnlyTmuxClientError as error:
                     self.store.append_event(
                         "command_dispatch_blocked",
@@ -273,17 +300,17 @@ class GameRunner:
                     self.checkpoint.wait_for_viewer_detach(
                         "After detaching the read-only viewer, press Enter here to retry: "
                     )
-                    response = self.session.submit(reviewed.actual_input)
+                    response = self.session.submit(actual_input)
                 self.store.append_event(
                     "command_executed",
                     {
-                        "input": {"kind": reviewed.actual_input.kind, "text": reviewed.actual_input.text},
+                        "input": {"kind": actual_input.kind, "text": actual_input.text},
                         "ready_reason": response.ready_reason,
                     },
                     turn_id=turn_id + 1,
                     decision_id=decision_id,
                 )
-                pending_command = reviewed.actual_input
+                pending_command = actual_input
                 pending_output = response.text
                 pending_presentation = response.presentation
                 pending_ready_reason = response.ready_reason
@@ -327,6 +354,27 @@ class GameRunner:
                     f"WARNING: mechanics report could not be generated: {report_error}\n"
                     f"Regenerate it with: hegel-report {self.store.directory}"
                 )
+
+    def _record_input_recovery(
+        self,
+        recovery: Mapping[str, Any],
+        *,
+        stage: str,
+        turn_id: int,
+        decision_id: str,
+    ) -> None:
+        data = {"stage": stage, **dict(recovery)}
+        self.store.append_event(
+            "interpreter_input_recovered",
+            data,
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
+        replacement = data["replacement_input"]
+        self.output_function(
+            "\nInput recovered before dispatch: "
+            f"{data['reason']}; using {replacement['kind']} {replacement['text']!r}."
+        )
 
     def _show_decision_stage(self, decision_id: str, stage: str, payload: Mapping[str, Any]) -> None:
         self.output_function(format_decision_stage(decision_id, stage, payload))
@@ -667,6 +715,86 @@ def _git_state() -> tuple[str | None, bool | None]:
 def _python_version() -> str:
     import platform
     return platform.python_version()
+
+
+def _recover_input_for_ready_state(
+    value: InterpreterInput,
+    ready_reason: str,
+) -> tuple[InterpreterInput, dict[str, Any] | None]:
+    """Return a safe input for a known prompt without dispatching an invalid proposal."""
+    expected_kind = "key" if ready_reason == "char_input" else (
+        "line" if ready_reason == "line_input" else None
+    )
+    candidate = value
+    reason: str | None = None
+
+    if expected_kind == "key" and value.kind == "line":
+        stripped = value.text.strip()
+        aliases = {
+            "": "SPACE",
+            "space": "SPACE",
+            "press space": "SPACE",
+            "enter": "ENTER",
+            "return": "ENTER",
+            "press enter": "ENTER",
+            "up": "UP",
+            "down": "DOWN",
+            "left": "LEFT",
+            "right": "RIGHT",
+            "yes": "y",
+            "no": "n",
+        }
+        key_text = aliases.get(stripped.casefold())
+        if key_text is None and len(stripped) == 1 and stripped.isascii() and stripped.isalnum():
+            key_text = stripped
+        if key_text is not None:
+            candidate = InterpreterInput(key_text, "key")
+            reason = "converted line-form response to requested character input"
+        else:
+            candidate = InterpreterInput("SPACE", "key")
+            reason = "replaced incompatible line response with character-input continuity fallback"
+    elif expected_kind == "line" and value.kind == "key":
+        line_text = {
+            "SPACE": "look",
+            "ENTER": "look",
+            "UP": "up",
+            "DOWN": "down",
+            "LEFT": "left",
+            "RIGHT": "right",
+        }.get(value.text, value.text)
+        candidate = InterpreterInput(line_text, "line")
+        reason = "converted key-form response to requested line input"
+
+    try:
+        candidate.validate()
+    except InterpreterError as error:
+        fallback = (
+            InterpreterInput("SPACE", "key")
+            if expected_kind == "key"
+            else InterpreterInput("look", "line")
+        )
+        fallback.validate()
+        candidate = fallback
+        reason = f"replaced locally invalid input with continuity fallback ({error})"
+
+    if expected_kind is not None and candidate.kind != expected_kind:
+        candidate = (
+            InterpreterInput("SPACE", "key")
+            if expected_kind == "key"
+            else InterpreterInput("look", "line")
+        )
+        reason = "replaced input whose kind did not match the interpreter request"
+
+    if candidate == value:
+        return candidate, None
+    return candidate, {
+        "authority": "deterministic_transport_recovery",
+        "ready_reason": ready_reason,
+        "expected_kind": expected_kind,
+        "original_input": {"kind": value.kind, "text": value.text},
+        "replacement_input": {"kind": candidate.kind, "text": candidate.text},
+        "reason": reason,
+    }
 
 
 def _validate_decision_evidence(decision: Mapping[str, Any], known_turn_ids: set[int]) -> None:

@@ -406,6 +406,19 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Source presentation SHA-256: {_inline(data.get('source_presentation_sha256'))}.", "",
         ])
         lines.extend(_details("Grid-window comparisons", data.get("comparisons")))
+    elif event_type == "interpreter_input_recovered":
+        consumed.update({
+            "stage", "authority", "ready_reason", "expected_kind",
+            "original_input", "replacement_input", "reason",
+        })
+        lines.extend([
+            "A locally invalid or request-incompatible input was recovered before dispatch.", "",
+            f"Stage: {_inline(data.get('stage'))}; interpreter state: "
+            f"{_inline(data.get('ready_reason'))}; expected kind: {_inline(data.get('expected_kind'))}.",
+            f"Reason: {_inline(data.get('reason'))}.", "",
+        ])
+        lines.extend(_details("Original input", data.get("original_input")))
+        lines.extend(_details("Dispatched replacement", data.get("replacement_input")))
     elif event_type in {"player_proposal", "thesis", "revision", "synthesis"}:
         consumed.update({"decision", "final", "mode", "choice", "rationale"})
         decision = data.get("decision") or {}

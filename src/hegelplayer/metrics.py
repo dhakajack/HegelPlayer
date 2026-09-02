@@ -196,6 +196,9 @@ def derive_metrics(
     window_location_diagnostics = [
         event for event in events if event.get("type") == "window_location_diagnostic"
     ]
+    input_recoveries = [
+        event for event in events if event.get("type") == "interpreter_input_recovered"
+    ]
     comparable_window_location_turns = sum(
         int(event.get("data", {}).get("grid_windows_compared") or 0) > 0
         and bool(event.get("data", {}).get("location_label"))
@@ -216,6 +219,10 @@ def derive_metrics(
             matched_window_location_turns / comparable_window_location_turns,
             6,
         ) if comparable_window_location_turns else 0.0,
+        "interpreter_input_recoveries": len(input_recoveries),
+        "interpreter_input_recoveries_by_reason": dict(sorted(Counter(
+            str(event.get("data", {}).get("reason")) for event in input_recoveries
+        ).items())),
         "player_commands": len(executed),
         "model_calls": len(calls),
         "model_attempts": len(attempts),
