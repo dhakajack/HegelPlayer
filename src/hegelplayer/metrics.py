@@ -199,19 +199,27 @@ def derive_metrics(
     input_recoveries = [
         event for event in events if event.get("type") == "interpreter_input_recovered"
     ]
+    outbound_protocol_events = sum(
+        len(presentation.get("outbound_protocol_events", []))
+        for event in structured_outputs
+        for presentation in [event.get("data", {}).get("presentation", {})]
+        if isinstance(presentation.get("outbound_protocol_events"), list)
+    )
     comparable_window_location_turns = sum(
-        int(event.get("data", {}).get("grid_windows_compared") or 0) > 0
-        and bool(event.get("data", {}).get("location_label"))
+        bool(event.get("data", {}).get("location_label"))
+        and _has_visible_nonempty_grid_comparison(event.get("data", {}))
         for event in window_location_diagnostics
     )
     matched_window_location_turns = sum(
         int(event.get("data", {}).get("matches") or 0) > 0
+        and _has_visible_nonempty_grid_comparison(event.get("data", {}))
         for event in window_location_diagnostics
     )
     return {
         "run_id": store.run_id,
         "game_output_turns": len(outputs),
         "structured_game_output_turns": len(structured_outputs),
+        "remglk_outbound_protocol_events": outbound_protocol_events,
         "window_location_diagnostic_turns": len(window_location_diagnostics),
         "window_location_comparable_turns": comparable_window_location_turns,
         "window_location_matched_turns": matched_window_location_turns,
@@ -325,3 +333,21 @@ def derive_metrics(
         "retrieval_decisions": len(retrieved),
         "retrieved_turns": retrieved_turns,
     }
+
+
+def _has_visible_nonempty_grid_comparison(data: Mapping[str, Any]) -> bool:
+    """Support corrected metrics for new and already-retained diagnostic events."""
+    comparisons = data.get("comparisons")
+    if not isinstance(comparisons, list):
+        return False
+    for comparison in comparisons:
+        if not isinstance(comparison, Mapping) or not str(comparison.get("text") or "").strip():
+            continue
+        geometry = comparison.get("window_geometry")
+        heights = [
+            geometry.get(name) for name in ("gridheight", "height")
+            if isinstance(geometry, Mapping) and isinstance(geometry.get(name), int)
+        ]
+        if not heights or max(heights) > 0:
+            return True
+    return False

@@ -323,9 +323,11 @@ class RemGlkSession:
         self._state = RemGlkState()
         self._framer = RemGlkFramer()
         self._queued_updates: deque[dict[str, Any]] = deque()
+        self._pending_outbound_protocol_events: list[dict[str, Any]] = []
         self._pending_request: dict[str, Any] | None = None
         self._opened = False
         self.last_presentation: dict[str, Any] | None = None
+        self.last_outbound_protocol_events: list[dict[str, Any]] = []
         self.vm: str | None = None
         self.executable: str | None = None
 
@@ -416,6 +418,9 @@ class RemGlkSession:
     def _consume_update(self, update: dict[str, Any]) -> InterpreterOutput:
         presentation = self._state.apply(update)
         presentation["protocol_updates"] = [update]
+        presentation["outbound_protocol_events"] = list(self._pending_outbound_protocol_events)
+        self._pending_outbound_protocol_events.clear()
+        self.last_outbound_protocol_events = []
         self.last_presentation = presentation
         actionable = [
             request
@@ -449,12 +454,16 @@ class RemGlkSession:
         process = self._process
         if process is None or process.stdin is None:
             raise InterpreterError("RemGlk process is not running")
-        raw = (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        wire_json = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        raw = (wire_json + "\n").encode("utf-8")
         try:
             process.stdin.write(raw)
             process.stdin.flush()
         except (BrokenPipeError, OSError) as error:
             raise InterpreterError(f"could not write RemGlk input: {error}{self._stderr_detail()}") from error
+        retained = {"event": dict(value), "wire_json": wire_json}
+        self._pending_outbound_protocol_events.append(retained)
+        self.last_outbound_protocol_events = [retained]
 
     def _read_update(self) -> dict[str, Any]:
         if self._queued_updates:
@@ -565,6 +574,12 @@ def location_window_comparisons(
             continue
         text = str(window.get("text") or "")
         normalized_text = normalized_location_text(text)
+        heights = [
+            window.get(name) for name in ("gridheight", "height")
+            if isinstance(window.get(name), int)
+        ]
+        if not normalized_text or (heights and max(heights) <= 0):
+            continue
         result.append({
             "window_id": window.get("id"),
             "window_rock": window.get("rock"),

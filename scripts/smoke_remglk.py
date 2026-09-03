@@ -45,6 +45,7 @@ def _summary(index: int, command: InterpreterInput | None, result: Any) -> dict[
             if isinstance(window, Mapping)
         ] if isinstance(windows, list) else [],
         "input_requests": presentation.get("input_requests", []),
+        "outbound_protocol_events": presentation.get("outbound_protocol_events", []),
         "exit": presentation.get("exit", False),
     }
 

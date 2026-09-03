@@ -213,7 +213,7 @@ PYTHONPYCACHEPREFIX=/tmp/hegelplayer-pycache PYTHONPATH=src python3 -m compileal
 git diff --check
 ```
 
-Current checkpoint: 175 tests pass.
+Current checkpoint: 177 tests pass.
 
 Relevant fixture sets and scripts:
 

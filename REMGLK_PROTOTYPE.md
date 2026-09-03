@@ -15,7 +15,7 @@ This is an opt-in transport experiment, not a production migration. HegelPlayer 
 - The compatibility `InterpreterOutput.text` contains only new buffer prose for the exchange. Status/grid text is not silently mixed into it.
 - Line and character commands are sent only when and where the game requests that input. Named character keys remain `SPACE`, `ENTER`, `UP`, `DOWN`, `LEFT`, and `RIGHT` at HegelPlayer's boundary.
 - The current protocol input requirement is exposed separately to decision-making. A locally invalid or line/key-incompatible proposal is reconciled before dispatch and recorded as `interpreter_input_recovered`; no rejected value is sent to the game. Recognizable forms such as a blank line or `space` at a character prompt become `key: SPACE`, `yes`/`no` become `y`/`n`, and single characters retain their value. Unrecognized character responses use `SPACE`; invalid line responses use `look`, preserving run continuity with an explicit diagnostic event.
-- Structured presentations are stored additively in `game_output` events and integrity-hashed. Old event logs without them still replay and verify.
+- Structured presentations are stored additively in `game_output` events and integrity-hashed. Each exchange retains both parsed inbound updates and the exact compact outbound JSON plus its parsed event; for example, symbolic `key: SPACE` is directly auditable as a wire-level character event whose `value` is `" "`. Old event logs without these additive fields still replay and verify.
 - Run manifests record VM routing and executable provenance. Mechanics reports and metrics expose the structured data.
 
 The backend deliberately advertises no optional RemGlk capabilities. Graphics, sound, hyperlinks, mouse input, timers, file prompts, and multiple simultaneous actionable requests are not supported in this prototype. Unexpected interactive states fail explicitly instead of being auto-advanced.
@@ -51,12 +51,13 @@ window_context_annotation = false
 Each structured `game_output` presentation contains:
 
 - `protocol_updates`: the ordered raw RemGlk update received for that exchange;
+- `outbound_protocol_events`: the parsed event and exact compact JSON written before that update;
 - `windows`: a normalized current projection of visible windows;
 - `changes`: turn-local changes, including new buffer prose and changed grid rows;
 - `input_requests`, `special_input`, `disabled`, `exit`, and generation metadata;
 - `flat_text`: the ordinary turn text handed to existing gameplay machinery.
 
-Raw protocol updates and normalized projections are evidence, not game-world truth. In particular, a grid window is not assumed to be a status bar, and its text is not assumed to be a location. The default shadow diagnostic only asks whether the annotator's location label appears as a complete normalized phrase in a grid window. It records comparable and matching cases for later analysis and has no authority to modify location, annotation, retrieval, decisions, or commands.
+Raw protocol updates and normalized projections are evidence, not game-world truth. In particular, a grid window is not assumed to be a status bar, and its text is not assumed to be a location. The default shadow diagnostic only asks whether the annotator's location label appears as a complete normalized phrase in a visible, nonempty grid window. Empty or zero-height grids are excluded from the comparable-turn denominator. It records comparable and matching cases for later analysis and has no authority to modify location, annotation, retrieval, decisions, or commands.
 
 `features.window_context_annotation = true` conditionally supplies bounded current window evidence to the existing annotator. It is off by default and has not been evaluated with model calls. Enabling it is an experiment, not a promotion.
 

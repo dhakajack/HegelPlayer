@@ -439,6 +439,34 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(InterpreterInput("look", "line"), value)
         self.assertIn("continuity fallback", detail["reason"])
 
+    def test_location_metrics_exclude_empty_or_zero_height_grid_comparisons(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = make_store(Path(temporary))
+            store.append_event("window_location_diagnostic", {
+                "location_label": "Hoosegow",
+                "grid_windows_compared": 1,
+                "matches": 0,
+                "comparisons": [{
+                    "text": "",
+                    "whole_label_contained": False,
+                    "window_geometry": {"gridheight": 0, "height": 0},
+                }],
+            }, turn_id=0)
+            store.append_event("window_location_diagnostic", {
+                "location_label": "Jail Cell",
+                "grid_windows_compared": 1,
+                "matches": 1,
+                "comparisons": [{
+                    "text": "Jail Cell  Score: 0/24",
+                    "whole_label_contained": True,
+                    "window_geometry": {"gridheight": 1, "height": 1},
+                }],
+            }, turn_id=1)
+            metrics = derive_metrics(store)
+            self.assertEqual(1, metrics["window_location_comparable_turns"])
+            self.assertEqual(1, metrics["window_location_matched_turns"])
+            self.assertEqual(1.0, metrics["window_location_match_rate"])
+
     def test_hypothesis_maintenance_failure_is_explicit_and_nonfatal(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

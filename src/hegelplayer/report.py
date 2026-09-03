@@ -284,11 +284,13 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             presentation = data["presentation"]
             windows = presentation.get("windows", [])
             requests = presentation.get("input_requests", [])
+            outbound = presentation.get("outbound_protocol_events", [])
             lines.extend([
                 f"Structured presentation SHA-256: {_inline(data.get('presentation_sha256'))}.",
                 f"RemGlk generation {_inline(presentation.get('generation'))}; "
                 f"{len(windows) if isinstance(windows, list) else 0} windows; "
-                f"{len(requests) if isinstance(requests, list) else 0} input requests.", "",
+                f"{len(requests) if isinstance(requests, list) else 0} input requests; "
+                f"{len(outbound) if isinstance(outbound, list) else 0} exact outbound protocol events.", "",
             ])
             lines.extend(_details("Exact structured presentation", presentation))
     elif event_type in {"model_call_completed", "model_call_failed"}:

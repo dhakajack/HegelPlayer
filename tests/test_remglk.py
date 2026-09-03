@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import io
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -176,6 +178,32 @@ class RemGlkProtocolTests(unittest.TestCase):
         self.assertEqual("untrusted_game_presentation", context["trust"])
         self.assertIn("must not override", context["guidance"])
         self.assertEqual({"grid", "buffer"}, {item["type"] for item in context["windows"]})
+
+        empty_grid = {
+            "windows": [{
+                "id": 9, "type": "grid", "gridheight": 0, "height": 0,
+                "text": "",
+            }],
+        }
+        self.assertEqual([], location_window_comparisons(empty_grid, "Gallery"))
+
+    def test_exact_outbound_wire_json_is_attached_to_the_resulting_exchange(self) -> None:
+        session = RemGlkSession(InterpreterConfig())
+        stream = io.BytesIO()
+        session._process = SimpleNamespace(stdin=stream)
+        event = {"type": "char", "gen": 1, "window": 22, "value": " "}
+        session._write_event(event)
+        self.assertEqual(b'{"type":"char","gen":1,"window":22,"value":" "}\n', stream.getvalue())
+        self.assertEqual(event, session.last_outbound_protocol_events[0]["event"])
+
+        with patch.object(session, "is_alive", return_value=False):
+            output = session._consume_update({
+                "type": "update", "gen": 1, "windows": [], "input": [], "exit": True,
+            })
+        retained = output.presentation["outbound_protocol_events"]
+        self.assertEqual(event, retained[0]["event"])
+        self.assertEqual('{"type":"char","gen":1,"window":22,"value":" "}', retained[0]["wire_json"])
+        self.assertEqual([], session.last_outbound_protocol_events)
 
     def test_session_binds_validated_input_to_the_exact_request(self) -> None:
         session = RemGlkSession(InterpreterConfig())

@@ -327,6 +327,9 @@ class GameRunner:
             failed_presentation = getattr(self.session, "last_presentation", None)
             if isinstance(error, InterpreterError) and isinstance(failed_presentation, Mapping):
                 failure["interpreter_presentation"] = dict(failed_presentation)
+            failed_outbound = getattr(self.session, "last_outbound_protocol_events", None)
+            if isinstance(error, InterpreterError) and isinstance(failed_outbound, list):
+                failure["interpreter_outbound_protocol_events"] = list(failed_outbound)
             self.store.append_event("run_failed", failure)
             raise
         finally:
