@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 from contextlib import redirect_stdout
+import hashlib
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -771,12 +773,32 @@ class RunnerTests(unittest.TestCase):
             root = Path(temporary)
             story = root / "story.gblorb"
             story.write_bytes(b"FORM fixture")
-            bocfel = root / "bocfel"
-            glulxe = root / "glulxe"
+            bin_root = root / "stack" / "bin"
+            bin_root.mkdir(parents=True)
+            bocfel = bin_root / "bocfel"
+            glulxe = bin_root / "glulxe"
             bocfel.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             glulxe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             bocfel.chmod(0o755)
             glulxe.chmod(0o755)
+            glulxe_sha256 = hashlib.sha256(glulxe.read_bytes()).hexdigest()
+            (root / "stack" / "build-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "components": {
+                            "remglk": {"name": "RemGlk", "version": "0.3.2"},
+                            "bocfel": {"name": "Bocfel", "version": "2.5"},
+                            "glulxe": {
+                                "name": "Glulxe",
+                                "version": "0.6.1",
+                                "executable_sha256": glulxe_sha256,
+                            },
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
             base = self._config()
             config = replace(
                 base,
@@ -800,6 +822,16 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual("glulx", manifest["interpreter"]["vm"])
                 self.assertEqual(str(glulxe), manifest["interpreter"]["executable"])
                 self.assertEqual(64, len(manifest["interpreter"]["executable_sha256"]))
+                self.assertEqual("Glulxe 0.6.1", manifest["interpreter"]["version"])
+                self.assertIsNone(manifest["interpreter"]["version_probe_output"])
+                self.assertEqual(
+                    "verified_bootstrap_manifest",
+                    manifest["interpreter"]["components"]["source"],
+                )
+                self.assertEqual(
+                    "RemGlk",
+                    manifest["interpreter"]["components"]["io_library"]["name"],
+                )
             finally:
                 runner.retrieval.close()
 

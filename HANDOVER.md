@@ -4,7 +4,7 @@ Date: 2026-09-02
 
 Paste this note into a fresh session to continue the project. Work from the repository root at `/Users/jack03/Documents/Projects/HegelPlayer`.
 
-Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. A separately gated RemGlk transport prototype is implemented on `experiment/remglk-prototype`, using Bocfel for Z-machine stories and Glulxe for Glulx stories. It is opt-in: tmux/dfrotz remains the checked-in production default. Read `REMGLK_PROTOTYPE.md` before extending or promoting it.
+Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. RemGlk is a supported opt-in backend, using Bocfel for Z-machine stories and Glulxe for Glulx stories. tmux/dfrotz remains the checked-in default. Read `REMGLK_PROTOTYPE.md` for the evidence, exact support boundary, and known limitations before extending it.
 
 ## First orientation
 

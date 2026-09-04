@@ -8,7 +8,7 @@ The initial baseline supports one-shot, critique/revise, and Full Hegel decision
 
 ## Status
 
-The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. An opt-in RemGlk prototype now provides one structured transport for Bocfel (Z-machine) and Glulxe (Glulx), while the production default remains tmux/dfrotz. See [`REMGLK_PROTOTYPE.md`](REMGLK_PROTOTYPE.md) for its exact scope and smoke-test evidence. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
+The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. RemGlk is now a supported opt-in backend providing one structured transport for Bocfel (Z-machine) and Glulxe (Glulx), while the checked-in default remains tmux/dfrotz. See [`REMGLK_PROTOTYPE.md`](REMGLK_PROTOTYPE.md) for its exact scope, evidence, and known limitations. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
 
 ## Intended usage
 
@@ -30,7 +30,7 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 
 Other feature switches and budgets live in `hegelplayer.toml`. The production defaults keep hypotheses off and conditional candidate-change verification on. `features.hypotheses`, `features.candidate_change_verification`, `run.immediate_context_turns`, and `retrieval.use_annotations` remain explicit switches for focused comparisons.
 
-To try the structured interpreter prototype without changing the checked-in default, first build the pinned local stack and smoke-test a story without loading a model:
+To use the structured interpreter backend without changing the checked-in default, first build the pinned local stack and smoke-test a story without loading a model:
 
 ```sh
 scripts/bootstrap_remglk.sh
@@ -42,6 +42,8 @@ Then set `interpreter.backend = "remglk"` in a local configuration. `.z1` throug
 RemGlk's current line/character request is supplied to decision-making as an application-controlled constraint. If a model or checkpoint nevertheless returns a locally invalid or wrong-kind input, HegelPlayer records the original and a deterministic pre-dispatch replacement in `interpreter_input_recovered` and continues. Transport failures after dispatch remain fatal because automatic retry could duplicate an input in uncertain interpreter state.
 
 Structured presentations retain exact compact outbound RemGlk JSON alongside parsed outbound events and incoming updates. Location-agreement metrics count only visible grids containing nonempty text, so an allocated but zero-height title-screen grid does not become a false mismatch.
+
+The bootstrap also writes `build/remglk-stack/build-manifest.json`. Run manifests use it to report Glulxe or Bocfel separately from RemGlk only when its executable hash identifies the selected binary exactly. A reproducible model-free Z-machine comparison is available as `scripts/compare_zmachine_transports.py`; its fixed cases and latest checked interpretation are in `fixtures/transport-differential/`.
 
 Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. oMLX calls additionally use its native `structured_outputs` JSON-schema path: missing grammar support or schema-compilation failure is an HTTP error and cannot silently degrade to prompt-only JSON guidance. Native grammar acceptance does not by itself guarantee a completed valid value: a model can repeatedly choose schema-permitted whitespace until the output limit, so HegelPlayer's local parse/schema validation and bounded retry remain necessary. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table, except fields HegelPlayer owns for schema enforcement. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
 

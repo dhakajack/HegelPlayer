@@ -563,6 +563,20 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         interpreter_vm = "zmachine"
     interpreter_path = shutil.which(configured_path) or configured_path
     executable_file = Path(interpreter_path)
+    executable_sha256 = _file_sha256(executable_file) if executable_file.is_file() else None
+    interpreter_version = None
+    version_probe_output = None
+    interpreter_components = None
+    if config.interpreter.backend == "remglk":
+        version_probe_output = _remglk_command_version(interpreter_path)
+        interpreter_version, interpreter_components = _remglk_build_provenance(
+            executable_file,
+            interpreter_vm,
+            executable_sha256,
+            version_probe_output,
+        )
+    else:
+        interpreter_version = _command_version([interpreter_path, "-v"])
     return {
         "schema_version": 1,
         "run_id": run_id,
@@ -579,12 +593,10 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         "interpreter": {
             "backend": config.interpreter.backend,
             "executable": interpreter_path,
-            "version": (
-                _remglk_command_version(interpreter_path)
-                if config.interpreter.backend == "remglk"
-                else _command_version([interpreter_path, "-v"])
-            ),
-            "executable_sha256": _file_sha256(executable_file) if executable_file.is_file() else None,
+            "version": interpreter_version,
+            "version_probe_output": version_probe_output,
+            "components": interpreter_components,
+            "executable_sha256": executable_sha256,
             "vm": interpreter_vm,
             "protocol": interpreter_protocol,
             "configuration": asdict(config.interpreter),
@@ -704,6 +716,39 @@ def _remglk_command_version(executable: str) -> str | None:
             if text:
                 return text
     return None
+
+
+def _remglk_build_provenance(
+    executable: Path,
+    vm: str | None,
+    executable_sha256: str | None,
+    probe_output: str | None,
+) -> tuple[str | None, dict[str, Any] | None]:
+    """Use bootstrap metadata only when it identifies the selected executable exactly."""
+    component_name = {"zmachine": "bocfel", "glulx": "glulxe"}.get(vm or "")
+    if component_name is None or executable_sha256 is None:
+        return probe_output, None
+    try:
+        manifest_path = executable.resolve().parent.parent / "build-manifest.json"
+        document = json.loads(manifest_path.read_text(encoding="utf-8"))
+        components = document["components"]
+        interpreter = components[component_name]
+        remglk = components["remglk"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        return probe_output, None
+    if not isinstance(interpreter, Mapping) or not isinstance(remglk, Mapping):
+        return probe_output, None
+    if interpreter.get("executable_sha256") != executable_sha256:
+        return probe_output, None
+    name = interpreter.get("name")
+    version = interpreter.get("version")
+    label = f"{name} {version}" if isinstance(name, str) and isinstance(version, str) else probe_output
+    return label, {
+        "source": "verified_bootstrap_manifest",
+        "build_manifest": str(manifest_path),
+        "vm_interpreter": dict(interpreter),
+        "io_library": dict(remglk),
+    }
 
 
 def _git_state() -> tuple[str | None, bool | None]:

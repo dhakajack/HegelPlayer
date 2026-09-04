@@ -84,9 +84,44 @@ make -C "$GLULXE_SOURCE" \
 install -m 755 "$BOCFEL_SOURCE/bocfel" "$BIN_ROOT/bocfel"
 install -m 755 "$GLULXE_SOURCE/glulxe" "$BIN_ROOT/glulxe"
 
+REMGLK_COMMIT=$(git -C "$REMGLK_SOURCE" rev-parse HEAD)
+GLULXE_COMMIT=$(git -C "$GLULXE_SOURCE" rev-parse HEAD)
+BOCFEL_EXECUTABLE_SHA256=$(shasum -a 256 "$BIN_ROOT/bocfel" | awk '{print $1}')
+GLULXE_EXECUTABLE_SHA256=$(shasum -a 256 "$BIN_ROOT/glulxe" | awk '{print $1}')
+cat > "$BUILD_ROOT/build-manifest.json" <<EOF
+{
+  "schema_version": 1,
+  "components": {
+    "remglk": {
+      "name": "RemGlk",
+      "version": "0.3.2",
+      "tag": "$REMGLK_TAG",
+      "repository": "https://github.com/erkyrath/remglk.git",
+      "source_commit": "$REMGLK_COMMIT"
+    },
+    "bocfel": {
+      "name": "Bocfel",
+      "version": "$BOCFEL_VERSION",
+      "source_url": "https://cspiegel.github.io/bocfel/downloads/bocfel-$BOCFEL_VERSION.tar.gz",
+      "source_archive_sha256": "$BOCFEL_SHA256",
+      "executable_sha256": "$BOCFEL_EXECUTABLE_SHA256"
+    },
+    "glulxe": {
+      "name": "Glulxe",
+      "version": "0.6.1",
+      "tag": "$GLULXE_TAG",
+      "repository": "https://github.com/erkyrath/glulxe.git",
+      "source_commit": "$GLULXE_COMMIT",
+      "executable_sha256": "$GLULXE_EXECUTABLE_SHA256"
+    }
+  }
+}
+EOF
+
 echo "Built pinned RemGlk interpreter stack:"
 echo "  RemGlk $REMGLK_TAG"
 echo "  Bocfel $BOCFEL_VERSION ($BOCFEL_SHA256)"
 echo "  Glulxe $GLULXE_TAG"
 echo "  $BIN_ROOT/bocfel"
 echo "  $BIN_ROOT/glulxe"
+echo "  $BUILD_ROOT/build-manifest.json"
