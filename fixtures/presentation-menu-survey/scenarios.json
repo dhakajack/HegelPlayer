@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "name": "anchor-startup-and-help-menu",
+      "game": "games/anchor.z8",
+      "startup_inputs": [
+        {"kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"kind": "key", "text": "SPACE", "expected_ready": "line_input"}
+      ],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "char_input"},
+        {"phase": "navigate", "kind": "key", "text": "n", "expected_ready": "char_input"},
+        {"phase": "exit_help", "kind": "key", "text": "q", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "savoir-faire-help-menu",
+      "game": "games/Savoir-Faire.zblorb",
+      "startup_inputs": [],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "char_input"},
+        {"phase": "navigate", "kind": "key", "text": "n", "expected_ready": "char_input"},
+        {"phase": "exit_help", "kind": "key", "text": "q", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "hoosegow-help-menu",
+      "game": "games/hoosegow.zblorb",
+      "startup_inputs": [{"kind": "key", "text": "SPACE", "expected_ready": "line_input"}],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "char_input"},
+        {"phase": "navigate", "kind": "key", "text": "n", "expected_ready": "char_input"},
+        {"phase": "exit_help", "kind": "key", "text": "q", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "stew-help-menu",
+      "game": "games/stew.gblorb",
+      "startup_inputs": [],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "char_input"},
+        {"phase": "navigate", "kind": "key", "text": "n", "expected_ready": "char_input"},
+        {"phase": "exit_help", "kind": "key", "text": "q", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "rover-help-menu",
+      "game": "games/Rover.gblorb",
+      "startup_inputs": [
+        {"kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"kind": "key", "text": "SPACE", "expected_ready": "line_input"}
+      ],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "char_input"},
+        {"phase": "navigate", "kind": "key", "text": "n", "expected_ready": "char_input"},
+        {"phase": "exit_help", "kind": "key", "text": "q", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "violet-inline-help",
+      "game": "games/Violet.zblorb",
+      "startup_inputs": [{"kind": "key", "text": "SPACE", "expected_ready": "line_input"}],
+      "steps": [
+        {"phase": "normal_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"},
+        {"phase": "enter_help", "kind": "line", "text": "help", "expected_ready": "line_input"},
+        {"phase": "restored_snapshot", "kind": "line", "text": "look", "expected_ready": "line_input"}
+      ]
+    }
+  ]
+}

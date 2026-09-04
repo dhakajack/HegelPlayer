@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "provenance": "Synthetic protocol-realizable coverage for layout cases not observed in the six-game survey",
+  "cases": [
+    {
+      "name": "help-replaces-gameplay-windows-and-restores-equivalent-layout-with-new-ids",
+      "snapshots": [
+        {
+          "phase": "gameplay_before",
+          "windows": [
+            {"id": 10, "type": "grid", "rock": 2, "top": 0, "left": 0, "width": 100, "height": 1, "text": "Gallery Score: 4"},
+            {"id": 11, "type": "buffer", "rock": 1, "top": 1, "left": 0, "width": 100, "height": 39}
+          ],
+          "changes": [{"id": 11, "type": "buffer", "text": "You are in the gallery."}],
+          "input_requests": [{"id": 11, "type": "line", "gen": 1}],
+          "flat_text": "You are in the gallery."
+        },
+        {
+          "phase": "help",
+          "windows": [
+            {"id": 20, "type": "grid", "rock": 9, "top": 0, "left": 0, "width": 100, "height": 40, "text": "HELP\nN = next topic   Q = resume game\n> Movement\n  Objects"}
+          ],
+          "changes": [{"id": 20, "type": "grid", "text": "HELP\nN = next topic   Q = resume game\n> Movement\n  Objects"}],
+          "input_requests": [{"id": 20, "type": "char", "gen": 2}],
+          "flat_text": ""
+        },
+        {
+          "phase": "gameplay_restored",
+          "windows": [
+            {"id": 30, "type": "grid", "rock": 2, "top": 0, "left": 0, "width": 100, "height": 1, "text": "Gallery Score: 4"},
+            {"id": 31, "type": "buffer", "rock": 1, "top": 1, "left": 0, "width": 100, "height": 39}
+          ],
+          "changes": [{"id": 31, "type": "buffer", "text": "Gallery\nYou are in the gallery."}],
+          "input_requests": [{"id": 31, "type": "line", "gen": 3}],
+          "flat_text": "Gallery\nYou are in the gallery."
+        }
+      ]
+    }
+  ]
+}

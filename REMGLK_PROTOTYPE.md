@@ -61,6 +61,8 @@ Raw protocol updates and normalized projections are evidence, not game-world tru
 
 Human-facing terminal and mechanics output uses a deterministic textual projection ordered by each window's top and left coordinates, with stable protocol order as fallback. It includes window identity, type, geometry, changed state, ordered rows, and input target without assigning a semantic role or recreating graphical spacing. The terminal view is capped at 2,000 characters and always retains the input request; `mechanics.md` is unbounded and follows the readable projection with exact raw buffer output and complete canonical presentation JSON.
 
+The model-free survey in `fixtures/presentation-menu-survey/` records help entry, navigation, exit, and gameplay restoration across four Z-machine and two Glulx stories. Modal help commonly expands the existing top grid, shrinks the buffer, and changes line input to character input; Violet instead prints inline help without changing layout. Anchor demonstrates that a grid may temporarily have zero height during an interface sequence. Later epoch logic must suspend gameplay calibration during modal interfaces, treat absence as missing evidence, and distinguish menu navigation such as `N = next subject` from game-world directions.
+
 `features.window_context_annotation = true` conditionally supplies bounded current window evidence to the existing annotator. It is off by default and has not been evaluated with model calls. Enabling it is an experiment, not a promotion.
 
 ## Native smoke evidence
