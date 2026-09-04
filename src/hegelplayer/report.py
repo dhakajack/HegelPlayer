@@ -403,7 +403,7 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
     elif event_type == "window_location_diagnostic":
         consumed.update({
             "authority", "source_presentation_sha256", "location_label",
-            "grid_windows_compared", "matches", "comparisons",
+            "epoch_id", "epoch_classification", "grid_windows_compared", "matches", "comparisons",
         })
         lines.extend([
             "Window/location comparison is **shadow-only** and cannot alter annotation or gameplay.", "",
@@ -413,6 +413,24 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Source presentation SHA-256: {_inline(data.get('source_presentation_sha256'))}.", "",
         ])
         lines.extend(_details("Grid-window comparisons", data.get("comparisons")))
+    elif event_type == "presentation_epoch_observed":
+        consumed.update({
+            "authority", "source_presentation_sha256", "epoch", "location_calibration",
+        })
+        epoch = data.get("epoch", {})
+        calibration = data.get("location_calibration", {})
+        comparisons = calibration.get("comparisons", []) if isinstance(calibration, Mapping) else []
+        lines.extend([
+            "Presentation epoch and calibration are **shadow-only** and cannot alter annotation or gameplay.", "",
+            f"Epoch {_inline(epoch.get('epoch_id'))}; class {_inline(epoch.get('classification'))}; "
+            f"transition {_inline(epoch.get('transition'))}; resumed from "
+            f"{_inline(epoch.get('resumed_from_epoch_id'))}.",
+            f"Location calibration: {_inline(calibration.get('status'))}; "
+            f"{len(comparisons) if isinstance(comparisons, list) else 0} grid sources considered.",
+            f"Source presentation SHA-256: {_inline(data.get('source_presentation_sha256'))}.", "",
+        ])
+        lines.extend(_details("Deterministic epoch record", epoch))
+        lines.extend(_details("Shadow location calibration", calibration))
     elif event_type == "interpreter_input_recovered":
         consumed.update({
             "stage", "authority", "ready_reason", "expected_kind",

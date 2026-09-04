@@ -196,6 +196,19 @@ def derive_metrics(
     window_location_diagnostics = [
         event for event in events if event.get("type") == "window_location_diagnostic"
     ]
+    presentation_epochs = [
+        event for event in events if event.get("type") == "presentation_epoch_observed"
+    ]
+    presentation_epoch_classes = Counter(
+        str(event.get("data", {}).get("epoch", {}).get("classification"))
+        for event in presentation_epochs
+    )
+    presentation_calibration_comparisons = [
+        comparison
+        for event in presentation_epochs
+        for comparison in event.get("data", {}).get("location_calibration", {}).get("comparisons", [])
+        if isinstance(comparison, Mapping)
+    ]
     input_recoveries = [
         event for event in events if event.get("type") == "interpreter_input_recovered"
     ]
@@ -227,6 +240,17 @@ def derive_metrics(
             matched_window_location_turns / comparable_window_location_turns,
             6,
         ) if comparable_window_location_turns else 0.0,
+        "presentation_epoch_observations": len(presentation_epochs),
+        "presentation_epoch_transitions": sum(
+            bool(event.get("data", {}).get("epoch", {}).get("transition"))
+            for event in presentation_epochs
+        ),
+        "presentation_epoch_classes": dict(sorted(presentation_epoch_classes.items())),
+        "presentation_location_calibration_comparisons": len(presentation_calibration_comparisons),
+        "presentation_strong_secondary_evidence": sum(
+            bool(item.get("strong_secondary_evidence"))
+            for item in presentation_calibration_comparisons
+        ),
         "interpreter_input_recoveries": len(input_recoveries),
         "interpreter_input_recoveries_by_reason": dict(sorted(Counter(
             str(event.get("data", {}).get("reason")) for event in input_recoveries

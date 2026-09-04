@@ -384,12 +384,19 @@ class RunnerTests(unittest.TestCase):
             diagnostics = [
                 event for event in store.events() if event["type"] == "window_location_diagnostic"
             ]
+            epochs = [
+                event for event in store.events() if event["type"] == "presentation_epoch_observed"
+            ]
             self.assertEqual(2, len(diagnostics))
+            self.assertEqual(2, len(epochs))
             self.assertTrue(all(event["data"]["authority"] == "shadow_only" for event in diagnostics))
+            self.assertTrue(all(event["data"]["authority"] == "shadow_only" for event in epochs))
             metrics = derive_metrics(store)
             self.assertEqual(2, metrics["structured_game_output_turns"])
             self.assertEqual(2, metrics["window_location_matched_turns"])
             self.assertEqual(1.0, metrics["window_location_match_rate"])
+            self.assertEqual(2, metrics["presentation_epoch_observations"])
+            self.assertEqual(1, metrics["presentation_epoch_transitions"])
             self.assertLess(displayed[0].index("WINDOW 1"), displayed[0].index("WINDOW 2"))
             self.assertLess(displayed[0].index("WINDOW 2"), displayed[0].index("INPUT REQUEST"))
             report = store.mechanics_path.read_text(encoding="utf-8")

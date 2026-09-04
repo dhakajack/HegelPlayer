@@ -37,6 +37,7 @@ from .remglk import (
 )
 from .model import ModelError, ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
+from .presentation import PresentationEpochTracker
 from .report import write_mechanics_report
 from .retrieval import QUERY_SOURCE_LIMITS, QUERY_TERM_LIMIT, RetrievalIndex, RetrievalResult
 from .repetition import RepeatGuard
@@ -84,6 +85,14 @@ class GameRunner:
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
         self.context = ContextBuilder(config.run.immediate_context_turns)
         self.repeat_guard = RepeatGuard(store)
+        manifest = store.read_manifest()
+        game = manifest.get("game", {})
+        game_identity = (
+            str(game.get("sha256"))
+            if isinstance(game, Mapping) and game.get("sha256")
+            else store.run_id
+        )
+        self.presentation_epochs = PresentationEpochTracker(game_identity)
         self.engine: DecisionEngine = create_engine(
             config.run.decision_mode,
             roles,
@@ -155,6 +164,11 @@ class GameRunner:
                     output=pending_output,
                     presentation=pending_presentation,
                 )
+                epoch_observation = (
+                    self.presentation_epochs.observe(pending_presentation)
+                    if pending_presentation is not None
+                    else None
+                )
                 turn = TurnRecord(
                     turn_id=turn_id,
                     command=pending_command.text if pending_command else None,
@@ -180,16 +194,48 @@ class GameRunner:
                     prior_location_label=prior_location_label,
                 )
                 if pending_presentation is not None:
-                    comparisons = location_window_comparisons(
+                    location_label = (
+                        annotation.get("location_label")
+                        if isinstance(annotation, Mapping)
+                        else None
+                    )
+                    calibration = self.presentation_epochs.record_location(
                         pending_presentation,
-                        annotation.get("location_label") if isinstance(annotation, Mapping) else None,
+                        location_label,
+                        comparison_id=turn_id,
+                    )
+                    self.store.append_event(
+                        "presentation_epoch_observed",
+                        {
+                            "authority": "shadow_only",
+                            "source_presentation_sha256": event["data"].get("presentation_sha256"),
+                            "epoch": epoch_observation,
+                            "location_calibration": calibration,
+                        },
+                        turn_id=turn_id,
+                    )
+                    comparisons = (
+                        location_window_comparisons(pending_presentation, location_label)
+                        if epoch_observation is not None
+                        and epoch_observation["classification"] == "gameplay_candidate"
+                        else []
                     )
                     self.store.append_event(
                         "window_location_diagnostic",
                         {
                             "authority": "shadow_only",
                             "source_presentation_sha256": event["data"].get("presentation_sha256"),
-                            "location_label": annotation.get("location_label"),
+                            "location_label": location_label,
+                            "epoch_id": (
+                                epoch_observation.get("epoch_id")
+                                if isinstance(epoch_observation, Mapping)
+                                else None
+                            ),
+                            "epoch_classification": (
+                                epoch_observation.get("classification")
+                                if isinstance(epoch_observation, Mapping)
+                                else None
+                            ),
                             "grid_windows_compared": len(comparisons),
                             "matches": sum(item["whole_label_contained"] for item in comparisons),
                             "comparisons": comparisons,
