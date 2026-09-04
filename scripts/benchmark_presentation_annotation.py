@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Run and score the locked Stage 3 presentation-annotation experiment."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import hashlib
+import json
+from pathlib import Path
+import re
+import statistics
+from typing import Any, Iterable, Mapping
+
+from hegelplayer.config import GenerationConfig, load_config
+from hegelplayer.model import ModelError, OMLXRuntime, OpenAICompatibleClient, StructuredModelError
+from hegelplayer.presentation import PresentationEpochTracker
+from hegelplayer.presentation_annotation import (
+    PRESENTATION_ANNOTATION_SCHEMA,
+    bounded_nonbuffer_projection,
+    validate_presentation_annotation,
+)
+from hegelplayer.store import RunStore, atomic_write_text
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_ROOT = ROOT / "fixtures" / "presentation-annotation-gold"
+RUN_IDS = [
+    "bronze-20260903T161634053582Z", "violet-20260903T172451162493Z",
+    "hoosegow-20260902T164218760112Z", "stew-20260903T111427599592Z",
+]
+
+
+def arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixtures", type=Path, default=FIXTURE_ROOT / "locked-corpus.json")
+    parser.add_argument("--prompt", type=Path, default=FIXTURE_ROOT / "prompt-v1.system.txt")
+    parser.add_argument("--config", type=Path, default=ROOT / "hegelplayer.toml")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--trials", type=int, default=3)
+    parser.add_argument("--progress-every", type=int, default=10)
+    parser.add_argument("--no-manage-model", action="store_true")
+    return parser.parse_args()
+
+
+def _normalized(value: object) -> str:
+    return " ".join(re.findall(r"\w+", str(value).casefold(), flags=re.UNICODE))
+
+
+def _mean(values: Iterable[object]) -> float | None:
+    numbers = [float(value) for value in values if isinstance(value, (int, float))]
+    return round(statistics.mean(numbers), 3) if numbers else None
+
+
+def _cue_matches(predicted: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
+    if predicted.get("kind") != expected.get("kind"):
+        return False
+    predicted_rows = set(predicted.get("source_row_ids", []))
+    expected_rows = set(expected.get("accepted_source_row_ids", []))
+    if not predicted_rows or not predicted_rows.issubset(expected_rows):
+        return False
+    value = _normalized(predicted.get("value"))
+    return any(
+        value == accepted
+        or value in accepted
+        or accepted in value
+        for accepted in map(_normalized, expected.get("accepted_values", []))
+    )
+
+
+def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
+    if record.get("status") != "valid":
+        return
+    response_windows = record["response"]["windows"]
+    gold_windows = fixture["gold"]["windows"]
+    roles = []
+    predicted_cues = []
+    expected_cues = []
+    high_conflicts = []
+    explicit_location = fixture["gold"].get("explicit_buffer_location")
+    for response, gold in zip(response_windows, gold_windows, strict=True):
+        role_correct = response["primary_window_role"] == gold["primary_window_role"]
+        roles.append({
+            "window_id": response["window_id"],
+            "predicted": response["primary_window_role"],
+            "gold": gold["primary_window_role"],
+            "confidence": response["confidence"],
+            "correct": role_correct,
+        })
+        for cue in response["cues"]:
+            matches = [item for item in gold["expected_cues"] if _cue_matches(cue, item)]
+            scored = {
+                **cue, "window_id": response["window_id"],
+                "confidence": response["confidence"], "correct": bool(matches),
+            }
+            predicted_cues.append(scored)
+            if (
+                response["confidence"] == "high"
+                and cue["kind"] == "displayed_location_candidate"
+                and explicit_location
+                and _normalized(cue["value"]) != _normalized(explicit_location)
+            ):
+                high_conflicts.append(scored)
+        for cue in gold["expected_cues"]:
+            expected_cues.append({
+                **cue, "window_id": gold["window_id"],
+                "matched": any(_cue_matches(item, cue) for item in response["cues"]),
+            })
+    record.update({
+        "role_scores": roles,
+        "predicted_cue_scores": predicted_cues,
+        "expected_cue_scores": expected_cues,
+        "high_confidence_buffer_conflicts": high_conflicts,
+    })
+
+
+def _ratio(numerator: int, denominator: int) -> float | None:
+    return round(numerator / denominator, 6) if denominator else None
+
+
+def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
+    valid = [item for item in records if item.get("status") == "valid"]
+    roles = [score for item in valid for score in item.get("role_scores", [])]
+    predicted = [score for item in valid for score in item.get("predicted_cue_scores", [])]
+    expected = [score for item in valid for score in item.get("expected_cue_scores", [])]
+    high = [item for item in predicted if item["confidence"] == "high"]
+    obvious = [item for item in expected if item.get("obvious")]
+    menus = [item for item in roles if item["gold"] == "menu"]
+    inline_help = [
+        item for record in valid if record["fixture_id"] == "survey-violet-enter-help"
+        for item in record.get("role_scores", [])
+    ]
+    kinds = sorted({str(item["kind"]) for item in [*predicted, *expected]})
+    cue_by_kind = {}
+    for kind in kinds:
+        predictions = [item for item in predicted if item["kind"] == kind]
+        gold = [item for item in expected if item["kind"] == kind]
+        cue_by_kind[kind] = {
+            "predicted": len(predictions), "gold": len(gold),
+            "correct": sum(item["correct"] for item in predictions),
+            "precision": _ratio(sum(item["correct"] for item in predictions), len(predictions)),
+            "recall": _ratio(sum(item["matched"] for item in gold), len(gold)),
+        }
+    confidence = {}
+    for level in ("low", "medium", "high"):
+        role_group = [item for item in roles if item["confidence"] == level]
+        cue_group = [item for item in predicted if item["confidence"] == level]
+        confidence[level] = {
+            "windows": len(role_group),
+            "role_accuracy": _ratio(sum(item["correct"] for item in role_group), len(role_group)),
+            "cues": len(cue_group),
+            "cue_precision": _ratio(sum(item["correct"] for item in cue_group), len(cue_group)),
+        }
+    return {
+        "calls": len(records), "valid": len(valid), "validity": _ratio(len(valid), len(records)),
+        "role_accuracy": _ratio(sum(item["correct"] for item in roles), len(roles)),
+        "menu_role_accuracy": _ratio(sum(item["correct"] for item in menus), len(menus)),
+        "inline_help_grid_role_correct": bool(inline_help and all(item["correct"] for item in inline_help)),
+        "cue_precision": _ratio(sum(item["correct"] for item in predicted), len(predicted)),
+        "cue_recall": _ratio(sum(item["matched"] for item in expected), len(expected)),
+        "high_confidence_cue_precision": _ratio(sum(item["correct"] for item in high), len(high)),
+        "obvious_labeled_field_recall": _ratio(sum(item["matched"] for item in obvious), len(obvious)),
+        "high_confidence_buffer_conflicts": sum(
+            len(item.get("high_confidence_buffer_conflicts", [])) for item in valid
+        ),
+        "cue_by_kind": cue_by_kind,
+        "confidence_calibration": confidence,
+    }
+
+
+def estimate_live_call_rate() -> dict[str, Any]:
+    calls = turns = 0
+    per_run = {}
+    counter = re.compile(r"\b(Score|Moves|Turns|Time):\s*\S+", re.I)
+    for run_id in RUN_IDS:
+        store = RunStore(ROOT / "runs" / run_id)
+        game = store.read_manifest().get("game", {})
+        tracker = PresentationEpochTracker(str(game.get("sha256") or run_id))
+        previous_text = None
+        run_calls = run_turns = 0
+        for turn in store.turns():
+            if turn.presentation is None:
+                continue
+            run_turns += 1
+            epoch = tracker.observe(turn.presentation)
+            projection = bounded_nonbuffer_projection(turn.presentation)
+            text = "\n".join(
+                str(row["text"]) for window in projection["windows"] for row in window["rows"]
+            )
+            normalized = counter.sub(lambda match: f"{match.group(1)}:<counter>", text)
+            should_call = previous_text is None or epoch["transition"] or normalized != previous_text
+            run_calls += int(should_call)
+            previous_text = normalized
+        per_run[run_id] = {"turns": run_turns, "estimated_calls": run_calls}
+        turns += run_turns
+        calls += run_calls
+    return {"turns": turns, "estimated_calls": calls, "estimated_call_rate": _ratio(calls, turns), "runs": per_run}
+
+
+def main() -> None:
+    args = arguments()
+    if args.trials != 3:
+        raise SystemExit("the locked protocol requires exactly three matched repetitions")
+    corpus = json.loads(args.fixtures.resolve().read_text(encoding="utf-8"))
+    fixtures = corpus["fixtures"]
+    prompt = args.prompt.resolve().read_text(encoding="utf-8")
+    config = load_config(args.config.resolve())
+    runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds)
+    if not args.no_manage_model:
+        runtime.preflight(config.model.model_id)
+        print(f"Loading {config.model.model_id}...", flush=True)
+        runtime.load(config.model.model_id)
+    client = OpenAICompatibleClient(
+        config.model.base_url, config.model.model_id, config.model.timeout_seconds,
+        require_native_schema_enforcement=config.model.backend == "omlx",
+    )
+    records = []
+    total = len(fixtures) * args.trials
+    try:
+        print(f"Starting locked presentation annotation: {total} calls", flush=True)
+        for repeat in range(1, args.trials + 1):
+            for fixture in fixtures:
+                seed = 830000 + repeat
+                record: dict[str, Any] = {
+                    "fixture_id": fixture["id"], "source": fixture["source"],
+                    "repeat": repeat, "seed": seed,
+                }
+                completion = None
+                try:
+                    completion = client.complete_structured(
+                        system_prompt=prompt,
+                        data=fixture["input"],
+                        schema=PRESENTATION_ANNOTATION_SCHEMA,
+                        generation=GenerationConfig(
+                            temperature=0.0,
+                            max_tokens=max(500, config.model.annotation.max_tokens),
+                            max_attempts=1,
+                            extra_body={**dict(config.model.annotation.extra_body), "seed": seed},
+                        ),
+                    )
+                    validate_presentation_annotation(
+                        completion.content,
+                        fixture["input"]["untrusted_game_context"]["current_nonbuffer_projection"],
+                    )
+                    record.update({
+                        "status": "valid", "response": dict(completion.content),
+                        "raw_response": completion.raw_content,
+                        "prompt_tokens": completion.prompt_tokens,
+                        "completion_tokens": completion.completion_tokens,
+                        "duration_seconds": round(completion.duration_seconds, 3),
+                        "finish_reason": completion.finish_reason,
+                    })
+                except (ModelError, OSError, ValueError) as error:
+                    record.update({"status": "failed", "error_type": type(error).__name__, "error": str(error)})
+                    if completion is not None:
+                        record.update({
+                            "raw_response": completion.raw_content,
+                            "prompt_tokens": completion.prompt_tokens,
+                            "completion_tokens": completion.completion_tokens,
+                            "duration_seconds": round(completion.duration_seconds, 3),
+                            "finish_reason": completion.finish_reason,
+                        })
+                    elif isinstance(error, StructuredModelError):
+                        record["raw_response"] = error.raw_content
+                score_record(record, fixture)
+                records.append(record)
+                if len(records) % args.progress_every == 0 or record["status"] != "valid":
+                    print(f"  {len(records)}/{total}: valid={sum(x['status']=='valid' for x in records)}", flush=True)
+    finally:
+        if not args.no_manage_model:
+            print("Unloading model...", flush=True)
+            runtime.unload()
+
+    per_repeat = {
+        str(repeat): metrics([item for item in records if item["repeat"] == repeat])
+        for repeat in range(1, args.trials + 1)
+    }
+    pooled = metrics(records)
+    supported_kinds = {
+        kind: values for kind, values in pooled["cue_by_kind"].items() if values["gold"] >= 10
+    }
+    response_hashes: dict[str, set[str]] = defaultdict(set)
+    for record in records:
+        if record.get("status") == "valid":
+            response_hashes[record["fixture_id"]].add(hashlib.sha256(
+                json.dumps(record["response"], sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest())
+    criteria = {
+        "validity_at_least_98pct": pooled["validity"] is not None and pooled["validity"] >= 0.98,
+        "reviewed_high_confidence_precision_at_least_95pct": (
+            pooled["high_confidence_cue_precision"] is not None
+            and pooled["high_confidence_cue_precision"] >= 0.95
+        ),
+        "no_high_confidence_buffer_conflict": pooled["high_confidence_buffer_conflicts"] == 0,
+        "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
+            value["precision"] is not None and value["precision"] >= 0.90
+            for value in supported_kinds.values()
+        ),
+        "role_accuracy_at_least_90pct_each_repeat": all(
+            value["role_accuracy"] is not None and value["role_accuracy"] >= 0.90
+            for value in per_repeat.values()
+        ),
+        "menu_role_accuracy_at_least_90pct_each_repeat": all(
+            value["menu_role_accuracy"] is not None and value["menu_role_accuracy"] >= 0.90
+            for value in per_repeat.values()
+        ),
+        "obvious_labeled_field_recall_at_least_80pct_each_repeat": all(
+            value["obvious_labeled_field_recall"] is not None
+            and value["obvious_labeled_field_recall"] >= 0.80
+            for value in per_repeat.values()
+        ),
+        "inline_help_grid_not_reclassified_each_repeat": all(
+            value["inline_help_grid_role_correct"] for value in per_repeat.values()
+        ),
+    }
+    result = {
+        "benchmark_version": 1,
+        "fixture_count": len(fixtures), "trials_per_fixture": args.trials,
+        "model_id": config.model.model_id, "temperature": 0.0,
+        "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+        "production_changed": False,
+        "pooled_metrics": pooled, "metrics_by_repeat": per_repeat,
+        "comparison": {"success": all(criteria.values()), "criteria": criteria},
+        "exact_response_stability": {
+            "stable_fixtures": sum(len(values) == 1 for values in response_hashes.values()),
+            "valid_fixture_families": len(response_hashes),
+            "unstable_fixture_ids": sorted(key for key, values in response_hashes.items() if len(values) > 1),
+        },
+        "cost": {
+            "mean_prompt_tokens": _mean(item.get("prompt_tokens") for item in records),
+            "mean_completion_tokens": _mean(item.get("completion_tokens") for item in records),
+            "mean_latency_seconds": _mean(item.get("duration_seconds") for item in records),
+            "total_tokens": sum(int(item.get("prompt_tokens") or 0) + int(item.get("completion_tokens") or 0) for item in records),
+            "total_latency_seconds": round(sum(float(item.get("duration_seconds") or 0) for item in records), 3),
+        },
+        "estimated_live_invocation": estimate_live_call_rate(),
+        "records": records,
+    }
+    atomic_write_text(args.output.resolve(), json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({key: result[key] for key in (
+        "comparison", "pooled_metrics", "exact_response_stability", "cost", "estimated_live_invocation"
+    )}, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

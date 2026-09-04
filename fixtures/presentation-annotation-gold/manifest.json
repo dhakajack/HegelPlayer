@@ -1,0 +1,40 @@
+{
+  "empty_projection_fixtures": 4,
+  "fixture_count": 73,
+  "fixture_set_version": 1,
+  "gold_cue_counts": {
+    "displayed_location_candidate": 46,
+    "explicit_direction": 25,
+    "help_or_information_state": 9,
+    "input_or_menu_state": 20,
+    "moves_or_turns": 2,
+    "score": 32,
+    "time": 3
+  },
+  "gold_role_counts": {
+    "map": 12,
+    "menu": 9,
+    "other": 7,
+    "player_status": 7,
+    "status": 34
+  },
+  "locked_corpus_sha256": "bca9bf7ee1509585575e4a43dd01c465b9294bd0cfef6cbcc400194286e53cf9",
+  "production_changed": false,
+  "prompt_sha256": "dbd36d80971de23e76ce3461c33078d830d709b5ef76ed390e15c30495456b33",
+  "review_policy": "Gold assigned by the project agent from exact displayed rows; the owner waived a separate human-review pass.",
+  "selection_policy": "Prospectively selected retained turns plus the locked menu survey and three labeled synthetic boundary cases; fixed before model calls.",
+  "source_game_counts": {
+    "bronze": 12,
+    "hoosegow": 12,
+    "stew": 12,
+    "survey": 22,
+    "synthetic": 3,
+    "violet": 12
+  },
+  "source_kind_counts": {
+    "constructed_conflict": 1,
+    "locked_menu_survey": 22,
+    "retained_run": 48,
+    "synthetic_protocol_realizable": 2
+  }
+}

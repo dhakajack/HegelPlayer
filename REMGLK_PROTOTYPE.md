@@ -69,6 +69,10 @@ Location-bearing calibration remains shadow-only. Each structural grid source ne
 
 `features.window_context_annotation = true` conditionally supplies bounded current window evidence to the existing annotator. It is off by default and has not been evaluated with model calls. Enabling it is an experiment, not a promotion.
 
+Stage 3 adds a completely separate experimental presentation contract without wiring it into live runs. It receives at most 2,000 characters of complete non-buffer source rows, provisional epoch metadata, current command and buffer output, the effective annotation marked as derived context, and a bounded prior presentation summary only at transitions. It must return one primary role per supplied window and sparse row-cited cues. Local validation requires exact window coverage/order, same-window source rows, and literal display grounding.
+
+The locked 73-fixture, three-repetition v1 experiment is in `fixtures/presentation-annotation-gold/`. All 219 calls were valid and all fixtures were byte-stable across repetitions, but Gate 3 failed: high-confidence cue precision was 69.5%, menu-role accuracy was 44.4%, and every repetition assigned high confidence to a displayed location conflicting with explicit buffer context. The prompt also confused Bronze's rooms-visited counter with moves and Rover's memory quantity with score. No result has gameplay authority; Stage 4 remains blocked pending review and any separately locked v2 experiment.
+
 ## Native smoke evidence
 
 The local pinned binaries successfully reached and handled input in:
