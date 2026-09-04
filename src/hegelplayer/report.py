@@ -12,6 +12,7 @@ import sqlite3
 from typing import Any, Mapping, Sequence
 
 from .metrics import derive_hypothesis_diagnostics, derive_metrics
+from .remglk import render_presentation
 from .retrieval import FTS_COLUMNS, TURN_COLUMNS, turn_index_projection
 from .schemas import schemas_for_role
 from .store import RunStore, TurnRecord, atomic_write_text
@@ -278,14 +279,16 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         lines.extend([
             f"Actual input: `{_inline(data.get('command_kind') or 'opening')}` {_inline(data.get('command'))}",
             f"Output SHA-256: {_inline(data.get('output_sha256'))}", "",
-            "**Exact raw game output**", "", _pre(str(data.get("output", ""))), "",
         ])
         if isinstance(data.get("presentation"), Mapping):
             presentation = data["presentation"]
             windows = presentation.get("windows", [])
             requests = presentation.get("input_requests", [])
             outbound = presentation.get("outbound_protocol_events", [])
+            readable = render_presentation(presentation, str(data.get("output", "")))
             lines.extend([
+                "**Screen-ordered game display**", "", _pre(readable), "",
+                "**Exact raw buffer output**", "", _pre(str(data.get("output", ""))), "",
                 f"Structured presentation SHA-256: {_inline(data.get('presentation_sha256'))}.",
                 f"RemGlk generation {_inline(presentation.get('generation'))}; "
                 f"{len(windows) if isinstance(windows, list) else 0} windows; "
@@ -293,6 +296,8 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
                 f"{len(outbound) if isinstance(outbound, list) else 0} exact outbound protocol events.", "",
             ])
             lines.extend(_details("Exact structured presentation", presentation))
+        else:
+            lines.extend(["**Exact raw game output**", "", _pre(str(data.get("output", ""))), ""])
     elif event_type in {"model_call_completed", "model_call_failed"}:
         consumed.update({
             "role", "attempt", "max_attempts", "prompt_version", "prompt_sha256", "duration_seconds",

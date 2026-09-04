@@ -20,6 +20,7 @@ from .interpreter import InterpreterError, InterpreterInput, InterpreterOutput
 
 
 REMGLK_PRESENTATION_VERSION = 1
+TERMINAL_PRESENTATION_MAX_CHARACTERS = 2000
 _ZCODE_SUFFIX = re.compile(r"\.z[1-8]\Z", re.IGNORECASE)
 _MESSAGE_BOUNDARY = re.compile(br"\r?\n\r?\n")
 _REMGLK_NAMED_KEYS = {
@@ -598,22 +599,149 @@ def location_window_comparisons(
     return result
 
 
+def project_presentation(
+    presentation: Mapping[str, Any],
+    buffer_output: str = "",
+) -> dict[str, Any]:
+    """Project exact display evidence into stable screen order without assigning window roles."""
+    raw_changes = presentation.get("changes", [])
+    if not isinstance(raw_changes, list):
+        raw_changes = []
+    changes = {
+        item.get("id"): item
+        for item in raw_changes
+        if isinstance(item, Mapping)
+    }
+    raw_requests = presentation.get("input_requests", [])
+    requests = (
+        [dict(item) for item in raw_requests if isinstance(item, Mapping)]
+        if isinstance(raw_requests, list)
+        else []
+    )
+    request_ids = {item.get("id") for item in requests}
+    raw_windows = presentation.get("windows", [])
+    if not isinstance(raw_windows, list):
+        raw_windows = []
+    candidates: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+    buffer_count = sum(
+        1 for item in raw_windows
+        if isinstance(item, Mapping) and item.get("type") == "buffer"
+    )
+    for protocol_order, window in enumerate(raw_windows):
+        if not isinstance(window, Mapping):
+            continue
+        heights = [
+            window.get(name) for name in ("gridheight", "height")
+            if isinstance(window.get(name), int)
+        ]
+        if heights and max(heights) <= 0:
+            continue
+        window_id = window.get("id")
+        window_type = str(window.get("type") or "unknown")
+        change = changes.get(window_id)
+        if window_type == "buffer":
+            text = str(change.get("text") or "") if isinstance(change, Mapping) else ""
+            if buffer_count == 1 and buffer_output.strip():
+                text = buffer_output
+        else:
+            text = str(window.get("text") or "")
+        if not text.strip():
+            continue
+        source_lines = list(enumerate(text.splitlines(), 1))
+        while source_lines and not source_lines[0][1].strip():
+            source_lines.pop(0)
+        while source_lines and not source_lines[-1][1].strip():
+            source_lines.pop()
+        rows = []
+        for row_index, value in source_lines:
+            normalized = (
+                value.rstrip()
+                if window_type == "buffer"
+                else re.sub(r"[ \t]+", " ", value).strip()
+            )
+            rows.append({"row_id": f"W{window_id}R{row_index}", "text": normalized})
+        geometry = {
+            key: window.get(key)
+            for key in ("left", "top", "width", "height", "gridwidth", "gridheight")
+            if key in window
+        }
+        projected = {
+            "id": window_id,
+            "type": window_type,
+            "rock": window.get("rock"),
+            "geometry": geometry,
+            "protocol_order": protocol_order,
+            "changed": window_id in changes,
+            "input_requested": window_id in request_ids,
+            "rows": rows,
+        }
+        top = window.get("top")
+        left = window.get("left")
+        sort_key = (
+            not isinstance(top, (int, float)),
+            float(top) if isinstance(top, (int, float)) else 0.0,
+            not isinstance(left, (int, float)),
+            float(left) if isinstance(left, (int, float)) else 0.0,
+            protocol_order,
+            int(window_id) if isinstance(window_id, int) else 0,
+        )
+        candidates.append((sort_key, projected))
+    return {
+        "schema_version": 1,
+        "trust": "untrusted_game_data",
+        "evidence_kind": "game_display_text_projection",
+        "source_evidence": "exact_game_display",
+        "semantic_roles": "unassigned",
+        "windows": [item for _, item in sorted(candidates, key=lambda candidate: candidate[0])],
+        "input_requests": requests,
+    }
+
+
+def render_presentation(
+    presentation: Mapping[str, Any],
+    buffer_output: str = "",
+    *,
+    max_characters: int | None = None,
+) -> str:
+    """Render a readable screen-ordered projection; exact JSON remains the audit record."""
+    projection = project_presentation(presentation, buffer_output)
+    blocks: list[str] = []
+    for window in projection["windows"]:
+        geometry = window["geometry"]
+        position = ", ".join(
+            f"{key}={geometry[key]}" for key in ("top", "left", "width", "height") if key in geometry
+        ) or "position unavailable"
+        state = "changed" if window["changed"] else "unchanged"
+        requested = " · input requested" if window["input_requested"] else ""
+        header = f"--- WINDOW {window['id']} · {str(window['type']).upper()} · {state}{requested} · {position} ---"
+        blocks.append("\n".join([header, *(row["text"] for row in window["rows"])]))
+    if not any(window["type"] == "buffer" for window in projection["windows"]) and buffer_output.strip():
+        blocks.append(f"--- BUFFER OUTPUT · position unavailable ---\n{buffer_output}")
+    requests = projection["input_requests"]
+    request_block = ""
+    if requests:
+        request_lines = [
+            f"{item.get('type') or 'none'} input in window {item.get('id')}"
+            for item in requests
+        ]
+        request_block = "--- INPUT REQUEST ---\n" + "\n".join(request_lines)
+    window_rendering = "\n\n".join(blocks)
+    suffix = f"\n\n{request_block}" if request_block else ""
+    rendered = window_rendering + suffix
+    if max_characters is None or len(rendered) <= max_characters:
+        return rendered
+    notice = "\n\n[... game display truncated for terminal; complete presentation is retained ...]"
+    available = max(0, max_characters - len(notice) - len(suffix))
+    boundary = window_rendering.rfind("\n", 0, available + 1)
+    if boundary <= 0:
+        boundary = available
+    return window_rendering[:boundary].rstrip() + notice + suffix
+
+
 def render_window_summary(presentation: Mapping[str, Any]) -> str:
-    """Render bounded non-buffer window and input metadata for the live terminal."""
-    lines: list[str] = []
-    windows = presentation.get("windows", [])
-    if isinstance(windows, list):
-        for window in windows:
-            if not isinstance(window, Mapping) or window.get("type") == "buffer":
-                continue
-            text = str(window.get("text") or "").strip()
-            label = f"window {window.get('id')} ({window.get('type')})"
-            lines.append(f"[{label}] {text}" if text else f"[{label}]")
-    requests = presentation.get("input_requests", [])
-    if isinstance(requests, list):
-        for request in requests:
-            if isinstance(request, Mapping):
-                lines.append(
-                    f"[input requested: {request.get('type') or 'none'} in window {request.get('id')}]"
-                )
-    return "\n".join(lines)
+    """Compatibility wrapper for callers that need a bounded live presentation."""
+    return render_presentation(
+        presentation,
+        str(presentation.get("flat_text") or ""),
+        max_characters=TERMINAL_PRESENTATION_MAX_CHARACTERS,
+    )

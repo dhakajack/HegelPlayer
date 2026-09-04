@@ -363,6 +363,7 @@ class RunnerTests(unittest.TestCase):
             story.write_text("fixture", encoding="utf-8")
             store = make_store(root / "runs")
             roles = WindowContextRoles()
+            displayed = []
             config = replace(
                 self._config(),
                 features=FeatureConfig(window_context_annotation=True),
@@ -374,7 +375,7 @@ class RunnerTests(unittest.TestCase):
                 roles=roles,
                 checkpoint=ConsoleCheckpoint(False),
                 runtime=None,
-                output_function=lambda value: None,
+                output_function=displayed.append,
             )
             self.assertEqual("terminal", runner.run(story))
             self.assertEqual(2, len(store.turns()))
@@ -389,7 +390,10 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(2, metrics["structured_game_output_turns"])
             self.assertEqual(2, metrics["window_location_matched_turns"])
             self.assertEqual(1.0, metrics["window_location_match_rate"])
+            self.assertLess(displayed[0].index("WINDOW 1"), displayed[0].index("WINDOW 2"))
+            self.assertLess(displayed[0].index("WINDOW 2"), displayed[0].index("INPUT REQUEST"))
             report = store.mechanics_path.read_text(encoding="utf-8")
+            self.assertIn("Screen-ordered game display", report)
             self.assertIn("Exact structured presentation", report)
             self.assertIn("comparison is **shadow-only**", report)
 

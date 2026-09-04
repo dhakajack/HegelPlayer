@@ -31,8 +31,9 @@ from .remglk import (
     RemGlkSession,
     location_window_comparisons,
     remglk_executable,
-    render_window_summary,
+    render_presentation,
     story_vm,
+    TERMINAL_PRESENTATION_MAX_CHARACTERS,
 )
 from .model import ModelError, ModelRoleRunner, OMLXRuntime, OpenAICompatibleClient
 from .prompts import PromptRepository
@@ -136,11 +137,16 @@ class GameRunner:
             while True:
                 turn_id = len(turns)
                 source = "opening" if pending_command is None else f"after {pending_command.kind} input: {pending_command.text}"
-                window_summary = render_window_summary(pending_presentation) if pending_presentation else ""
+                if pending_presentation is not None:
+                    displayed_output = render_presentation(
+                        pending_presentation,
+                        pending_output,
+                        max_characters=TERMINAL_PRESENTATION_MAX_CHARACTERS,
+                    )
+                else:
+                    displayed_output = pending_output or "<no game output>"
                 self.output_function(
-                    f"\n=== GAME OUTPUT · TURN {turn_id} · {source} ===\n"
-                    f"{pending_output or '<no game output>'}"
-                    f"{f'\n--- WINDOW CONTEXT ---\n{window_summary}' if window_summary else ''}"
+                    f"\n=== GAME OUTPUT · TURN {turn_id} · {source} ===\n{displayed_output}"
                 )
                 event = self.store.record_game_output(
                     turn_id=turn_id,

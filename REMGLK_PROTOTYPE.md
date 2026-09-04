@@ -59,6 +59,8 @@ Each structured `game_output` presentation contains:
 
 Raw protocol updates and normalized projections are evidence, not game-world truth. In particular, a grid window is not assumed to be a status bar, and its text is not assumed to be a location. The default shadow diagnostic only asks whether the annotator's location label appears as a complete normalized phrase in a visible, nonempty grid window. Empty or zero-height grids are excluded from the comparable-turn denominator. It records comparable and matching cases for later analysis and has no authority to modify location, annotation, retrieval, decisions, or commands.
 
+Human-facing terminal and mechanics output uses a deterministic textual projection ordered by each window's top and left coordinates, with stable protocol order as fallback. It includes window identity, type, geometry, changed state, ordered rows, and input target without assigning a semantic role or recreating graphical spacing. The terminal view is capped at 2,000 characters and always retains the input request; `mechanics.md` is unbounded and follows the readable projection with exact raw buffer output and complete canonical presentation JSON.
+
 `features.window_context_annotation = true` conditionally supplies bounded current window evidence to the existing annotator. It is off by default and has not been evaluated with model calls. Enabling it is an experiment, not a promotion.
 
 ## Native smoke evidence

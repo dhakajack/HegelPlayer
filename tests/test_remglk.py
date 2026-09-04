@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -13,6 +14,8 @@ from hegelplayer.remglk import (
     RemGlkSession,
     RemGlkState,
     location_window_comparisons,
+    project_presentation,
+    render_presentation,
     story_vm,
     window_context_for_annotation,
 )
@@ -67,6 +70,46 @@ OPENING = {
 
 
 class RemGlkProtocolTests(unittest.TestCase):
+    def test_projection_is_screen_ordered_bounded_and_does_not_mutate_canonical_data(self) -> None:
+        presentation = {
+            "windows": [
+                {"id": 2, "type": "buffer", "top": 2, "left": 0, "width": 80, "height": 20},
+                {"id": 1, "type": "grid", "top": 0, "left": 0, "width": 80, "height": 2,
+                 "text": "  Gallery   Score: 0  \n\n  Moves: 1  "},
+                {"id": 5, "type": "grid", "top": 0, "left": 0, "height": 1, "text": "Tied"},
+                {"id": 3, "type": "grid", "text": "Unpositioned menu"},
+                {"id": 4, "type": "grid", "top": 1, "height": 0, "gridheight": 0, "text": "Hidden"},
+                {"id": 6, "type": "grid", "top": 1, "height": 1, "text": "   "},
+            ],
+            "changes": [
+                {"id": 1, "type": "grid", "text": "Gallery Score: 0"},
+                {"id": 2, "type": "buffer", "text": "You are in a gallery."},
+            ],
+            "input_requests": [{"id": 2, "type": "line", "gen": 1}],
+            "flat_text": "You are in a gallery.",
+        }
+        before = json.dumps(presentation, sort_keys=True)
+        projection = project_presentation(presentation, presentation["flat_text"])
+        self.assertEqual([1, 5, 2, 3], [item["id"] for item in projection["windows"]])
+        self.assertEqual(
+            ["Gallery Score: 0", "", "Moves: 1"],
+            [row["text"] for row in projection["windows"][0]["rows"]],
+        )
+        self.assertTrue(projection["windows"][0]["changed"])
+        self.assertFalse(projection["windows"][1]["changed"])
+        self.assertTrue(projection["windows"][2]["input_requested"])
+        self.assertEqual("game_display_text_projection", projection["evidence_kind"])
+        self.assertEqual("exact_game_display", projection["source_evidence"])
+        rendered = render_presentation(presentation, presentation["flat_text"])
+        self.assertLess(rendered.index("WINDOW 1"), rendered.index("WINDOW 5"))
+        self.assertLess(rendered.index("WINDOW 5"), rendered.index("WINDOW 2"))
+        self.assertLess(rendered.index("WINDOW 2"), rendered.index("WINDOW 3"))
+        bounded = render_presentation(presentation, presentation["flat_text"], max_characters=150)
+        self.assertIn("game display truncated for terminal", bounded)
+        self.assertTrue(bounded.endswith("line input in window 2"))
+        self.assertLessEqual(len(bounded), 150)
+        self.assertEqual(before, json.dumps(presentation, sort_keys=True))
+
     def test_story_suffix_routing_is_explicit(self) -> None:
         self.assertEqual("zmachine", story_vm(Path("game.z5")))
         self.assertEqual("zmachine", story_vm(Path("game.zblorb")))
