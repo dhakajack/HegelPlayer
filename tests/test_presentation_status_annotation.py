@@ -18,6 +18,9 @@ class PresentationStatusAnnotationTests(unittest.TestCase):
         self.assertEqual(60,len(corpus["fixtures"]))
         self.assertEqual(manifest["locked_corpus_sha256"],hashlib.sha256(raw.encode()).hexdigest())
         self.assertEqual({"displayed_location_candidate":47,"displayed_spatial_direction":25},manifest["gold_cue_counts"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual("early_stopped_validity_gate_failed",manifest["review_status"])
+        self.assertEqual((31,15,16),(manifest["scored_completed_calls"],manifest["scored_valid_calls"],manifest["scored_failed_calls"]))
         self.assertTrue(all(f["input"]["untrusted_game_context"]["epoch_metadata"]["classification"]=="gameplay_candidate" for f in corpus["fixtures"]))
 
     def test_validator_accepts_grounded_location_and_rejects_counter_kind(self)->None:
@@ -28,5 +31,10 @@ class PresentationStatusAnnotationTests(unittest.TestCase):
         self.assertEqual(1,len(validate_presentation_status_annotation(value,projection)))
         value["windows"][0]["cues"][0]["kind"]="score"
         with self.assertRaises(SchemaError): validate_presentation_status_annotation(value,projection)
+
+    def test_early_stop_result_is_retained(self)->None:
+        result=(FIXTURES/"RESULTS-v1.md").read_text()
+        self.assertIn("only 15 were valid and 16 failed",result)
+        self.assertIn("No complete scored JSON artifact exists",result)
 
 if __name__=="__main__": unittest.main()
