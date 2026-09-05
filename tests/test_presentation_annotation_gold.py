@@ -79,5 +79,60 @@ class PresentationAnnotationGoldTests(unittest.TestCase):
         self.assertGreaterEqual(self.manifest["gold_role_counts"]["player_status"], 5)
 
 
+class PresentationAnnotationV2GoldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.manifest = json.loads((FIXTURES / "manifest-v2.json").read_text(encoding="utf-8"))
+        cls.corpus = json.loads((FIXTURES / "locked-corpus-v2.json").read_text(encoding="utf-8"))
+
+    def test_v2_corpus_and_prompt_are_hashed_before_model_calls(self) -> None:
+        prompt = (FIXTURES / "prompt-v2.system.txt").read_text(encoding="utf-8")
+        self.assertEqual(73, len(self.corpus["fixtures"]))
+        self.assertEqual("v2", self.corpus["annotation_contract_version"])
+        self.assertEqual(self.manifest["locked_corpus_sha256"], _canonical_hash(self.corpus))
+        self.assertEqual(
+            self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        )
+        self.assertFalse(self.manifest["model_calls_made"])
+        self.assertEqual("awaiting_owner_prompt_review", self.manifest["review_status"])
+
+    def test_v2_uses_clear_display_field_and_reduced_roles(self) -> None:
+        allowed = {
+            "game_status", "menu", "help_or_information", "spatial_display",
+            "other_information", "uncertain",
+        }
+        for fixture in self.corpus["fixtures"]:
+            context = fixture["input"]["untrusted_game_context"]
+            self.assertIn("current_nonbuffer_window_display", context)
+            self.assertNotIn("current_nonbuffer_projection", context)
+            for window in fixture["gold"]["windows"]:
+                self.assertIn(window["primary_window_role"], allowed)
+                self.assertTrue(set(window["accepted_window_roles"]).issubset(allowed))
+
+    def test_v2_menu_cues_are_sparse_and_rover_can_remain_unexplained(self) -> None:
+        by_id = {item["id"]: item for item in self.corpus["fixtures"]}
+        for fixture in self.corpus["fixtures"]:
+            for window in fixture["gold"]["windows"]:
+                kinds = [cue["kind"] for cue in window["expected_cues"]]
+                for kind in set(kinds) - {"explicit_direction"}:
+                    self.assertEqual(1, kinds.count(kind), (fixture["id"], kind))
+                if window["primary_window_role"] == "menu":
+                    self.assertLessEqual(len(window["expected_cues"]), 2)
+        self.assertEqual(
+            "uncertain",
+            by_id["survey-rover-normal-snapshot"]["gold"]["windows"][0][
+                "primary_window_role"
+            ],
+        )
+
+    def test_v2_prompt_states_menu_precedence_and_multi_kind_cue_rule(self) -> None:
+        prompt = (FIXTURES / "prompt-v2.system.txt").read_text(encoding="utf-8")
+        self.assertIn("currently presents or controls a choice among options", prompt)
+        self.assertIn("multiple cues of different kinds", prompt)
+        self.assertIn("at most one cue of any particular kind", prompt)
+        self.assertIn("Unselected entries are not cues", prompt)
+        self.assertIn("Rooms visited", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ import unittest
 from hegelplayer.presentation_annotation import (
     bounded_nonbuffer_projection,
     presentation_annotation_input,
+    presentation_annotation_schema,
     validate_presentation_annotation,
 )
 from hegelplayer.schemas import SchemaError
@@ -52,6 +53,22 @@ class PresentationAnnotationTests(unittest.TestCase):
         annotation = data["untrusted_game_context"]["effective_turn_annotation"]
         self.assertEqual("derived_context_without_presentation_authority", annotation["trust"])
 
+    def test_v2_input_uses_clear_prompt_facing_display_name(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        data = presentation_annotation_input(
+            projection=projection,
+            epoch={"epoch_id": "P0001", "classification": "gameplay_candidate"},
+            command="look", command_kind="line", buffer_output="Gallery",
+            effective_annotation={"location_label": "Gallery"}, contract_version="v2",
+        )
+        context = data["untrusted_game_context"]
+        self.assertIn("current_nonbuffer_window_display", context)
+        self.assertNotIn("current_nonbuffer_projection", context)
+        self.assertEqual(
+            "presentation-annotation-v2",
+            presentation_annotation_schema("v2")["schema"]["properties"]["schema_version"]["const"],
+        )
+
     def test_validator_accepts_grounded_cues_and_rejects_wrong_rows_or_paraphrase(self) -> None:
         projection = bounded_nonbuffer_projection(presentation())
         value = {
@@ -80,6 +97,41 @@ class PresentationAnnotationTests(unittest.TestCase):
             validate_presentation_annotation(
                 {"schema_version": "presentation-annotation-v1", "windows": []}, projection
             )
+
+    def test_v2_validator_accepts_multiple_kinds_but_only_one_cue_per_kind(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        value = {
+            "schema_version": "presentation-annotation-v2",
+            "windows": [{
+                "window_id": 3, "primary_window_role": "game_status", "confidence": "high",
+                "cues": [
+                    {"kind": "displayed_location_candidate", "value": "Gallery", "source_row_ids": ["W3R1"]},
+                    {"kind": "score", "value": "4", "source_row_ids": ["W3R1"]},
+                    {"kind": "moves_or_turns", "value": "12", "source_row_ids": ["W3R2"]},
+                ],
+            }],
+        }
+        self.assertEqual(3, len(validate_presentation_annotation(value, projection)[0]["cues"]))
+        value["windows"][0]["cues"].append(
+            {"kind": "score", "value": "Score: 4", "source_row_ids": ["W3R1"]}
+        )
+        with self.assertRaises(SchemaError):
+            validate_presentation_annotation(value, projection)
+
+    def test_v2_validator_allows_multiple_explicit_directions(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        projection["windows"][0]["rows"][0]["text"] = "Gallery N E"
+        value = {
+            "schema_version": "presentation-annotation-v2",
+            "windows": [{
+                "window_id": 3, "primary_window_role": "spatial_display", "confidence": "high",
+                "cues": [
+                    {"kind": "explicit_direction", "value": "N", "source_row_ids": ["W3R1"]},
+                    {"kind": "explicit_direction", "value": "E", "source_row_ids": ["W3R1"]},
+                ],
+            }],
+        }
+        self.assertEqual(2, len(validate_presentation_annotation(value, projection)[0]["cues"]))
 
 
 if __name__ == "__main__":

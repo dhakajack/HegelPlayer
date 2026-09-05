@@ -9,59 +9,88 @@ from .remglk import project_presentation
 from .schemas import SchemaError, strict_schema, validate
 
 
-WINDOW_ROLES = [
+V1_WINDOW_ROLES = [
     "status", "help_or_information", "menu", "map", "compass",
     "player_status", "other", "uncertain",
 ]
+V2_WINDOW_ROLES = [
+    "game_status", "menu", "help_or_information", "spatial_display",
+    "other_information", "uncertain",
+]
+# Kept as the v1 vocabulary for callers that imported the original constant.
+WINDOW_ROLES = V1_WINDOW_ROLES
 CUE_KINDS = [
     "displayed_location_candidate", "score", "moves_or_turns", "time",
     "help_or_information_state", "input_or_menu_state", "explicit_direction",
 ]
 
 
-PRESENTATION_ANNOTATION_SCHEMA = strict_schema(
-    "presentation_annotation_v1",
-    {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "schema_version": {"type": "string", "const": "presentation-annotation-v1"},
-            "windows": {
-                "type": "array",
-                "maxItems": 8,
-                "items": {
-                    "type": "object",
-                    "additionalProperties": False,
-                    "properties": {
-                        "window_id": {"type": "integer"},
-                        "primary_window_role": {"type": "string", "enum": WINDOW_ROLES},
-                        "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
-                        "cues": {
-                            "type": "array",
-                            "maxItems": 12,
-                            "items": {
-                                "type": "object",
-                                "additionalProperties": False,
-                                "properties": {
-                                    "kind": {"type": "string", "enum": CUE_KINDS},
-                                    "value": {"type": "string", "minLength": 1, "maxLength": 160},
-                                    "source_row_ids": {
-                                        "type": "array", "minItems": 1, "maxItems": 4,
-                                        "uniqueItems": True,
-                                        "items": {"type": "string", "pattern": "^W[0-9]+R[1-9][0-9]*$"},
+def _annotation_schema(name: str, version: str, roles: list[str]) -> dict[str, Any]:
+    return strict_schema(
+        name,
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "schema_version": {"type": "string", "const": version},
+                "windows": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "window_id": {"type": "integer"},
+                            "primary_window_role": {"type": "string", "enum": roles},
+                            "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+                            "cues": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "kind": {"type": "string", "enum": CUE_KINDS},
+                                        "value": {"type": "string", "minLength": 1, "maxLength": 160},
+                                        "source_row_ids": {
+                                            "type": "array", "minItems": 1, "maxItems": 4,
+                                            "uniqueItems": True,
+                                            "items": {"type": "string", "pattern": "^W[0-9]+R[1-9][0-9]*$"},
+                                        },
                                     },
+                                    "required": ["kind", "value", "source_row_ids"],
                                 },
-                                "required": ["kind", "value", "source_row_ids"],
                             },
                         },
+                        "required": ["window_id", "primary_window_role", "confidence", "cues"],
                     },
-                    "required": ["window_id", "primary_window_role", "confidence", "cues"],
                 },
             },
+            "required": ["schema_version", "windows"],
         },
-        "required": ["schema_version", "windows"],
-    },
+    )
+
+
+PRESENTATION_ANNOTATION_V1_SCHEMA = _annotation_schema(
+    "presentation_annotation_v1",
+    "presentation-annotation-v1",
+    V1_WINDOW_ROLES,
 )
+PRESENTATION_ANNOTATION_V2_SCHEMA = _annotation_schema(
+    "presentation_annotation_v2",
+    "presentation-annotation-v2",
+    V2_WINDOW_ROLES,
+)
+# Backwards-compatible name used by the v1 benchmark and tests.
+PRESENTATION_ANNOTATION_SCHEMA = PRESENTATION_ANNOTATION_V1_SCHEMA
+
+
+def presentation_annotation_schema(contract_version: str) -> dict[str, Any]:
+    if contract_version == "v1":
+        return PRESENTATION_ANNOTATION_V1_SCHEMA
+    if contract_version == "v2":
+        return PRESENTATION_ANNOTATION_V2_SCHEMA
+    raise ValueError(f"unsupported presentation annotation contract {contract_version!r}")
 
 
 def bounded_nonbuffer_projection(
@@ -111,14 +140,26 @@ def presentation_annotation_input(
     buffer_output: str,
     effective_annotation: Mapping[str, Any] | None,
     preceding_presentation_summary: Mapping[str, Any] | None = None,
+    contract_version: str = "v1",
 ) -> dict[str, Any]:
+    if contract_version not in {"v1", "v2"}:
+        raise ValueError(f"unsupported presentation annotation contract {contract_version!r}")
+    projection_key = (
+        "current_nonbuffer_projection"
+        if contract_version == "v1"
+        else "current_nonbuffer_window_display"
+    )
     return {
         "application_control": {
-            "task": "classify_current_nonbuffer_presentation",
+            "task": (
+                "classify_current_nonbuffer_presentation"
+                if contract_version == "v1"
+                else "classify_current_nonbuffer_window_display"
+            ),
             "epoch_metadata_is": "provisional_structural_context_not_semantic_truth",
         },
         "untrusted_game_context": {
-            "current_nonbuffer_projection": dict(projection),
+            projection_key: dict(projection),
             "epoch_metadata": {
                 key: epoch.get(key)
                 for key in (
@@ -149,7 +190,14 @@ def validate_presentation_annotation(
     value: Mapping[str, Any], projection: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
     """Enforce window coverage, citations, and display-text grounding."""
-    validate(value, PRESENTATION_ANNOTATION_SCHEMA["schema"])
+    schema_version = value.get("schema_version")
+    if schema_version == "presentation-annotation-v1":
+        schema = PRESENTATION_ANNOTATION_V1_SCHEMA
+    elif schema_version == "presentation-annotation-v2":
+        schema = PRESENTATION_ANNOTATION_V2_SCHEMA
+    else:
+        raise SchemaError(f"$.schema_version has unsupported value {schema_version!r}")
+    validate(value, schema["schema"])
     expected_windows = [
         item for item in projection.get("windows", []) if isinstance(item, Mapping)
     ]
@@ -173,6 +221,7 @@ def validate_presentation_annotation(
         window_id = annotation.get("window_id")
         valid_rows = rows_by_window.get(window_id, {})
         seen: set[tuple[object, object, tuple[object, ...]]] = set()
+        seen_kinds: set[object] = set()
         for cue_index, cue in enumerate(annotation.get("cues", [])):
             row_ids = cue.get("source_row_ids", []) if isinstance(cue, Mapping) else []
             unknown = [row_id for row_id in row_ids if row_id not in valid_rows]
@@ -190,4 +239,14 @@ def validate_presentation_annotation(
             if identity in seen:
                 raise SchemaError(f"$.windows[{index}].cues contains a duplicate")
             seen.add(identity)
+            kind = cue.get("kind")
+            if (
+                schema_version == "presentation-annotation-v2"
+                and kind != "explicit_direction"
+                and kind in seen_kinds
+            ):
+                raise SchemaError(
+                    f"$.windows[{index}].cues contains more than one {kind!r} cue"
+                )
+            seen_kinds.add(kind)
     return [dict(item) for item in actual]

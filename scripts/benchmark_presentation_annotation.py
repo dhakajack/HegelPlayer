@@ -16,8 +16,8 @@ from hegelplayer.config import GenerationConfig, load_config
 from hegelplayer.model import ModelError, OMLXRuntime, OpenAICompatibleClient, StructuredModelError
 from hegelplayer.presentation import PresentationEpochTracker
 from hegelplayer.presentation_annotation import (
-    PRESENTATION_ANNOTATION_SCHEMA,
     bounded_nonbuffer_projection,
+    presentation_annotation_schema,
     validate_presentation_annotation,
 )
 from hegelplayer.store import RunStore, atomic_write_text
@@ -79,11 +79,13 @@ def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
     high_conflicts = []
     explicit_location = fixture["gold"].get("explicit_buffer_location")
     for response, gold in zip(response_windows, gold_windows, strict=True):
-        role_correct = response["primary_window_role"] == gold["primary_window_role"]
+        accepted_roles = gold.get("accepted_window_roles", [gold["primary_window_role"]])
+        role_correct = response["primary_window_role"] in accepted_roles
         roles.append({
             "window_id": response["window_id"],
             "predicted": response["primary_window_role"],
             "gold": gold["primary_window_role"],
+            "accepted": accepted_roles,
             "confidence": response["confidence"],
             "correct": role_correct,
         })
@@ -126,6 +128,7 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
     high = [item for item in predicted if item["confidence"] == "high"]
     obvious = [item for item in expected if item.get("obvious")]
     menus = [item for item in roles if item["gold"] == "menu"]
+    predicted_menus = [item for item in roles if item["predicted"] == "menu"]
     inline_help = [
         item for record in valid if record["fixture_id"] == "survey-violet-enter-help"
         for item in record.get("role_scores", [])
@@ -155,6 +158,9 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
         "calls": len(records), "valid": len(valid), "validity": _ratio(len(valid), len(records)),
         "role_accuracy": _ratio(sum(item["correct"] for item in roles), len(roles)),
         "menu_role_accuracy": _ratio(sum(item["correct"] for item in menus), len(menus)),
+        "menu_role_precision": _ratio(
+            sum(item["correct"] for item in predicted_menus), len(predicted_menus)
+        ),
         "inline_help_grid_role_correct": bool(inline_help and all(item["correct"] for item in inline_help)),
         "cue_precision": _ratio(sum(item["correct"] for item in predicted), len(predicted)),
         "cue_recall": _ratio(sum(item["matched"] for item in expected), len(expected)),
@@ -203,6 +209,13 @@ def main() -> None:
         raise SystemExit("the locked protocol requires exactly three matched repetitions")
     corpus = json.loads(args.fixtures.resolve().read_text(encoding="utf-8"))
     fixtures = corpus["fixtures"]
+    contract_version = str(corpus.get("annotation_contract_version") or "v1")
+    annotation_schema = presentation_annotation_schema(contract_version)
+    projection_key = (
+        "current_nonbuffer_projection"
+        if contract_version == "v1"
+        else "current_nonbuffer_window_display"
+    )
     prompt = args.prompt.resolve().read_text(encoding="utf-8")
     config = load_config(args.config.resolve())
     runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds)
@@ -230,7 +243,7 @@ def main() -> None:
                     completion = client.complete_structured(
                         system_prompt=prompt,
                         data=fixture["input"],
-                        schema=PRESENTATION_ANNOTATION_SCHEMA,
+                        schema=annotation_schema,
                         generation=GenerationConfig(
                             temperature=0.0,
                             max_tokens=max(500, config.model.annotation.max_tokens),
@@ -240,7 +253,7 @@ def main() -> None:
                     )
                     validate_presentation_annotation(
                         completion.content,
-                        fixture["input"]["untrusted_game_context"]["current_nonbuffer_projection"],
+                        fixture["input"]["untrusted_game_context"][projection_key],
                     )
                     record.update({
                         "status": "valid", "response": dict(completion.content),
@@ -285,7 +298,7 @@ def main() -> None:
             response_hashes[record["fixture_id"]].add(hashlib.sha256(
                 json.dumps(record["response"], sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest())
-    criteria = {
+    shared_criteria = {
         "validity_at_least_98pct": pooled["validity"] is not None and pooled["validity"] >= 0.98,
         "reviewed_high_confidence_precision_at_least_95pct": (
             pooled["high_confidence_cue_precision"] is not None
@@ -295,10 +308,6 @@ def main() -> None:
         "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
             value["precision"] is not None and value["precision"] >= 0.90
             for value in supported_kinds.values()
-        ),
-        "role_accuracy_at_least_90pct_each_repeat": all(
-            value["role_accuracy"] is not None and value["role_accuracy"] >= 0.90
-            for value in per_repeat.values()
         ),
         "menu_role_accuracy_at_least_90pct_each_repeat": all(
             value["menu_role_accuracy"] is not None and value["menu_role_accuracy"] >= 0.90
@@ -313,8 +322,26 @@ def main() -> None:
             value["inline_help_grid_role_correct"] for value in per_repeat.values()
         ),
     }
+    if contract_version == "v1":
+        criteria = {
+            **shared_criteria,
+            "role_accuracy_at_least_90pct_each_repeat": all(
+                value["role_accuracy"] is not None and value["role_accuracy"] >= 0.90
+                for value in per_repeat.values()
+            ),
+        }
+    else:
+        criteria = {
+            **shared_criteria,
+            "menu_role_precision_at_least_90pct_each_repeat": all(
+                value["menu_role_precision"] is not None
+                and value["menu_role_precision"] >= 0.90
+                for value in per_repeat.values()
+            ),
+        }
     result = {
-        "benchmark_version": 1,
+        "benchmark_version": 2 if contract_version == "v2" else 1,
+        "annotation_contract_version": contract_version,
         "fixture_count": len(fixtures), "trials_per_fixture": args.trials,
         "model_id": config.model.model_id, "temperature": 0.0,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
