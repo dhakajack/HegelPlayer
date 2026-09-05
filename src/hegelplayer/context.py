@@ -5,12 +5,29 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from .retrieval import RetrievalHit
-from .store import TurnRecord
+from .presentation import route_presentation_epoch
+from .presentation_context import (
+    bounded_nonbuffer_projection,
+    extract_deterministic_presentation_counters,
+)
+from .store import TurnRecord, sha256_json
 
 
 class ContextBuilder:
-    def __init__(self, immediate_previous_turns: int = 2) -> None:
+    def __init__(
+        self,
+        immediate_previous_turns: int = 2,
+        *,
+        presentation_mode: str = "off",
+        presentation_max_characters: int = 1000,
+    ) -> None:
         self.immediate_previous_turns = immediate_previous_turns
+        if presentation_mode not in {"off", "current"}:
+            raise ValueError("presentation_mode must be off or current")
+        if presentation_max_characters < 1:
+            raise ValueError("presentation_max_characters must be positive")
+        self.presentation_mode = presentation_mode
+        self.presentation_max_characters = presentation_max_characters
 
     def build(
         self,
@@ -20,12 +37,13 @@ class ContextBuilder:
         hypotheses: Sequence[Mapping[str, Any]],
         previous_decision: Mapping[str, Any] | None,
         recent_repeat_rejections: Sequence[Mapping[str, Any]] = (),
+        presentation_epoch: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         if not turns:
             raise ValueError("at least one turn is required to construct context")
         current = turns[-1]
         previous = list(turns[max(0, len(turns) - self.immediate_previous_turns - 1) : -1])
-        return {
+        result = {
             "current_turn": {"trust": "untrusted_game_data", **current.as_context()},
             "interpreter_input_requirement": _interpreter_input_requirement(current.presentation),
             "immediate_history": [
@@ -62,6 +80,65 @@ class ContextBuilder:
                 "later evidence establishes a relevant change that supports expecting a different result."
             ),
         }
+        if self.presentation_mode == "current" and isinstance(current.presentation, Mapping):
+            current_presentation = build_current_presentation_context(
+                current.presentation,
+                presentation_epoch,
+                max_characters=self.presentation_max_characters,
+            )
+            if current_presentation["nonbuffer_display"]["windows"]:
+                result["current_presentation"] = current_presentation
+        return result
+
+
+def build_current_presentation_context(
+    presentation: Mapping[str, Any],
+    epoch: Mapping[str, Any] | None,
+    *,
+    max_characters: int,
+) -> dict[str, Any]:
+    projection = bounded_nonbuffer_projection(
+        presentation,
+        max_characters=max_characters,
+    )
+    # A window with no included rows carries no display evidence. Omitting it also
+    # prevents a truncation boundary from looking like an empty visible window.
+    windows = [
+        dict(window)
+        for window in projection["windows"]
+        if isinstance(window, Mapping) and window.get("rows")
+    ]
+    omitted_window_ids = [
+        window.get("id")
+        for window in projection["windows"]
+        if isinstance(window, Mapping) and not window.get("rows")
+    ]
+    display = {**projection, "windows": windows}
+    routing = (
+        route_presentation_epoch(epoch)
+        if isinstance(epoch, Mapping)
+        else {
+            "lane": "unclassified",
+            "authority": "deterministic_routing_only",
+            "epoch_id": None,
+            "epoch_classification": None,
+            "semantic_claim": None,
+        }
+    )
+    return {
+        "trust": "untrusted_game_data",
+        "authority": "exact_current_game_display_evidence",
+        "source_presentation_sha256": sha256_json(presentation),
+        "routing": routing,
+        "nonbuffer_display": display,
+        "deterministic_display_fields": extract_deterministic_presentation_counters(display),
+        "omitted_window_ids": omitted_window_ids,
+        "guidance": (
+            "Interpret these exact current-turn non-buffer rows together with current_turn.output. "
+            "Window routing is structural only and assigns no semantic role. Explicit buffer prose "
+            "overrides an inferred meaning of non-buffer text when they conflict."
+        ),
+    }
 
 
 def _interpreter_input_requirement(

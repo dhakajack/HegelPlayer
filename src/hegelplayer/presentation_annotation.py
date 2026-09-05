@@ -5,7 +5,10 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping
 
-from .remglk import project_presentation
+from .presentation_context import (
+    bounded_nonbuffer_projection,
+    extract_deterministic_presentation_counters,
+)
 from .schemas import SchemaError, strict_schema, validate
 
 
@@ -235,44 +238,6 @@ def presentation_annotation_schema(contract_version: str) -> dict[str, Any]:
     raise ValueError(f"unsupported presentation annotation contract {contract_version!r}")
 
 
-def bounded_nonbuffer_projection(
-    presentation: Mapping[str, Any], *, max_characters: int = 2000
-) -> dict[str, Any]:
-    """Return complete source rows up to a deterministic text budget."""
-    if max_characters < 0:
-        raise ValueError("max_characters must not be negative")
-    projected = project_presentation(presentation)
-    windows = []
-    used = 0
-    omitted = 0
-    exhausted = False
-    for window in projected["windows"]:
-        if window["type"] == "buffer":
-            continue
-        copied = {key: value for key, value in window.items() if key != "rows"}
-        rows = []
-        for row in window["rows"]:
-            cost = len(row["text"])
-            if exhausted or used + cost > max_characters:
-                omitted += 1
-                exhausted = True
-                continue
-            rows.append(dict(row))
-            used += cost
-        copied["rows"] = rows
-        windows.append(copied)
-    return {
-        "evidence_kind": "bounded_current_nonbuffer_projection",
-        "source_evidence": "exact_game_display_rows",
-        "semantic_roles": "unassigned",
-        "max_characters": max_characters,
-        "characters_included": used,
-        "truncated": omitted > 0,
-        "omitted_rows": omitted,
-        "windows": windows,
-    }
-
-
 def presentation_annotation_input(
     *,
     projection: Mapping[str, Any],
@@ -411,72 +376,3 @@ def validate_presentation_annotation(
                         "'not_applicable' for non-location cues"
                     )
     return [dict(item) for item in actual]
-
-
-_LABELED_COUNTER_PATTERNS = (
-    (
-        "score",
-        re.compile(r"\b(?:score|points)\s*:\s*(?P<value>[+-]?\d+(?:\s*/\s*[+-]?\d+)?)", re.I),
-    ),
-    (
-        "moves_or_turns",
-        re.compile(r"\b(?:moves?|turns?)\s*:\s*(?P<value>\d+)", re.I),
-    ),
-    (
-        "time",
-        re.compile(
-            r"\btime\s+remaining\s*:\s*(?P<value>\d+(?:\.\d+)?\s+"
-            r"(?:seconds?|minutes?|hours?|days?))",
-            re.I,
-        ),
-    ),
-    (
-        "time",
-        re.compile(r"\btime\s*:\s*(?P<value>\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?)", re.I),
-    ),
-    (
-        "time",
-        re.compile(
-            r"\b(?P<value>day\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+))\b",
-            re.I,
-        ),
-    ),
-    (
-        "time",
-        re.compile(
-            r"\b(?P<value>(?:the\s+)?(?:first|second|third|fourth|fifth|sixth|seventh|"
-            r"eighth|ninth|tenth)\s+day)\b",
-            re.I,
-        ),
-    ),
-)
-
-
-def extract_deterministic_presentation_counters(
-    projection: Mapping[str, Any],
-) -> list[dict[str, Any]]:
-    """Extract conservative, explicitly recognizable counter/time fields from display rows."""
-    extracted: list[dict[str, Any]] = []
-    for window in projection.get("windows", []):
-        if not isinstance(window, Mapping):
-            continue
-        window_id = window.get("id")
-        for row in window.get("rows", []):
-            if not isinstance(row, Mapping):
-                continue
-            text = str(row.get("text") or "")
-            row_id = row.get("row_id")
-            occupied: set[tuple[int, int]] = set()
-            for kind, pattern in _LABELED_COUNTER_PATTERNS:
-                for match in pattern.finditer(text):
-                    span = match.span("value")
-                    if any(start < span[1] and span[0] < end for start, end in occupied):
-                        continue
-                    occupied.add(span)
-                    extracted.append({
-                        "window_id": window_id,
-                        "kind": kind,
-                        "value": match.group("value"),
-                        "source_row_ids": [row_id],
-                    })
-    return extracted

@@ -72,12 +72,19 @@ class RetrievalConfig:
 
 
 @dataclass(frozen=True)
+class PresentationConfig:
+    player_context_mode: str = "off"
+    current_max_characters: int = 1000
+
+
+@dataclass(frozen=True)
 class AppConfig:
     run: RunConfig = field(default_factory=RunConfig)
     features: FeatureConfig = field(default_factory=FeatureConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     interpreter: InterpreterConfig = field(default_factory=InterpreterConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)
+    presentation: PresentationConfig = field(default_factory=PresentationConfig)
 
     def with_overrides(
         self,
@@ -141,6 +148,7 @@ def load_config(path: Path) -> AppConfig:
     model = _table(data.get("model"), "model")
     interpreter = _table(data.get("interpreter"), "interpreter")
     retrieval = _table(data.get("retrieval"), "retrieval")
+    presentation = _table(data.get("presentation"), "presentation")
     annotation_default = GenerationConfig()
     decision_default = GenerationConfig(temperature=0.2)
     config = AppConfig(
@@ -185,6 +193,10 @@ def load_config(path: Path) -> AppConfig:
             same_location_soft_limit=int(retrieval.get("same_location_soft_limit", 2)),
             use_annotations=bool(retrieval.get("use_annotations", True)),
         ),
+        presentation=PresentationConfig(
+            player_context_mode=str(presentation.get("player_context_mode", "off")),
+            current_max_characters=int(presentation.get("current_max_characters", 1000)),
+        ),
     )
     _validate(config)
     return config
@@ -226,3 +238,7 @@ def _validate(config: AppConfig) -> None:
         raise ConfigError("retrieval budgets must not be negative")
     if config.retrieval.candidate_limit < 1:
         raise ConfigError("retrieval.candidate_limit must be positive")
+    if config.presentation.player_context_mode not in {"off", "current"}:
+        raise ConfigError("presentation.player_context_mode must be off or current")
+    if config.presentation.current_max_characters < 1:
+        raise ConfigError("presentation.current_max_characters must be positive")

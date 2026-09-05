@@ -1,0 +1,9 @@
+{
+  "fixture_count": 48,
+  "locked_corpus_sha256": "84464492e68bece43c8b46e8ebd861ed2c01c294cbeb00f47f9d5b05fb0790a5",
+  "menu_survey_fixtures": 8,
+  "model_calls_made": true,
+  "prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
+  "recorded_run_fixtures": 40,
+  "review_status": "complete_gate_failed"
+}

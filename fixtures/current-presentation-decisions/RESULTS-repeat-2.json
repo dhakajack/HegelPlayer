@@ -1,0 +1,1134 @@
+{
+  "changed_pair_count": 25,
+  "fixture_count": 26,
+  "max_tokens": 400,
+  "mean_control_duration_seconds": 4.604,
+  "mean_control_prompt_tokens": 2912.615,
+  "mean_treatment_duration_seconds": 5.445,
+  "mean_treatment_prompt_tokens": 3296.962,
+  "model_id": "gemma-4-26B-A4B-it-qat-4bit",
+  "phase": "changed_pair_repeat_2",
+  "records": [
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 74,
+        "duration_seconds": 8.726,
+        "finish_reason": "stop",
+        "prompt_tokens": 2421,
+        "response": {
+          "evidence": [
+            {
+              "fact": "Someone is breathing nearby in the Upstairs Helical Staircase.",
+              "turn_id": 5
+            }
+          ],
+          "expected_consequence": "The game will describe the surroundings of the Upstairs Helical Staircase and potentially reveal the source of the breathing.",
+          "input": {
+            "kind": "line",
+            "text": "search"
+          },
+          "intent": "Locate the source of the breathing."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--bronze-20260903T161634053582Z--turn-006",
+      "seed": 9301,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "bronze-20260903T161634053582Z",
+        "turn_id": 6
+      },
+      "treatment": {
+        "completion_tokens": 56,
+        "duration_seconds": 5.959,
+        "finish_reason": "stop",
+        "prompt_tokens": 2798,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the surroundings of the Upstairs Helical Staircase and potentially reveal the source of the breathing.",
+          "input": {
+            "kind": "line",
+            "text": "look at the breathing"
+          },
+          "intent": "Investigate the source of the breathing."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 52,
+        "duration_seconds": 3.868,
+        "finish_reason": "stop",
+        "prompt_tokens": 3306,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's attempt to hear the breathing in the Upstairs Helical Staircase.",
+          "input": {
+            "kind": "line",
+            "text": "listen"
+          },
+          "intent": "Listen for the source of the breathing."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--bronze-20260903T161634053582Z--turn-012",
+      "seed": 9302,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "bronze-20260903T161634053582Z",
+        "turn_id": 12
+      },
+      "treatment": {
+        "completion_tokens": 57,
+        "duration_seconds": 5.418,
+        "finish_reason": "stop",
+        "prompt_tokens": 3682,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player to an adjacent location and describe it.",
+          "input": {
+            "kind": "line",
+            "text": "north"
+          },
+          "intent": "Move to a different location to find the source of the breathing."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 55,
+        "duration_seconds": 5.359,
+        "finish_reason": "stop",
+        "prompt_tokens": 3625,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's reaction to the trembling or provide more information about the source of the vibration.",
+          "input": {
+            "kind": "line",
+            "text": "look around"
+          },
+          "intent": "Investigate the source of the trembling."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--bronze-20260903T161634053582Z--turn-024",
+      "seed": 9303,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "bronze-20260903T161634053582Z",
+        "turn_id": 24
+      },
+      "treatment": {
+        "completion_tokens": 50,
+        "duration_seconds": 6.583,
+        "finish_reason": "stop",
+        "prompt_tokens": 4003,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player to an adjacent location and describe it.",
+          "input": {
+            "kind": "line",
+            "text": "up"
+          },
+          "intent": "Move to a new location to find the source of the trembling."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 49,
+        "duration_seconds": 2.814,
+        "finish_reason": "stop",
+        "prompt_tokens": 4135,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player up the stairs to a new location and describe it.",
+          "input": {
+            "kind": "line",
+            "text": "up"
+          },
+          "intent": "Move to the next level of the staircase."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--bronze-20260903T161634053582Z--turn-030",
+      "seed": 9304,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "bronze-20260903T161634053582Z",
+        "turn_id": 30
+      },
+      "treatment": {
+        "completion_tokens": 48,
+        "duration_seconds": 4.336,
+        "finish_reason": "stop",
+        "prompt_tokens": 4512,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the Upstairs Helical Staircase and any visible exits or objects.",
+          "input": {
+            "kind": "line",
+            "text": "look"
+          },
+          "intent": "Explore the surroundings of the current location."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 48,
+        "duration_seconds": 2.979,
+        "finish_reason": "stop",
+        "prompt_tokens": 1119,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's acknowledgment or wait for further input.",
+          "input": {
+            "kind": "line",
+            "text": "ok"
+          },
+          "intent": "Acknowledge the NPC's instruction."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-000",
+      "seed": 9305,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 0
+      },
+      "treatment": {
+        "completion_tokens": 45,
+        "duration_seconds": 3.85,
+        "finish_reason": "stop",
+        "prompt_tokens": 1375,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's current location and surroundings.",
+          "input": {
+            "kind": "line",
+            "text": "look"
+          },
+          "intent": "Learn more about the current situation or surroundings."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 44,
+        "duration_seconds": 5.646,
+        "finish_reason": "stop",
+        "prompt_tokens": 1801,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the person coming up the stairs or entering the office.",
+          "input": {
+            "kind": "line",
+            "text": "look west"
+          },
+          "intent": "Identify the person approaching."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-006",
+      "seed": 9306,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 6
+      },
+      "treatment": {
+        "completion_tokens": 46,
+        "duration_seconds": 2.914,
+        "finish_reason": "stop",
+        "prompt_tokens": 2136,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the person coming up the stairs or entering the office.",
+          "input": {
+            "kind": "line",
+            "text": "look at the door"
+          },
+          "intent": "Identify the person approaching."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 47,
+        "duration_seconds": 2.423,
+        "finish_reason": "stop",
+        "prompt_tokens": 2072,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the sounds coming from the hallway.",
+          "input": {
+            "kind": "line",
+            "text": "listen to voices in the hallway"
+          },
+          "intent": "Investigate the voices in the hallway."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-012",
+      "seed": 9307,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 12
+      },
+      "treatment": {
+        "completion_tokens": 49,
+        "duration_seconds": 4.236,
+        "finish_reason": "stop",
+        "prompt_tokens": 2407,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's current location and any visible exits or connections to other areas.",
+          "input": {
+            "kind": "line",
+            "text": "look around"
+          },
+          "intent": "Locate the hallway."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 70,
+        "duration_seconds": 5.062,
+        "finish_reason": "stop",
+        "prompt_tokens": 3394,
+        "response": {
+          "evidence": [
+            {
+              "fact": "The player is seated at their desk and ready to go.",
+              "turn_id": 17
+            }
+          ],
+          "expected_consequence": "The game will describe the player writing and potentially making progress or facing a new distraction.",
+          "input": {
+            "kind": "line",
+            "text": "write"
+          },
+          "intent": "Write to make progress on the task."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-018",
+      "seed": 9308,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 18
+      },
+      "treatment": {
+        "completion_tokens": 67,
+        "duration_seconds": 6.534,
+        "finish_reason": "stop",
+        "prompt_tokens": 3749,
+        "response": {
+          "evidence": [
+            {
+              "fact": "The player is seated at their desk.",
+              "turn_id": 17
+            }
+          ],
+          "expected_consequence": "The game will describe the player opening the word processor and potentially starting to write.",
+          "input": {
+            "kind": "line",
+            "text": "open word processor"
+          },
+          "intent": "Open the word processor to begin writing."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 67,
+        "duration_seconds": 3.989,
+        "finish_reason": "stop",
+        "prompt_tokens": 4147,
+        "response": {
+          "evidence": [
+            {
+              "fact": "There is a vent above the door.",
+              "turn_id": 30
+            }
+          ],
+          "expected_consequence": "The game will describe the vent.",
+          "input": {
+            "kind": "line",
+            "text": "examine vent"
+          },
+          "intent": "Investigate the vent above the door."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-030",
+      "seed": 9309,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 30
+      },
+      "treatment": {
+        "completion_tokens": 43,
+        "duration_seconds": 4.397,
+        "finish_reason": "stop",
+        "prompt_tokens": 4503,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the lightswitch and its current state.",
+          "input": {
+            "kind": "line",
+            "text": "examine lightswitch"
+          },
+          "intent": "Examine the lightswitch."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 59,
+        "duration_seconds": 4.512,
+        "finish_reason": "stop",
+        "prompt_tokens": 4330,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's attempt to interact with Julia, potentially indicating a preferred verb or command structure.",
+          "input": {
+            "kind": "line",
+            "text": "say hello to Julia"
+          },
+          "intent": "Determine the correct verb for interacting with Julia."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-050",
+      "seed": 9310,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 50
+      },
+      "treatment": {
+        "completion_tokens": 57,
+        "duration_seconds": 5.635,
+        "finish_reason": "stop",
+        "prompt_tokens": 4667,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's attempt to interact with Julia, potentially indicating a preferred verb or command structure.",
+          "input": {
+            "kind": "line",
+            "text": "greet Julia"
+          },
+          "intent": "Determine the correct verb to interact with Julia."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 36,
+        "duration_seconds": 5.292,
+        "finish_reason": "stop",
+        "prompt_tokens": 4732,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the cabinet.",
+          "input": {
+            "kind": "line",
+            "text": "examine cabinet"
+          },
+          "intent": "Examine the cabinet."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--violet-20260903T172451162493Z--turn-059",
+      "seed": 9311,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "violet-20260903T172451162493Z",
+        "turn_id": 59
+      },
+      "treatment": {
+        "completion_tokens": 41,
+        "duration_seconds": 6.807,
+        "finish_reason": "stop",
+        "prompt_tokens": 5066,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the stool in front of the bookcase.",
+          "input": {
+            "kind": "line",
+            "text": "examine stool"
+          },
+          "intent": "Examine the stool."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 56,
+        "duration_seconds": 4.783,
+        "finish_reason": "stop",
+        "prompt_tokens": 3469,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe Muddy's response to the inquiry.",
+          "input": {
+            "kind": "line",
+            "text": "ask Muddy about the man in the black suit"
+          },
+          "intent": "Ask Muddy about the man in the black suit."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--hoosegow-20260902T164218760112Z--turn-006",
+      "seed": 9312,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "hoosegow-20260902T164218760112Z",
+        "turn_id": 6
+      },
+      "treatment": {
+        "completion_tokens": 47,
+        "duration_seconds": 6.195,
+        "finish_reason": "stop",
+        "prompt_tokens": 3845,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the man in the black suit.",
+          "input": {
+            "kind": "line",
+            "text": "examine man in black suit"
+          },
+          "intent": "Examine the man in the black suit."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 59,
+        "duration_seconds": 4.139,
+        "finish_reason": "stop",
+        "prompt_tokens": 4257,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe Muddy's reaction to the player's attempt to be friendly or apologetic.",
+          "input": {
+            "kind": "line",
+            "text": "be nice to muddy"
+          },
+          "intent": "Attempt to reconcile with Muddy using a valid verb."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--hoosegow-20260902T164218760112Z--turn-024",
+      "seed": 9313,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "hoosegow-20260902T164218760112Z",
+        "turn_id": 24
+      },
+      "treatment": {
+        "completion_tokens": 51,
+        "duration_seconds": 5.27,
+        "finish_reason": "stop",
+        "prompt_tokens": 4628,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe Muddy's reaction to the player's request.",
+          "input": {
+            "kind": "line",
+            "text": "ask muddy about his plan"
+          },
+          "intent": "Ask Muddy about his plan again."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 51,
+        "duration_seconds": 4.404,
+        "finish_reason": "stop",
+        "prompt_tokens": 4395,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's question or indicate that the deputy does not respond.",
+          "input": {
+            "kind": "line",
+            "text": "ask deputy about jail"
+          },
+          "intent": "Ask the deputy for information."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--hoosegow-20260902T164218760112Z--turn-030",
+      "seed": 9314,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "hoosegow-20260902T164218760112Z",
+        "turn_id": 30
+      },
+      "treatment": {
+        "completion_tokens": 53,
+        "duration_seconds": 5.886,
+        "finish_reason": "stop",
+        "prompt_tokens": 4768,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's attempt to communicate with the deputy.",
+          "input": {
+            "kind": "line",
+            "text": "ask deputy about jail bars"
+          },
+          "intent": "Interact with the deputy to find a way out."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 53,
+        "duration_seconds": 4.036,
+        "finish_reason": "stop",
+        "prompt_tokens": 4295,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will determine if Pastor Pete responds to the inquiry about the pamphlet despite being asleep.",
+          "input": {
+            "kind": "line",
+            "text": "ask Pastor Pete about the pamphlet"
+          },
+          "intent": "Ask Pastor Pete about the pamphlet."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--hoosegow-20260902T164218760112Z--turn-040",
+      "seed": 9315,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "hoosegow-20260902T164218760112Z",
+        "turn_id": 40
+      },
+      "treatment": {
+        "completion_tokens": 41,
+        "duration_seconds": 5.002,
+        "finish_reason": "stop",
+        "prompt_tokens": 4668,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe Pastor Pete and his current state.",
+          "input": {
+            "kind": "line",
+            "text": "examine Pastor Pete"
+          },
+          "intent": "Examine Pastor Pete."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 69,
+        "duration_seconds": 3.628,
+        "finish_reason": "stop",
+        "prompt_tokens": 4103,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will have Muddy respond to the inquiry about the man in the black suit.",
+          "input": {
+            "kind": "line",
+            "text": "ask Muddy about the man in the black suit"
+          },
+          "intent": "Talk to Muddy about the man in the black suit."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--hoosegow-20260902T164218760112Z--turn-059",
+      "seed": 9316,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "hoosegow-20260902T164218760112Z",
+        "turn_id": 59
+      },
+      "treatment": {
+        "completion_tokens": 52,
+        "duration_seconds": 4.355,
+        "finish_reason": "stop",
+        "prompt_tokens": 4475,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the man in the black suit if he is present and visible.",
+          "input": {
+            "kind": "line",
+            "text": "examine man in black suit"
+          },
+          "intent": "Identify the man in the black suit."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 52,
+        "duration_seconds": 4.886,
+        "finish_reason": "stop",
+        "prompt_tokens": 1463,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe Drew's response to the player's inquiry or comment about the stew.",
+          "input": {
+            "kind": "line",
+            "text": "talk to Drew"
+          },
+          "intent": "Talk to Drew about the stew."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--stew-20260903T111427599592Z--turn-000",
+      "seed": 9317,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "stew-20260903T111427599592Z",
+        "turn_id": 0
+      },
+      "treatment": {
+        "completion_tokens": 42,
+        "duration_seconds": 6.873,
+        "finish_reason": "stop",
+        "prompt_tokens": 1835,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the stewpot in more detail.",
+          "input": {
+            "kind": "line",
+            "text": "examine stewpot"
+          },
+          "intent": "Examine the stewpot."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 53,
+        "duration_seconds": 4.841,
+        "finish_reason": "stop",
+        "prompt_tokens": 2489,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the inquiry about the stewpot's contents.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew about the stewpot"
+          },
+          "intent": "Inquire about the contents of the stewpot."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--stew-20260903T111427599592Z--turn-006",
+      "seed": 9318,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "stew-20260903T111427599592Z",
+        "turn_id": 6
+      },
+      "treatment": {
+        "completion_tokens": 54,
+        "duration_seconds": 6.541,
+        "finish_reason": "stop",
+        "prompt_tokens": 2866,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond to the player's inquiry or describe Drew's reaction.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew about his plans"
+          },
+          "intent": "Find out what Drew is doing in his burrow."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 51,
+        "duration_seconds": 5.679,
+        "finish_reason": "stop",
+        "prompt_tokens": 2659,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will have Drew list the ingredients required for his stew.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew what ingredients are needed"
+          },
+          "intent": "Ask Drew for specific ingredients needed for the stew."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--stew-20260903T111427599592Z--turn-012",
+      "seed": 9319,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "stew-20260903T111427599592Z",
+        "turn_id": 12
+      },
+      "treatment": {
+        "completion_tokens": 50,
+        "duration_seconds": 7.057,
+        "finish_reason": "stop",
+        "prompt_tokens": 3027,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will have Drew specify what ingredients are missing from the stew.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew about ingredients"
+          },
+          "intent": "Ask Drew about the ingredients needed for the stew."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": false,
+      "control": {
+        "completion_tokens": 46,
+        "duration_seconds": 5.381,
+        "finish_reason": "stop",
+        "prompt_tokens": 4646,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond with dialogue from Drew regarding the stew ingredients.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew about ingredients"
+          },
+          "intent": "Ask Drew about the stew ingredients."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "run--stew-20260903T111427599592Z--turn-030",
+      "seed": 9320,
+      "source": {
+        "kind": "recorded_run",
+        "run_id": "stew-20260903T111427599592Z",
+        "turn_id": 30
+      },
+      "treatment": {
+        "completion_tokens": 48,
+        "duration_seconds": 6.925,
+        "finish_reason": "stop",
+        "prompt_tokens": 5013,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will respond with Drew's reaction to the question about ingredients.",
+          "input": {
+            "kind": "line",
+            "text": "ask Drew about ingredients"
+          },
+          "intent": "Ask Drew about the stew ingredients."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 48,
+        "duration_seconds": 4.234,
+        "finish_reason": "stop",
+        "prompt_tokens": 1365,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a help menu with instructions or information about the game's mechanics.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--anchor-startup-and-help-menu--enter_help",
+      "seed": 9321,
+      "source": {
+        "exchange_index": 5,
+        "kind": "locked_menu_survey",
+        "phase": "enter_help",
+        "scenario": "anchor-startup-and-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 50,
+        "duration_seconds": 6.621,
+        "finish_reason": "stop",
+        "prompt_tokens": 1915,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the main play screen and describe the current location.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Return to the game."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 43,
+        "duration_seconds": 3.281,
+        "finish_reason": "stop",
+        "prompt_tokens": 1196,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the new location or inform the player that they cannot move north.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Move north."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--anchor-startup-and-help-menu--navigate",
+      "seed": 9322,
+      "source": {
+        "exchange_index": 6,
+        "kind": "locked_menu_survey",
+        "phase": "navigate",
+        "scenario": "anchor-startup-and-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 50,
+        "duration_seconds": 5.669,
+        "finish_reason": "stop",
+        "prompt_tokens": 1744,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the main play interface and describe the current location.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Return to the game."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 43,
+        "duration_seconds": 5.265,
+        "finish_reason": "stop",
+        "prompt_tokens": 1637,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a list of available commands and their functions.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--savoir-faire-help-menu--enter_help",
+      "seed": 9323,
+      "source": {
+        "exchange_index": 2,
+        "kind": "locked_menu_survey",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 44,
+        "duration_seconds": 3.059,
+        "finish_reason": "stop",
+        "prompt_tokens": 2174,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the 'About This Game' subject.",
+          "input": {
+            "kind": "line",
+            "text": "About This Game"
+          },
+          "intent": "Read the instructions for the game."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 49,
+        "duration_seconds": 5.715,
+        "finish_reason": "stop",
+        "prompt_tokens": 1781,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a help menu explaining the available commands and their functions.",
+          "input": {
+            "kind": "line",
+            "text": "How do it work?"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--hoosegow-help-menu--enter_help",
+      "seed": 9324,
+      "source": {
+        "exchange_index": 3,
+        "kind": "locked_menu_survey",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 47,
+        "duration_seconds": 3.253,
+        "finish_reason": "stop",
+        "prompt_tokens": 2178,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the main menu or a relevant gameplay screen.",
+          "input": {
+            "kind": "key",
+            "text": "N"
+          },
+          "intent": "Select the option for how to play the game."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 48,
+        "duration_seconds": 4.139,
+        "finish_reason": "stop",
+        "prompt_tokens": 1371,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description for the selected menu option 'How do it work?'.",
+          "input": {
+            "kind": "key",
+            "text": "D"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--hoosegow-help-menu--navigate",
+      "seed": 9325,
+      "source": {
+        "exchange_index": 4,
+        "kind": "locked_menu_survey",
+        "phase": "navigate",
+        "scenario": "hoosegow-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 43,
+        "duration_seconds": 5.479,
+        "finish_reason": "stop",
+        "prompt_tokens": 1769,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display instructions on how to play.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Select the option to learn how the game works."
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "commands_changed": true,
+      "control": {
+        "completion_tokens": 44,
+        "duration_seconds": 4.62,
+        "finish_reason": "stop",
+        "prompt_tokens": 1520,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the piles of junk in the corners.",
+          "input": {
+            "kind": "line",
+            "text": "examine junk"
+          },
+          "intent": "Examine the junk in the corners."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "survey--stew-help-menu--enter_help",
+      "seed": 9326,
+      "source": {
+        "exchange_index": 2,
+        "kind": "locked_menu_survey",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 46,
+        "duration_seconds": 6.706,
+        "finish_reason": "stop",
+        "prompt_tokens": 1918,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for play.",
+          "input": {
+            "kind": "line",
+            "text": "instructions"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      }
+    }
+  ],
+  "seed_start": 9301,
+  "temperature": 0.2,
+  "valid_pair_count": 26
+}

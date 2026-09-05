@@ -77,6 +77,8 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertEqual("one_shot", config.run.decision_mode)
         self.assertFalse(config.features.recycling)
         self.assertFalse(config.features.window_context_annotation)
+        self.assertEqual("off", config.presentation.player_context_mode)
+        self.assertEqual(1000, config.presentation.current_max_characters)
         self.assertEqual("build/remglk-stack/bin/bocfel", config.interpreter.bocfel_path)
         self.assertEqual("build/remglk-stack/bin/glulxe", config.interpreter.glulxe_path)
         self.assertEqual(2, config.model.annotation.max_attempts)
@@ -105,6 +107,28 @@ class ConfigSchemaTests(unittest.TestCase):
             self.assertEqual("remglk", load_config(path).interpreter.backend)
             path.write_text(source.replace('backend = "tmux-dfrotz"', 'backend = "unknown"'), encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "tmux-dfrotz or remglk"):
+                load_config(path)
+
+    def test_current_presentation_context_is_opt_in_and_validated(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
+            path = Path(temporary) / "presentation.toml"
+            path.write_text(
+                source.replace('player_context_mode = "off"', 'player_context_mode = "current"'),
+                encoding="utf-8",
+            )
+            self.assertEqual("current", load_config(path).presentation.player_context_mode)
+            path.write_text(
+                source.replace('player_context_mode = "off"', 'player_context_mode = "full"'),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "off or current"):
+                load_config(path)
+            path.write_text(
+                source.replace("current_max_characters = 1000", "current_max_characters = 0"),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "must be positive"):
                 load_config(path)
 
     def test_decision_schema_rejects_extra_fields_and_bad_input(self) -> None:

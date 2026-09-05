@@ -11,7 +11,10 @@ import unittest
 from unittest.mock import patch
 
 from hegelplayer.checkpoint import ConsoleCheckpoint
-from hegelplayer.config import AppConfig, FeatureConfig, GenerationConfig, InterpreterConfig, ModelConfig, RunConfig
+from hegelplayer.config import (
+    AppConfig, FeatureConfig, GenerationConfig, InterpreterConfig, ModelConfig,
+    PresentationConfig, RunConfig,
+)
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
@@ -403,6 +406,33 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("Screen-ordered game display", report)
             self.assertIn("Exact structured presentation", report)
             self.assertIn("comparison is **shadow-only**", report)
+
+    def test_current_presentation_reaches_player_only_when_explicitly_enabled(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = HypothesisRoles()
+            config = replace(
+                self._config(),
+                presentation=PresentationConfig(player_context_mode="current"),
+            )
+            runner = GameRunner(
+                config=config,
+                store=store,
+                session=StructuredFakeSession(),
+                roles=roles,
+                checkpoint=ConsoleCheckpoint(False),
+                runtime=None,
+                output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            current = roles.decision_context["current_presentation"]
+            self.assertEqual("gameplay_lane", current["routing"]["lane"])
+            self.assertEqual("Outside Score: 0", current["nonbuffer_display"]["windows"][0]["rows"][0]["text"])
+            self.assertNotIn("current_presentation", str(roles.decision_context["immediate_history"]))
+            self.assertNotIn("current_presentation", str(roles.decision_context["retrieved_history"]))
 
     def test_character_prompt_recovers_blank_line_proposal_and_continues(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

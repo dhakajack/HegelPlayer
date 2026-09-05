@@ -83,7 +83,11 @@ class GameRunner:
             enabled=config.features.candidate_change_verification,
         )
         self.retrieval = RetrievalIndex(store.retrieval_path, config.retrieval)
-        self.context = ContextBuilder(config.run.immediate_context_turns)
+        self.context = ContextBuilder(
+            config.run.immediate_context_turns,
+            presentation_mode=config.presentation.player_context_mode,
+            presentation_max_characters=config.presentation.current_max_characters,
+        )
         self.repeat_guard = RepeatGuard(store)
         manifest = store.read_manifest()
         game = manifest.get("game", {})
@@ -273,6 +277,7 @@ class GameRunner:
                     hypotheses=selected_hypotheses,
                     previous_decision=previous_decision,
                     recent_repeat_rejections=self.repeat_guard.recent_rejections(),
+                    presentation_epoch=epoch_observation,
                 )
                 trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
                 final = dict(trace.final_decision)
@@ -687,6 +692,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "per_run_reflection": False,
         },
         "retrieval": asdict(config.retrieval),
+        "presentation": asdict(config.presentation),
         "hegelplayer": {"version": __version__, "git_commit": git_commit, "git_dirty": git_dirty},
         "host": {"platform": os.uname().sysname + " " + os.uname().release, "python_version": _python_version()},
     }
