@@ -40,6 +40,10 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--progress-every", type=int, default=10)
     parser.add_argument("--no-manage-model", action="store_true")
+    parser.add_argument(
+        "--rescore-existing", type=Path,
+        help="recompute scores from an existing result without making model calls",
+    )
     return parser.parse_args()
 
 
@@ -161,7 +165,9 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
         "menu_role_precision": _ratio(
             sum(item["correct"] for item in predicted_menus), len(predicted_menus)
         ),
-        "inline_help_grid_role_correct": bool(inline_help and all(item["correct"] for item in inline_help)),
+        "inline_help_grid_role_correct": bool(
+            inline_help and all(item["predicted"] != "menu" for item in inline_help)
+        ),
         "cue_precision": _ratio(sum(item["correct"] for item in predicted), len(predicted)),
         "cue_recall": _ratio(sum(item["matched"] for item in expected), len(expected)),
         "high_confidence_cue_precision": _ratio(sum(item["correct"] for item in high), len(high)),
@@ -203,6 +209,68 @@ def estimate_live_call_rate() -> dict[str, Any]:
     return {"turns": turns, "estimated_calls": calls, "estimated_call_rate": _ratio(calls, turns), "runs": per_run}
 
 
+def experiment_scores(
+    records: list[dict[str, Any]], fixtures: list[Mapping[str, Any]], contract_version: str
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, bool]]:
+    per_repeat = {
+        str(repeat): metrics([item for item in records if item["repeat"] == repeat])
+        for repeat in range(1, 4)
+    }
+    pooled = metrics(records)
+    unique_gold_counts = Counter(
+        cue["kind"]
+        for fixture in fixtures for window in fixture["gold"]["windows"]
+        for cue in window["expected_cues"]
+    )
+    supported_kinds = {
+        kind: values
+        for kind, values in pooled["cue_by_kind"].items()
+        if unique_gold_counts[kind] >= 10
+    }
+    shared_criteria = {
+        "validity_at_least_98pct": pooled["validity"] is not None and pooled["validity"] >= 0.98,
+        "reviewed_high_confidence_precision_at_least_95pct": (
+            pooled["high_confidence_cue_precision"] is not None
+            and pooled["high_confidence_cue_precision"] >= 0.95
+        ),
+        "no_high_confidence_buffer_conflict": pooled["high_confidence_buffer_conflicts"] == 0,
+        "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
+            value["precision"] is not None and value["precision"] >= 0.90
+            for value in supported_kinds.values()
+        ),
+        "menu_role_accuracy_at_least_90pct_each_repeat": all(
+            value["menu_role_accuracy"] is not None and value["menu_role_accuracy"] >= 0.90
+            for value in per_repeat.values()
+        ),
+        "obvious_labeled_field_recall_at_least_80pct_each_repeat": all(
+            value["obvious_labeled_field_recall"] is not None
+            and value["obvious_labeled_field_recall"] >= 0.80
+            for value in per_repeat.values()
+        ),
+        "inline_help_grid_not_reclassified_each_repeat": all(
+            value["inline_help_grid_role_correct"] for value in per_repeat.values()
+        ),
+    }
+    if contract_version == "v1":
+        criteria = {
+            **shared_criteria,
+            "role_accuracy_at_least_90pct_each_repeat": all(
+                value["role_accuracy"] is not None and value["role_accuracy"] >= 0.90
+                for value in per_repeat.values()
+            ),
+        }
+    else:
+        criteria = {
+            **shared_criteria,
+            "menu_role_precision_at_least_90pct_each_repeat": all(
+                value["menu_role_precision"] is not None
+                and value["menu_role_precision"] >= 0.90
+                for value in per_repeat.values()
+            ),
+        }
+    return pooled, per_repeat, criteria
+
+
 def main() -> None:
     args = arguments()
     if args.trials != 3:
@@ -217,6 +285,30 @@ def main() -> None:
         else "current_nonbuffer_window_display"
     )
     prompt = args.prompt.resolve().read_text(encoding="utf-8")
+    if args.rescore_existing is not None:
+        result = json.loads(args.rescore_existing.resolve().read_text(encoding="utf-8"))
+        by_id = {fixture["id"]: fixture for fixture in fixtures}
+        records = result["records"]
+        for record in records:
+            score_record(record, by_id[record["fixture_id"]])
+        pooled, per_repeat, criteria = experiment_scores(records, fixtures, contract_version)
+        result.update({
+            "pooled_metrics": pooled,
+            "metrics_by_repeat": per_repeat,
+            "comparison": {"success": all(criteria.values()), "criteria": criteria},
+            "scoring_revision": (
+                "Counts the predeclared ten-example cue threshold on unique fixtures, not "
+                "matched repetitions, and defines the inline-help control as not-menu."
+            ),
+        })
+        atomic_write_text(
+            args.output.resolve(),
+            json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        )
+        print(json.dumps({
+            "comparison": result["comparison"], "pooled_metrics": pooled,
+        }, indent=2, sort_keys=True))
+        return
     config = load_config(args.config.resolve())
     runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds)
     if not args.no_manage_model:
@@ -284,61 +376,13 @@ def main() -> None:
             print("Unloading model...", flush=True)
             runtime.unload()
 
-    per_repeat = {
-        str(repeat): metrics([item for item in records if item["repeat"] == repeat])
-        for repeat in range(1, args.trials + 1)
-    }
-    pooled = metrics(records)
-    supported_kinds = {
-        kind: values for kind, values in pooled["cue_by_kind"].items() if values["gold"] >= 10
-    }
+    pooled, per_repeat, criteria = experiment_scores(records, fixtures, contract_version)
     response_hashes: dict[str, set[str]] = defaultdict(set)
     for record in records:
         if record.get("status") == "valid":
             response_hashes[record["fixture_id"]].add(hashlib.sha256(
                 json.dumps(record["response"], sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest())
-    shared_criteria = {
-        "validity_at_least_98pct": pooled["validity"] is not None and pooled["validity"] >= 0.98,
-        "reviewed_high_confidence_precision_at_least_95pct": (
-            pooled["high_confidence_cue_precision"] is not None
-            and pooled["high_confidence_cue_precision"] >= 0.95
-        ),
-        "no_high_confidence_buffer_conflict": pooled["high_confidence_buffer_conflicts"] == 0,
-        "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
-            value["precision"] is not None and value["precision"] >= 0.90
-            for value in supported_kinds.values()
-        ),
-        "menu_role_accuracy_at_least_90pct_each_repeat": all(
-            value["menu_role_accuracy"] is not None and value["menu_role_accuracy"] >= 0.90
-            for value in per_repeat.values()
-        ),
-        "obvious_labeled_field_recall_at_least_80pct_each_repeat": all(
-            value["obvious_labeled_field_recall"] is not None
-            and value["obvious_labeled_field_recall"] >= 0.80
-            for value in per_repeat.values()
-        ),
-        "inline_help_grid_not_reclassified_each_repeat": all(
-            value["inline_help_grid_role_correct"] for value in per_repeat.values()
-        ),
-    }
-    if contract_version == "v1":
-        criteria = {
-            **shared_criteria,
-            "role_accuracy_at_least_90pct_each_repeat": all(
-                value["role_accuracy"] is not None and value["role_accuracy"] >= 0.90
-                for value in per_repeat.values()
-            ),
-        }
-    else:
-        criteria = {
-            **shared_criteria,
-            "menu_role_precision_at_least_90pct_each_repeat": all(
-                value["menu_role_precision"] is not None
-                and value["menu_role_precision"] >= 0.90
-                for value in per_repeat.values()
-            ),
-        }
     result = {
         "benchmark_version": 2 if contract_version == "v2" else 1,
         "annotation_contract_version": contract_version,

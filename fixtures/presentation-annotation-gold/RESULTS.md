@@ -1,5 +1,7 @@
 # Locked presentation annotation experiment v1
 
+The subsequent v2 comparison is reported separately in `RESULTS-v2.md`. V2 corrected the counter and menu failures but retained the high-confidence constructed location conflict, so Gate 3 still did not pass.
+
 Date: 2026-09-04
 
 Decision: Gate 3 failed; do not begin live shadow operation.

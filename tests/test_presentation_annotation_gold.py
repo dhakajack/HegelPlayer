@@ -93,10 +93,8 @@ class PresentationAnnotationV2GoldTests(unittest.TestCase):
         self.assertEqual(
             self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         )
-        self.assertFalse(self.manifest["model_calls_made"])
-        self.assertEqual(
-            "owner_approved_locked_for_model_calls", self.manifest["review_status"]
-        )
+        self.assertTrue(self.manifest["model_calls_made"])
+        self.assertEqual("completed_gate_failed", self.manifest["review_status"])
 
     def test_v2_uses_clear_display_field_and_reduced_roles(self) -> None:
         allowed = {
@@ -135,6 +133,17 @@ class PresentationAnnotationV2GoldTests(unittest.TestCase):
         self.assertIn("Unselected entries are not cues", prompt)
         self.assertIn("Rooms visited", prompt)
         self.assertIn("time remaining", prompt)
+
+    def test_v2_result_retains_calls_and_only_conflict_gate_fails(self) -> None:
+        result = json.loads((FIXTURES / "RESULTS-v2.json").read_text(encoding="utf-8"))
+        self.assertEqual(219, len(result["records"]))
+        self.assertEqual(219, result["pooled_metrics"]["valid"])
+        self.assertEqual(73, result["exact_response_stability"]["stable_fixtures"])
+        failed = {
+            name for name, passed in result["comparison"]["criteria"].items() if not passed
+        }
+        self.assertEqual({"no_high_confidence_buffer_conflict"}, failed)
+        self.assertIn("unique fixtures", result["scoring_revision"])
 
 
 if __name__ == "__main__":
