@@ -1,0 +1,13 @@
+{
+  "derived_from_locked_corpus_sha256": "a17350292f077b151d20806ee517f013443cc5b0fd16bd38c64adcbc3181980a",
+  "fixture_count": 60,
+  "gold_cue_counts": {
+    "displayed_location_candidate": 47,
+    "displayed_spatial_direction": 25
+  },
+  "locked_corpus_sha256": "f41ed4c967b3f7eacc42f939f30bb8d821c9f1c326939f48986348dfad13862d",
+  "model_calls_made": false,
+  "production_changed": false,
+  "prompt_sha256": "b8941527c25294dafe08e2d945e7fbea31ad8c96d6dd5b29314fea153afbd9dc",
+  "review_status": "locked_for_model_calls"
+}
