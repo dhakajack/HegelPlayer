@@ -22,7 +22,7 @@ Allowed cue kinds:
 - displayed_location_candidate: an apparent displayed place label; this does not assert the player's actual location;
 - score: a value explicitly labeled Score, Points, or an unmistakable equivalent;
 - moves_or_turns: a count explicitly labeled Moves, Turns, Turn, or an unmistakable equivalent;
-- time: an explicitly displayed clock, date, day, or time value;
+- time: an explicitly displayed clock, date, day, elapsed time, or time remaining;
 - help_or_information_state: one concise heading or state identifying the current help or information context;
 - input_or_menu_state: one concise current selection or navigation/input state for an active interface;
 - explicit_direction: a direction explicitly displayed as spatial information, not a command or letter merely mentioned in help or menu navigation prose.

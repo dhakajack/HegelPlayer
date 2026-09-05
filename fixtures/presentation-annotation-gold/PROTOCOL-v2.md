@@ -2,7 +2,7 @@
 
 Date prepared: 2026-09-05
 
-Status: awaiting owner review of `prompt-v2.system.txt`. No v2 model calls have been made. After approval, the prompt, corpus, manifest, and this protocol become immutable for the matched run.
+Status: owner-approved on 2026-09-05, including an explicit `time remaining` case in the time-cue definition. No v2 model calls had been made when the prompt, corpus, manifest, and this protocol were locked for the matched run.
 
 ## Question
 

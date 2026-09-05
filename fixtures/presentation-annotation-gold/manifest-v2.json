@@ -24,6 +24,6 @@
   "locked_corpus_sha256": "53100249061421ec170c785ea4a5cc8991f712c676f5c4d962993ab982fd7935",
   "model_calls_made": false,
   "production_changed": false,
-  "prompt_sha256": "6ec979c980c4ce76a668c3f83c1abad6f99d4c47b27ff46040f135f6d4a1f541",
-  "review_status": "awaiting_owner_prompt_review"
+  "prompt_sha256": "339ab36c604cde3c035c6aa18a4b7c73f06045b8c112e3426743aa7f6aef0372",
+  "review_status": "owner_approved_locked_for_model_calls"
 }

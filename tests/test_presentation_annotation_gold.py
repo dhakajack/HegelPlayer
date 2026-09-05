@@ -94,7 +94,9 @@ class PresentationAnnotationV2GoldTests(unittest.TestCase):
             self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         )
         self.assertFalse(self.manifest["model_calls_made"])
-        self.assertEqual("awaiting_owner_prompt_review", self.manifest["review_status"])
+        self.assertEqual(
+            "owner_approved_locked_for_model_calls", self.manifest["review_status"]
+        )
 
     def test_v2_uses_clear_display_field_and_reduced_roles(self) -> None:
         allowed = {
@@ -132,6 +134,7 @@ class PresentationAnnotationV2GoldTests(unittest.TestCase):
         self.assertIn("at most one cue of any particular kind", prompt)
         self.assertIn("Unselected entries are not cues", prompt)
         self.assertIn("Rooms visited", prompt)
+        self.assertIn("time remaining", prompt)
 
 
 if __name__ == "__main__":

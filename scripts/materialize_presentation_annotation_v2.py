@@ -131,7 +131,7 @@ def main() -> None:
             for fixture in fixtures for window in fixture["gold"]["windows"]
             for cue in window["expected_cues"]
         ).items())),
-        "review_status": "awaiting_owner_prompt_review",
+        "review_status": "owner_approved_locked_for_model_calls",
         "model_calls_made": False,
         "production_changed": False,
         "comparison_note": (
