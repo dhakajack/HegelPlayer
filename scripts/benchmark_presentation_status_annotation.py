@@ -98,7 +98,7 @@ def main()->None:
                 try:
                     completion=client.complete_structured(system_prompt=prompt,data=fixture["input"],
                         schema=PRESENTATION_STATUS_ANNOTATION_SCHEMA,
-                        generation=GenerationConfig(temperature=0,max_tokens=max(400,config.model.annotation.max_tokens),
+                        generation=GenerationConfig(temperature=0,max_tokens=max(500,config.model.annotation.max_tokens),
                             max_attempts=1,extra_body={**dict(config.model.annotation.extra_body),"seed":seed}))
                     validate_presentation_status_annotation(completion.content,
                         fixture["input"]["untrusted_game_context"]["current_nonbuffer_window_display"])
