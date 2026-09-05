@@ -200,6 +200,24 @@ def _classify(signature: Mapping[str, Any]) -> str:
     return "unclassified"
 
 
+def route_presentation_epoch(epoch: Mapping[str, Any]) -> dict[str, Any]:
+    """Route structural epochs without assigning menu or gameplay semantics."""
+    classification = epoch.get("classification")
+    if classification == "interface_candidate":
+        lane = "interface_lane"
+    elif classification == "gameplay_candidate":
+        lane = "gameplay_lane"
+    else:
+        lane = "unclassified"
+    return {
+        "lane": lane,
+        "authority": "deterministic_routing_only",
+        "epoch_id": epoch.get("epoch_id"),
+        "epoch_classification": classification,
+        "semantic_claim": None,
+    }
+
+
 def _normalized_words(value: str) -> str:
     return " ".join(re.findall(r"\w+", value.casefold(), flags=re.UNICODE))
 

@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 import unittest
 
-from hegelplayer.presentation import PresentationEpochTracker, presentation_signature
+from hegelplayer.presentation import (
+    PresentationEpochTracker, presentation_signature, route_presentation_epoch,
+)
 
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[1] / "fixtures" / "presentation-menu-survey"
@@ -42,6 +44,14 @@ def _presentation(
 
 
 class PresentationEpochTests(unittest.TestCase):
+    def test_router_preserves_candidate_status_without_claiming_menu_truth(self) -> None:
+        routed = route_presentation_epoch({
+            "epoch_id": "P0002", "classification": "interface_candidate",
+        })
+        self.assertEqual("interface_lane", routed["lane"])
+        self.assertEqual("deterministic_routing_only", routed["authority"])
+        self.assertIsNone(routed["semantic_claim"])
+
     def test_signature_ignores_object_ids_but_uses_rocks_layout_and_input(self) -> None:
         left = presentation_signature(_presentation("Gallery", 1))
         right = presentation_signature(_presentation("Gallery", 2, grid_id=30, buffer_id=31))
