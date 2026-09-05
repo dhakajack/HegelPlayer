@@ -715,3 +715,9 @@ Other regressions were substantial. The model called all five split menu-control
 V3 averaged 1,780.1 prompt tokens, 154.2 completion tokens, and 8.88 seconds per call. Relative to v2, prompt use rose 5.5%, completion use 73.7%, and latency 44.6%. At the estimated 11.1% live call rate this would amortize to about 197 prompt tokens, 17 completion tokens, and 0.98 seconds per game turn.
 
 Gate 3 remains failed and Stage 4 is not started. The recommended next comparison is a smaller hybrid: retain orthogonal content domain, cue-level confidence, and the successful location-context relation; restore the literal `menu` terminology and v2 precedence rule; remove explicit score/moves/time extraction from the model in favor of the already planned deterministic path; and require minimal citation rows. Exact metrics and failures are in `fixtures/presentation-annotation-gold/RESULTS-v3.md`, with raw responses in `RESULTS-v3.json`.
+
+## 2026-09-05 - Orthogonal presentation wording comparison v3.1 locked
+
+The owner authorized one controlled wording comparison before the likely hybrid redesign. V3.1 reuses the exact 74-fixture v3 corpus, `presentation-annotation-v3` schema, model settings, repetitions, gold expectations, and gates. It does not change production or begin Stage 4.
+
+The prompt now uses one axis-combination example, directly says that a controls-only window is an active choice when its choices or cursor are in the buffer, removes “yet” from uncertainty, applies uncertainty separately when evidence does not clearly support a category, defines a cue before its taxonomy, and defines `explicit_direction` as game-world spatial evidence rather than instructions or navigation controls. Both axis-confidence fields remain so this run tests wording rather than a smaller schema. The prompt and protocol are separately hashed in `manifest-v3.1.json` before model calls; all earlier artifacts remain unchanged.

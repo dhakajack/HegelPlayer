@@ -1,0 +1,13 @@
+{
+  "annotation_contract_version": "v3",
+  "comparison_version": "v3.1",
+  "fixture_count": 74,
+  "locked_corpus_canonical_sha256": "d56480ae4a2cd1e9c736fc26c59c0f9379a8ee76bf0f9ec419fc0eb507844719",
+  "locked_corpus_path": "locked-corpus-v3.json",
+  "model_calls_made": false,
+  "production_changed": false,
+  "prompt_sha256": "cb8a274ef12af7dd59a999bdb7e95200f9ee114e42dffabe5e68eed9f2fc7c55",
+  "review_status": "owner_authorized_locked_for_model_calls",
+  "shared_fixture_count": 73,
+  "supplemental_fixture_count": 1
+}

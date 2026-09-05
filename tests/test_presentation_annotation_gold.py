@@ -198,5 +198,37 @@ class PresentationAnnotationV3GoldTests(unittest.TestCase):
         self.assertFalse(result["comparison"]["success"])
 
 
+class PresentationAnnotationV31GoldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.manifest = json.loads((FIXTURES / "manifest-v3.1.json").read_text(encoding="utf-8"))
+        cls.corpus = json.loads((FIXTURES / "locked-corpus-v3.json").read_text(encoding="utf-8"))
+
+    def test_v31_reuses_exact_v3_contract_corpus_and_gates(self) -> None:
+        prompt = (FIXTURES / "prompt-v3.1.system.txt").read_text(encoding="utf-8")
+        self.assertEqual("v3", self.manifest["annotation_contract_version"])
+        self.assertEqual("v3.1", self.manifest["comparison_version"])
+        self.assertEqual(74, len(self.corpus["fixtures"]))
+        self.assertEqual(
+            self.manifest["locked_corpus_canonical_sha256"], _canonical_hash(self.corpus)
+        )
+        self.assertEqual(
+            self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        )
+        self.assertFalse(self.manifest["model_calls_made"])
+        self.assertEqual(
+            "owner_authorized_locked_for_model_calls", self.manifest["review_status"]
+        )
+
+    def test_v31_contains_only_the_agreed_prompt_treatment(self) -> None:
+        prompt = (FIXTURES / "prompt-v3.1.system.txt").read_text(encoding="utf-8")
+        self.assertIn("contains only the controls", prompt)
+        self.assertIn("The axes are independent. For example, a conventional status bar", prompt)
+        self.assertIn("A cue is a small literal fact", prompt)
+        self.assertIn("displayed game-world spatial direction or exit", prompt)
+        self.assertNotIn("cannot yet be determined", prompt)
+        self.assertIn("interaction_confidence and content_confidence separately", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()
