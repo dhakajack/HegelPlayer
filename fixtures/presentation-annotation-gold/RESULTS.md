@@ -1,6 +1,6 @@
 # Locked presentation annotation experiment v1
 
-The subsequent v2 comparison is reported separately in `RESULTS-v2.md`. V2 corrected the counter and menu failures but retained the high-confidence constructed location conflict, so Gate 3 still did not pass.
+The subsequent comparisons are reported separately in `RESULTS-v2.md` and `RESULTS-v3.md`. V2 corrected the counter and menu failures but retained the high-confidence constructed location conflict. Orthogonal v3 represented the conflict and help content correctly but regressed validity, menu interaction recall, counter discipline, precision, and cost. Gate 3 still did not pass.
 
 Date: 2026-09-04
 

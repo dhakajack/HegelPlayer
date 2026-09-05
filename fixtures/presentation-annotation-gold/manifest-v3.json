@@ -24,10 +24,10 @@
     "passive_display": 61
   },
   "locked_corpus_sha256": "d56480ae4a2cd1e9c736fc26c59c0f9379a8ee76bf0f9ec419fc0eb507844719",
-  "model_calls_made": false,
+  "model_calls_made": true,
   "production_changed": false,
   "prompt_sha256": "ff9c4092153497dd882693534a5c8edba66b8f031d5749d9d58c3b14e3c4f024",
-  "review_status": "owner_authorized_locked_for_model_calls",
+  "review_status": "completed_gate_failed",
   "shared_fixture_count": 73,
   "supplemental_fixture_count": 1
 }

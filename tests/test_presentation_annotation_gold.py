@@ -160,7 +160,8 @@ class PresentationAnnotationV3GoldTests(unittest.TestCase):
         self.assertEqual(
             self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         )
-        self.assertFalse(self.manifest["model_calls_made"])
+        self.assertTrue(self.manifest["model_calls_made"])
+        self.assertEqual("completed_gate_failed", self.manifest["review_status"])
 
     def test_v3_gold_separates_interaction_content_and_location_relation(self) -> None:
         by_id = {item["id"]: item for item in self.corpus["fixtures"]}
@@ -186,6 +187,15 @@ class PresentationAnnotationV3GoldTests(unittest.TestCase):
                 "windows"
             ][0]["rows"][0]["text"],
         )
+
+    def test_v3_result_retains_target_gains_and_gate_failures(self) -> None:
+        result = json.loads((FIXTURES / "RESULTS-v3.json").read_text(encoding="utf-8"))
+        self.assertEqual(222, len(result["records"]))
+        self.assertEqual(216, result["pooled_metrics"]["valid"])
+        self.assertTrue(result["pooled_metrics"]["constructed_conflict_explicitly_marked"])
+        self.assertEqual(1.0, result["pooled_metrics"]["location_context_relation_accuracy"])
+        self.assertTrue(result["pooled_metrics"]["time_remaining_extracted"])
+        self.assertFalse(result["comparison"]["success"])
 
 
 if __name__ == "__main__":
