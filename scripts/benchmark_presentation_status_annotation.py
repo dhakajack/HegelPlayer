@@ -111,7 +111,12 @@ def main()->None:
                     elif isinstance(error,StructuredModelError): record["raw_response"]=error.raw_content
                 score(record,fixture); records.append(record)
                 if len(records)%a.progress_every==0 or record["status"]!="valid":
-                    print(f"{len(records)}/{total} valid={sum(r['status']=='valid' for r in records)}",flush=True)
+                    detail = f" error={record.get('error')}" if record["status"] != "valid" else ""
+                    print(
+                        f"{len(records)}/{total} "
+                        f"valid={sum(r['status']=='valid' for r in records)}{detail}",
+                        flush=True,
+                    )
     finally: runtime.unload()
     pooled=metrics(records); per={str(i):metrics([r for r in records if r["repeat"]==i]) for i in range(1,4)}
     criteria={"validity_at_least_98pct":pooled["validity"]>=.98,
