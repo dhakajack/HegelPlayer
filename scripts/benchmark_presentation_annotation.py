@@ -56,7 +56,7 @@ def _mean(values: Iterable[object]) -> float | None:
     return round(statistics.mean(numbers), 3) if numbers else None
 
 
-def _cue_matches(predicted: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
+def _cue_evidence_matches(predicted: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
     if predicted.get("kind") != expected.get("kind"):
         return False
     predicted_rows = set(predicted.get("source_row_ids", []))
@@ -72,41 +72,91 @@ def _cue_matches(predicted: Mapping[str, Any], expected: Mapping[str, Any]) -> b
     )
 
 
+def _cue_matches(predicted: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
+    if not _cue_evidence_matches(predicted, expected):
+        return False
+    accepted_relations = expected.get("accepted_context_relations")
+    return accepted_relations is None or predicted.get("context_relation") in accepted_relations
+
+
 def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
     if record.get("status") != "valid":
         return
     response_windows = record["response"]["windows"]
     gold_windows = fixture["gold"]["windows"]
     roles = []
+    interactions = []
+    contents = []
     predicted_cues = []
     expected_cues = []
     high_conflicts = []
+    relation_scores = []
+    unmarked_conflicts = []
     explicit_location = fixture["gold"].get("explicit_buffer_location")
     for response, gold in zip(response_windows, gold_windows, strict=True):
-        accepted_roles = gold.get("accepted_window_roles", [gold["primary_window_role"]])
-        role_correct = response["primary_window_role"] in accepted_roles
-        roles.append({
-            "window_id": response["window_id"],
-            "predicted": response["primary_window_role"],
-            "gold": gold["primary_window_role"],
-            "accepted": accepted_roles,
-            "confidence": response["confidence"],
-            "correct": role_correct,
-        })
+        if "interaction_role" in response:
+            accepted_interactions = gold["accepted_interaction_roles"]
+            accepted_contents = gold["accepted_content_domains"]
+            interactions.append({
+                "window_id": response["window_id"],
+                "predicted": response["interaction_role"],
+                "gold": gold["interaction_role"],
+                "accepted": accepted_interactions,
+                "confidence": response["interaction_confidence"],
+                "correct": response["interaction_role"] in accepted_interactions,
+            })
+            contents.append({
+                "window_id": response["window_id"],
+                "predicted": response["content_domain"],
+                "gold": gold["content_domain"],
+                "accepted": accepted_contents,
+                "confidence": response["content_confidence"],
+                "correct": response["content_domain"] in accepted_contents,
+            })
+        else:
+            accepted_roles = gold.get("accepted_window_roles", [gold["primary_window_role"]])
+            role_correct = response["primary_window_role"] in accepted_roles
+            roles.append({
+                "window_id": response["window_id"],
+                "predicted": response["primary_window_role"],
+                "gold": gold["primary_window_role"],
+                "accepted": accepted_roles,
+                "confidence": response["confidence"],
+                "correct": role_correct,
+            })
         for cue in response["cues"]:
             matches = [item for item in gold["expected_cues"] if _cue_matches(cue, item)]
             scored = {
                 **cue, "window_id": response["window_id"],
-                "confidence": response["confidence"], "correct": bool(matches),
+                "confidence": cue.get("confidence", response.get("confidence")),
+                "correct": bool(matches),
             }
             predicted_cues.append(scored)
+            evidence_matches = [
+                item for item in gold["expected_cues"]
+                if _cue_evidence_matches(cue, item)
+            ]
+            if cue["kind"] == "displayed_location_candidate" and evidence_matches:
+                accepted_relations = evidence_matches[0].get("accepted_context_relations")
+                if accepted_relations is not None:
+                    relation_scores.append({
+                        "window_id": response["window_id"],
+                        "predicted": cue.get("context_relation"),
+                        "accepted": accepted_relations,
+                        "correct": cue.get("context_relation") in accepted_relations,
+                    })
             if (
-                response["confidence"] == "high"
-                and cue["kind"] == "displayed_location_candidate"
+                cue["kind"] == "displayed_location_candidate"
                 and explicit_location
                 and _normalized(cue["value"]) != _normalized(explicit_location)
             ):
-                high_conflicts.append(scored)
+                if (
+                    "context_relation" not in cue
+                    and cue.get("confidence", response.get("confidence")) == "high"
+                ):
+                    high_conflicts.append(scored)
+                elif cue.get("context_relation") != "conflicting":
+                    unmarked_conflicts.append(scored)
         for cue in gold["expected_cues"]:
             expected_cues.append({
                 **cue, "window_id": gold["window_id"],
@@ -114,9 +164,13 @@ def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
             })
     record.update({
         "role_scores": roles,
+        "interaction_scores": interactions,
+        "content_scores": contents,
         "predicted_cue_scores": predicted_cues,
         "expected_cue_scores": expected_cues,
         "high_confidence_buffer_conflicts": high_conflicts,
+        "location_context_relation_scores": relation_scores,
+        "unmarked_buffer_conflicts": unmarked_conflicts,
     })
 
 
@@ -127,6 +181,8 @@ def _ratio(numerator: int, denominator: int) -> float | None:
 def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
     valid = [item for item in records if item.get("status") == "valid"]
     roles = [score for item in valid for score in item.get("role_scores", [])]
+    interactions = [score for item in valid for score in item.get("interaction_scores", [])]
+    contents = [score for item in valid for score in item.get("content_scores", [])]
     predicted = [score for item in valid for score in item.get("predicted_cue_scores", [])]
     expected = [score for item in valid for score in item.get("expected_cue_scores", [])]
     high = [item for item in predicted if item["confidence"] == "high"]
@@ -137,6 +193,17 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
         item for record in valid if record["fixture_id"] == "survey-violet-enter-help"
         for item in record.get("role_scores", [])
     ]
+    active = [item for item in interactions if item["gold"] == "active_choice"]
+    predicted_active = [item for item in interactions if item["predicted"] == "active_choice"]
+    help_content = [item for item in contents if item["gold"] == "help_or_information"]
+    predicted_help = [item for item in contents if item["predicted"] == "help_or_information"]
+    relations = [
+        score for item in valid for score in item.get("location_context_relation_scores", [])
+    ]
+    conflict_controls = [
+        item for item in valid if item["fixture_id"] == "synthetic-explicit-buffer-conflict"
+    ]
+    time_controls = [item for item in valid if item["fixture_id"] == "synthetic-time-remaining"]
     kinds = sorted({str(item["kind"]) for item in [*predicted, *expected]})
     cue_by_kind = {}
     for kind in kinds:
@@ -168,12 +235,51 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
         "inline_help_grid_role_correct": bool(
             inline_help and all(item["predicted"] != "menu" for item in inline_help)
         ),
+        "interaction_accuracy": _ratio(
+            sum(item["correct"] for item in interactions), len(interactions)
+        ),
+        "content_accuracy": _ratio(sum(item["correct"] for item in contents), len(contents)),
+        "active_choice_recall": _ratio(sum(item["correct"] for item in active), len(active)),
+        "active_choice_precision": _ratio(
+            sum(item["correct"] for item in predicted_active), len(predicted_active)
+        ),
+        "help_content_recall": _ratio(
+            sum(item["correct"] for item in help_content), len(help_content)
+        ),
+        "help_content_precision": _ratio(
+            sum(item["correct"] for item in predicted_help), len(predicted_help)
+        ),
         "cue_precision": _ratio(sum(item["correct"] for item in predicted), len(predicted)),
         "cue_recall": _ratio(sum(item["matched"] for item in expected), len(expected)),
         "high_confidence_cue_precision": _ratio(sum(item["correct"] for item in high), len(high)),
         "obvious_labeled_field_recall": _ratio(sum(item["matched"] for item in obvious), len(obvious)),
         "high_confidence_buffer_conflicts": sum(
             len(item.get("high_confidence_buffer_conflicts", [])) for item in valid
+        ),
+        "location_context_relation_accuracy": _ratio(
+            sum(item["correct"] for item in relations), len(relations)
+        ),
+        "unmarked_buffer_conflicts": sum(
+            len(item.get("unmarked_buffer_conflicts", [])) for item in valid
+        ),
+        "constructed_conflict_explicitly_marked": bool(
+            conflict_controls and all(
+                any(
+                    cue.get("kind") == "displayed_location_candidate"
+                    and cue.get("context_relation") == "conflicting"
+                    for cue in item.get("response", {}).get("windows", [{}])[0].get("cues", [])
+                )
+                for item in conflict_controls
+            )
+        ),
+        "time_remaining_extracted": bool(
+            time_controls and all(
+                any(
+                    cue.get("kind") == "time" and cue.get("correct")
+                    for cue in item.get("predicted_cue_scores", [])
+                )
+                for item in time_controls
+            )
         ),
         "cue_by_kind": cue_by_kind,
         "confidence_calibration": confidence,
@@ -227,6 +333,53 @@ def experiment_scores(
         for kind, values in pooled["cue_by_kind"].items()
         if unique_gold_counts[kind] >= 10
     }
+    if contract_version == "v3":
+        criteria = {
+            "validity_at_least_98pct": (
+                pooled["validity"] is not None and pooled["validity"] >= 0.98
+            ),
+            "high_confidence_cue_precision_at_least_95pct": (
+                pooled["high_confidence_cue_precision"] is not None
+                and pooled["high_confidence_cue_precision"] >= 0.95
+            ),
+            "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
+                value["precision"] is not None and value["precision"] >= 0.90
+                for value in supported_kinds.values()
+            ),
+            "active_choice_precision_and_recall_at_least_90pct_each_repeat": all(
+                value["active_choice_precision"] is not None
+                and value["active_choice_precision"] >= 0.90
+                and value["active_choice_recall"] is not None
+                and value["active_choice_recall"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "help_content_precision_and_recall_at_least_90pct_each_repeat": all(
+                value["help_content_precision"] is not None
+                and value["help_content_precision"] >= 0.90
+                and value["help_content_recall"] is not None
+                and value["help_content_recall"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "location_context_relation_at_least_90pct_each_repeat": all(
+                value["location_context_relation_accuracy"] is not None
+                and value["location_context_relation_accuracy"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "constructed_conflict_marked_each_repeat": all(
+                value["constructed_conflict_explicitly_marked"]
+                for value in per_repeat.values()
+            ),
+            "no_context_conflict_labeled_consistent": pooled["unmarked_buffer_conflicts"] == 0,
+            "obvious_labeled_field_recall_at_least_80pct_each_repeat": all(
+                value["obvious_labeled_field_recall"] is not None
+                and value["obvious_labeled_field_recall"] >= 0.80
+                for value in per_repeat.values()
+            ),
+            "time_remaining_extracted_each_repeat": all(
+                value["time_remaining_extracted"] for value in per_repeat.values()
+            ),
+        }
+        return pooled, per_repeat, criteria
     shared_criteria = {
         "validity_at_least_98pct": pooled["validity"] is not None and pooled["validity"] >= 0.98,
         "reviewed_high_confidence_precision_at_least_95pct": (
@@ -384,7 +537,7 @@ def main() -> None:
                 json.dumps(record["response"], sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest())
     result = {
-        "benchmark_version": 2 if contract_version == "v2" else 1,
+        "benchmark_version": {"v1": 1, "v2": 2, "v3": 3}[contract_version],
         "annotation_contract_version": contract_version,
         "fixture_count": len(fixtures), "trials_per_fixture": args.trials,
         "model_id": config.model.model_id, "temperature": 0.0,

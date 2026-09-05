@@ -17,6 +17,11 @@ V2_WINDOW_ROLES = [
     "game_status", "menu", "help_or_information", "spatial_display",
     "other_information", "uncertain",
 ]
+V3_INTERACTION_ROLES = ["active_choice", "passive_display", "uncertain"]
+V3_CONTENT_DOMAINS = [
+    "game_status", "help_or_information", "spatial",
+    "other_information", "uncertain",
+]
 # Kept as the v1 vocabulary for callers that imported the original constant.
 WINDOW_ROLES = V1_WINDOW_ROLES
 CUE_KINDS = [
@@ -81,6 +86,74 @@ PRESENTATION_ANNOTATION_V2_SCHEMA = _annotation_schema(
     "presentation-annotation-v2",
     V2_WINDOW_ROLES,
 )
+PRESENTATION_ANNOTATION_V3_SCHEMA = strict_schema(
+    "presentation_annotation_v3",
+    {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "schema_version": {"type": "string", "const": "presentation-annotation-v3"},
+            "windows": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "window_id": {"type": "integer"},
+                        "interaction_role": {"type": "string", "enum": V3_INTERACTION_ROLES},
+                        "interaction_confidence": {
+                            "type": "string", "enum": ["low", "medium", "high"]
+                        },
+                        "content_domain": {"type": "string", "enum": V3_CONTENT_DOMAINS},
+                        "content_confidence": {
+                            "type": "string", "enum": ["low", "medium", "high"]
+                        },
+                        "cues": {
+                            "type": "array",
+                            "maxItems": 12,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "properties": {
+                                    "kind": {"type": "string", "enum": CUE_KINDS},
+                                    "value": {"type": "string", "minLength": 1, "maxLength": 160},
+                                    "confidence": {
+                                        "type": "string", "enum": ["low", "medium", "high"]
+                                    },
+                                    "context_relation": {
+                                        "type": "string",
+                                        "enum": [
+                                            "consistent", "conflicting", "not_comparable",
+                                            "not_applicable",
+                                        ],
+                                    },
+                                    "source_row_ids": {
+                                        "type": "array", "minItems": 1, "maxItems": 4,
+                                        "uniqueItems": True,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^W[0-9]+R[1-9][0-9]*$",
+                                        },
+                                    },
+                                },
+                                "required": [
+                                    "kind", "value", "confidence", "context_relation",
+                                    "source_row_ids",
+                                ],
+                            },
+                        },
+                    },
+                    "required": [
+                        "window_id", "interaction_role", "interaction_confidence",
+                        "content_domain", "content_confidence", "cues",
+                    ],
+                },
+            },
+        },
+        "required": ["schema_version", "windows"],
+    },
+)
 # Backwards-compatible name used by the v1 benchmark and tests.
 PRESENTATION_ANNOTATION_SCHEMA = PRESENTATION_ANNOTATION_V1_SCHEMA
 
@@ -90,6 +163,8 @@ def presentation_annotation_schema(contract_version: str) -> dict[str, Any]:
         return PRESENTATION_ANNOTATION_V1_SCHEMA
     if contract_version == "v2":
         return PRESENTATION_ANNOTATION_V2_SCHEMA
+    if contract_version == "v3":
+        return PRESENTATION_ANNOTATION_V3_SCHEMA
     raise ValueError(f"unsupported presentation annotation contract {contract_version!r}")
 
 
@@ -142,7 +217,7 @@ def presentation_annotation_input(
     preceding_presentation_summary: Mapping[str, Any] | None = None,
     contract_version: str = "v1",
 ) -> dict[str, Any]:
-    if contract_version not in {"v1", "v2"}:
+    if contract_version not in {"v1", "v2", "v3"}:
         raise ValueError(f"unsupported presentation annotation contract {contract_version!r}")
     projection_key = (
         "current_nonbuffer_projection"
@@ -195,6 +270,8 @@ def validate_presentation_annotation(
         schema = PRESENTATION_ANNOTATION_V1_SCHEMA
     elif schema_version == "presentation-annotation-v2":
         schema = PRESENTATION_ANNOTATION_V2_SCHEMA
+    elif schema_version == "presentation-annotation-v3":
+        schema = PRESENTATION_ANNOTATION_V3_SCHEMA
     else:
         raise SchemaError(f"$.schema_version has unsupported value {schema_version!r}")
     validate(value, schema["schema"])
@@ -241,7 +318,7 @@ def validate_presentation_annotation(
             seen.add(identity)
             kind = cue.get("kind")
             if (
-                schema_version == "presentation-annotation-v2"
+                schema_version in {"presentation-annotation-v2", "presentation-annotation-v3"}
                 and kind != "explicit_direction"
                 and kind in seen_kinds
             ):
@@ -249,4 +326,16 @@ def validate_presentation_annotation(
                     f"$.windows[{index}].cues contains more than one {kind!r} cue"
                 )
             seen_kinds.add(kind)
+            relation = cue.get("context_relation")
+            if schema_version == "presentation-annotation-v3":
+                if kind == "displayed_location_candidate" and relation == "not_applicable":
+                    raise SchemaError(
+                        f"$.windows[{index}].cues[{cue_index}].context_relation must compare "
+                        "a location cue when context permits"
+                    )
+                if kind != "displayed_location_candidate" and relation != "not_applicable":
+                    raise SchemaError(
+                        f"$.windows[{index}].cues[{cue_index}].context_relation must be "
+                        "'not_applicable' for non-location cues"
+                    )
     return [dict(item) for item in actual]

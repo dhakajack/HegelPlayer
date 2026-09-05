@@ -133,6 +133,52 @@ class PresentationAnnotationTests(unittest.TestCase):
         }
         self.assertEqual(2, len(validate_presentation_annotation(value, projection)[0]["cues"]))
 
+    def test_v3_separates_roles_and_requires_cue_level_confidence_and_relation(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        value = {
+            "schema_version": "presentation-annotation-v3",
+            "windows": [{
+                "window_id": 3,
+                "interaction_role": "passive_display",
+                "interaction_confidence": "high",
+                "content_domain": "game_status",
+                "content_confidence": "high",
+                "cues": [
+                    {
+                        "kind": "displayed_location_candidate", "value": "Gallery",
+                        "confidence": "medium", "context_relation": "consistent",
+                        "source_row_ids": ["W3R1"],
+                    },
+                    {
+                        "kind": "score", "value": "4", "confidence": "high",
+                        "context_relation": "not_applicable", "source_row_ids": ["W3R1"],
+                    },
+                ],
+            }],
+        }
+        self.assertEqual(2, len(validate_presentation_annotation(value, projection)[0]["cues"]))
+        value["windows"][0]["cues"][1]["context_relation"] = "consistent"
+        with self.assertRaises(SchemaError):
+            validate_presentation_annotation(value, projection)
+
+    def test_v3_location_relation_cannot_be_not_applicable(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        value = {
+            "schema_version": "presentation-annotation-v3",
+            "windows": [{
+                "window_id": 3,
+                "interaction_role": "passive_display", "interaction_confidence": "high",
+                "content_domain": "game_status", "content_confidence": "high",
+                "cues": [{
+                    "kind": "displayed_location_candidate", "value": "Gallery",
+                    "confidence": "high", "context_relation": "not_applicable",
+                    "source_row_ids": ["W3R1"],
+                }],
+            }],
+        }
+        with self.assertRaises(SchemaError):
+            validate_presentation_annotation(value, projection)
+
 
 if __name__ == "__main__":
     unittest.main()

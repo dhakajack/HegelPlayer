@@ -146,5 +146,47 @@ class PresentationAnnotationV2GoldTests(unittest.TestCase):
         self.assertIn("unique fixtures", result["scoring_revision"])
 
 
+class PresentationAnnotationV3GoldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.manifest = json.loads((FIXTURES / "manifest-v3.json").read_text(encoding="utf-8"))
+        cls.corpus = json.loads((FIXTURES / "locked-corpus-v3.json").read_text(encoding="utf-8"))
+
+    def test_v3_corpus_is_locked_with_shared_and_supplemental_fixtures(self) -> None:
+        prompt = (FIXTURES / "prompt-v3.system.txt").read_text(encoding="utf-8")
+        self.assertEqual(74, len(self.corpus["fixtures"]))
+        self.assertEqual(73, self.corpus["shared_fixture_count"])
+        self.assertEqual(self.manifest["locked_corpus_sha256"], _canonical_hash(self.corpus))
+        self.assertEqual(
+            self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        )
+        self.assertFalse(self.manifest["model_calls_made"])
+
+    def test_v3_gold_separates_interaction_content_and_location_relation(self) -> None:
+        by_id = {item["id"]: item for item in self.corpus["fixtures"]}
+        menu = by_id["survey-anchor-enter-help"]["gold"]["windows"][0]
+        self.assertEqual("active_choice", menu["interaction_role"])
+        self.assertEqual("help_or_information", menu["content_domain"])
+        conflict = by_id["synthetic-explicit-buffer-conflict"]["gold"]["windows"][0]
+        location = next(
+            cue for cue in conflict["expected_cues"]
+            if cue["kind"] == "displayed_location_candidate"
+        )
+        self.assertEqual(["conflicting"], location["accepted_context_relations"])
+
+    def test_v3_adds_explicit_time_remaining_control(self) -> None:
+        fixture = next(
+            item for item in self.corpus["fixtures"] if item["id"] == "synthetic-time-remaining"
+        )
+        cues = fixture["gold"]["windows"][0]["expected_cues"]
+        self.assertTrue(any(cue["kind"] == "time" for cue in cues))
+        self.assertIn(
+            "Time remaining: 12 minutes",
+            fixture["input"]["untrusted_game_context"]["current_nonbuffer_window_display"][
+                "windows"
+            ][0]["rows"][0]["text"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
