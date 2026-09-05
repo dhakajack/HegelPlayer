@@ -17,6 +17,7 @@ from hegelplayer.model import ModelError, OMLXRuntime, OpenAICompatibleClient, S
 from hegelplayer.presentation import PresentationEpochTracker
 from hegelplayer.presentation_annotation import (
     bounded_nonbuffer_projection,
+    extract_deterministic_presentation_counters,
     presentation_annotation_schema,
     validate_presentation_annotation,
 )
@@ -93,6 +94,14 @@ def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
     relation_scores = []
     unmarked_conflicts = []
     explicit_location = fixture["gold"].get("explicit_buffer_location")
+    if "menu_state" in record["response"]:
+        accepted_menu_states = fixture["gold"]["accepted_menu_states"]
+        record["menu_state_score"] = {
+            "predicted": record["response"]["menu_state"],
+            "gold": fixture["gold"]["menu_state"],
+            "accepted": accepted_menu_states,
+            "correct": record["response"]["menu_state"] in accepted_menu_states,
+        }
     for response, gold in zip(response_windows, gold_windows, strict=True):
         if "interaction_role" in response:
             accepted_interactions = gold["accepted_interaction_roles"]
@@ -111,6 +120,16 @@ def score_record(record: dict[str, Any], fixture: Mapping[str, Any]) -> None:
                 "gold": gold["content_domain"],
                 "accepted": accepted_contents,
                 "confidence": response["content_confidence"],
+                "correct": response["content_domain"] in accepted_contents,
+            })
+        elif "content_domain" in response:
+            accepted_contents = gold["accepted_content_domains"]
+            contents.append({
+                "window_id": response["window_id"],
+                "predicted": response["content_domain"],
+                "gold": gold["content_domain"],
+                "accepted": accepted_contents,
+                "confidence": response.get("content_confidence"),
                 "correct": response["content_domain"] in accepted_contents,
             })
         else:
@@ -185,6 +204,9 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
     contents = [score for item in valid for score in item.get("content_scores", [])]
     predicted = [score for item in valid for score in item.get("predicted_cue_scores", [])]
     expected = [score for item in valid for score in item.get("expected_cue_scores", [])]
+    menu_states = [item["menu_state_score"] for item in valid if "menu_state_score" in item]
+    gold_menus = [item for item in menu_states if item["gold"] == "menu"]
+    predicted_menus_v4 = [item for item in menu_states if item["predicted"] == "menu"]
     high = [item for item in predicted if item["confidence"] == "high"]
     obvious = [item for item in expected if item.get("obvious")]
     menus = [item for item in roles if item["gold"] == "menu"]
@@ -239,6 +261,15 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
             sum(item["correct"] for item in interactions), len(interactions)
         ),
         "content_accuracy": _ratio(sum(item["correct"] for item in contents), len(contents)),
+        "menu_state_accuracy": _ratio(
+            sum(item["correct"] for item in menu_states), len(menu_states)
+        ),
+        "menu_state_recall": _ratio(
+            sum(item["correct"] for item in gold_menus), len(gold_menus)
+        ),
+        "menu_state_precision": _ratio(
+            sum(item["correct"] for item in predicted_menus_v4), len(predicted_menus_v4)
+        ),
         "active_choice_recall": _ratio(sum(item["correct"] for item in active), len(active)),
         "active_choice_precision": _ratio(
             sum(item["correct"] for item in predicted_active), len(predicted_active)
@@ -286,6 +317,47 @@ def metrics(records: list[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+def deterministic_counter_metrics(fixtures: list[Mapping[str, Any]]) -> dict[str, Any]:
+    predicted = []
+    expected = []
+    for fixture in fixtures:
+        context = fixture["input"]["untrusted_game_context"]
+        actual = extract_deterministic_presentation_counters(
+            context["current_nonbuffer_window_display"]
+        )
+        gold = fixture["gold"].get("expected_deterministic_cues", [])
+        for item in actual:
+            matches = [
+                cue for cue in gold
+                if item.get("window_id") == cue.get("window_id")
+                and _cue_evidence_matches(item, cue)
+            ]
+            predicted.append({**item, "fixture_id": fixture["id"], "correct": bool(matches)})
+        for cue in gold:
+            matched = any(
+                item.get("window_id") == cue.get("window_id")
+                and _cue_evidence_matches(item, cue)
+                for item in actual
+            )
+            expected.append({**cue, "fixture_id": fixture["id"], "matched": matched})
+    false_rooms_visited = [
+        item for item in predicted
+        if not item["correct"] and item["kind"] == "moves_or_turns"
+    ]
+    return {
+        "predicted": len(predicted),
+        "gold": len(expected),
+        "correct": sum(item["correct"] for item in predicted),
+        "precision": _ratio(sum(item["correct"] for item in predicted), len(predicted)),
+        "recall": _ratio(sum(item["matched"] for item in expected), len(expected)),
+        "false_moves_or_turns": len(false_rooms_visited),
+        "time_remaining_extracted": any(
+            item["fixture_id"] == "synthetic-time-remaining" and item["matched"]
+            for item in expected
+        ),
+    }
+
+
 def estimate_live_call_rate() -> dict[str, Any]:
     calls = turns = 0
     per_run = {}
@@ -323,6 +395,9 @@ def experiment_scores(
         for repeat in range(1, 4)
     }
     pooled = metrics(records)
+    deterministic = deterministic_counter_metrics(fixtures) if contract_version == "v4" else None
+    if deterministic is not None:
+        pooled["deterministic_counters"] = deterministic
     unique_gold_counts = Counter(
         cue["kind"]
         for fixture in fixtures for window in fixture["gold"]["windows"]
@@ -333,6 +408,52 @@ def experiment_scores(
         for kind, values in pooled["cue_by_kind"].items()
         if unique_gold_counts[kind] >= 10
     }
+    if contract_version == "v4":
+        criteria = {
+            "validity_at_least_98pct": (
+                pooled["validity"] is not None and pooled["validity"] >= 0.98
+            ),
+            "high_confidence_cue_precision_at_least_95pct": (
+                pooled["high_confidence_cue_precision"] is not None
+                and pooled["high_confidence_cue_precision"] >= 0.95
+            ),
+            "cue_kinds_with_ten_examples_at_least_90pct_precision": all(
+                value["precision"] is not None and value["precision"] >= 0.90
+                for value in supported_kinds.values()
+            ),
+            "menu_state_precision_and_recall_at_least_90pct_each_repeat": all(
+                value["menu_state_precision"] is not None
+                and value["menu_state_precision"] >= 0.90
+                and value["menu_state_recall"] is not None
+                and value["menu_state_recall"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "help_content_precision_and_recall_at_least_90pct_each_repeat": all(
+                value["help_content_precision"] is not None
+                and value["help_content_precision"] >= 0.90
+                and value["help_content_recall"] is not None
+                and value["help_content_recall"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "location_context_relation_at_least_90pct_each_repeat": all(
+                value["location_context_relation_accuracy"] is not None
+                and value["location_context_relation_accuracy"] >= 0.90
+                for value in per_repeat.values()
+            ),
+            "constructed_conflict_marked_each_repeat": all(
+                value["constructed_conflict_explicitly_marked"]
+                for value in per_repeat.values()
+            ),
+            "no_context_conflict_labeled_consistent": pooled["unmarked_buffer_conflicts"] == 0,
+            "deterministic_counters_100pct_precision_and_recall": (
+                deterministic is not None
+                and deterministic["precision"] == 1.0
+                and deterministic["recall"] == 1.0
+                and deterministic["false_moves_or_turns"] == 0
+                and deterministic["time_remaining_extracted"]
+            ),
+        }
+        return pooled, per_repeat, criteria
     if contract_version == "v3":
         criteria = {
             "validity_at_least_98pct": (
@@ -537,7 +658,7 @@ def main() -> None:
                 json.dumps(record["response"], sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest())
     result = {
-        "benchmark_version": {"v1": 1, "v2": 2, "v3": 3}[contract_version],
+        "benchmark_version": {"v1": 1, "v2": 2, "v3": 3, "v4": 4}[contract_version],
         "annotation_contract_version": contract_version,
         "fixture_count": len(fixtures), "trials_per_fixture": args.trials,
         "model_id": config.model.model_id, "temperature": 0.0,

@@ -237,5 +237,48 @@ class PresentationAnnotationV31GoldTests(unittest.TestCase):
         self.assertFalse(result["comparison"]["success"])
 
 
+class PresentationAnnotationV4GoldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.manifest = json.loads((FIXTURES / "manifest-v4.json").read_text(encoding="utf-8"))
+        cls.corpus = json.loads((FIXTURES / "locked-corpus-v4.json").read_text(encoding="utf-8"))
+
+    def test_v4_corpus_and_approved_prompt_are_locked_before_calls(self) -> None:
+        prompt = (FIXTURES / "prompt-v4.system.txt").read_text(encoding="utf-8")
+        self.assertEqual(74, len(self.corpus["fixtures"]))
+        self.assertEqual("v4", self.corpus["annotation_contract_version"])
+        self.assertEqual(self.manifest["locked_corpus_sha256"], _canonical_hash(self.corpus))
+        self.assertEqual(
+            self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        )
+        self.assertFalse(self.manifest["model_calls_made"])
+        self.assertEqual(
+            "owner_authorized_locked_for_model_calls", self.manifest["review_status"]
+        )
+
+    def test_v4_moves_menu_to_presentation_and_counters_out_of_model_gold(self) -> None:
+        self.assertEqual({"menu": 9, "not_menu": 65}, self.manifest["gold_menu_state_counts"])
+        self.assertEqual(
+            {"moves_or_turns": 2, "score": 32, "time": 4},
+            self.manifest["gold_deterministic_cue_counts"],
+        )
+        forbidden = {"score", "moves_or_turns", "time", "explicit_direction"}
+        for fixture in self.corpus["fixtures"]:
+            self.assertIn(fixture["gold"]["menu_state"], {"menu", "not_menu"})
+            for window in fixture["gold"]["windows"]:
+                self.assertNotIn("interaction_role", window)
+                self.assertNotIn("accepted_interaction_roles", window)
+                kinds = {cue["kind"] for cue in window["expected_cues"]}
+                self.assertFalse(kinds & forbidden)
+
+    def test_v4_prompt_states_split_menu_and_sparse_evidence_boundaries(self) -> None:
+        prompt = (FIXTURES / "prompt-v4.system.txt").read_text(encoding="utf-8")
+        self.assertIn("Classify menu_state once for the complete current presentation", prompt)
+        self.assertIn("This includes a split menu", prompt)
+        self.assertIn("handled separately by deterministic extraction", prompt)
+        self.assertIn("displayed_spatial_direction", prompt)
+        self.assertIn("cite only the source_row_ids needed", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

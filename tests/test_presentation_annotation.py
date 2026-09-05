@@ -4,6 +4,7 @@ import unittest
 
 from hegelplayer.presentation_annotation import (
     bounded_nonbuffer_projection,
+    extract_deterministic_presentation_counters,
     presentation_annotation_input,
     presentation_annotation_schema,
     validate_presentation_annotation,
@@ -178,6 +179,46 @@ class PresentationAnnotationTests(unittest.TestCase):
         }
         with self.assertRaises(SchemaError):
             validate_presentation_annotation(value, projection)
+
+    def test_v4_uses_presentation_menu_state_and_reduced_window_contract(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        value = {
+            "schema_version": "presentation-annotation-v4",
+            "menu_state": "not_menu",
+            "windows": [{
+                "window_id": 3,
+                "content_domain": "game_status",
+                "cues": [{
+                    "kind": "displayed_location_candidate", "value": "Gallery",
+                    "confidence": "high", "context_relation": "consistent",
+                    "source_row_ids": ["W3R1"],
+                }],
+            }],
+        }
+        self.assertEqual(1, len(validate_presentation_annotation(value, projection)))
+        self.assertNotIn("interaction_confidence", value["windows"][0])
+        self.assertEqual(
+            "presentation-annotation-v4",
+            presentation_annotation_schema("v4")["schema"]["properties"]["schema_version"]["const"],
+        )
+
+    def test_deterministic_counters_require_recognized_labels_or_day_forms(self) -> None:
+        projection = bounded_nonbuffer_projection(presentation())
+        projection["windows"][0]["rows"].extend([
+            {"row_id": "W3R3", "text": "Rooms visited: 5/31"},
+            {"row_id": "W3R4", "text": "Time remaining: 12 minutes"},
+            {"row_id": "W3R5", "text": "* THE FIRST DAY *"},
+        ])
+        extracted = extract_deterministic_presentation_counters(projection)
+        self.assertEqual(
+            [
+                ("score", "4", "W3R1"),
+                ("moves_or_turns", "12", "W3R2"),
+                ("time", "12 minutes", "W3R4"),
+                ("time", "THE FIRST DAY", "W3R5"),
+            ],
+            [(item["kind"], item["value"], item["source_row_ids"][0]) for item in extracted],
+        )
 
 
 if __name__ == "__main__":

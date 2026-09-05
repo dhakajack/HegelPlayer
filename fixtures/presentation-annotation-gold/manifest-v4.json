@@ -1,0 +1,35 @@
+{
+  "annotation_contract_version": "v4",
+  "derived_from_locked_corpus_sha256": "d56480ae4a2cd1e9c736fc26c59c0f9379a8ee76bf0f9ec419fc0eb507844719",
+  "fixture_count": 74,
+  "fixture_set_version": 4,
+  "gold_content_counts": {
+    "game_status": 35,
+    "help_or_information": 9,
+    "other_information": 12,
+    "spatial": 12,
+    "uncertain": 2
+  },
+  "gold_deterministic_cue_counts": {
+    "moves_or_turns": 2,
+    "score": 32,
+    "time": 4
+  },
+  "gold_menu_state_counts": {
+    "menu": 9,
+    "not_menu": 65
+  },
+  "gold_model_cue_counts": {
+    "displayed_location_candidate": 47,
+    "displayed_spatial_direction": 25,
+    "help_or_information_state": 9,
+    "input_or_menu_state": 9
+  },
+  "locked_corpus_sha256": "a17350292f077b151d20806ee517f013443cc5b0fd16bd38c64adcbc3181980a",
+  "model_calls_made": false,
+  "production_changed": false,
+  "prompt_sha256": "85ebbf827733f7fcfb9565d894986fa404f1ad03c880bb9deb4d38b8d3302a7a",
+  "review_status": "owner_authorized_locked_for_model_calls",
+  "shared_fixture_count": 73,
+  "supplemental_fixture_count": 1
+}
