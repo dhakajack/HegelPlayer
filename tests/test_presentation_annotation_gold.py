@@ -251,10 +251,8 @@ class PresentationAnnotationV4GoldTests(unittest.TestCase):
         self.assertEqual(
             self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         )
-        self.assertFalse(self.manifest["model_calls_made"])
-        self.assertEqual(
-            "owner_authorized_locked_for_model_calls", self.manifest["review_status"]
-        )
+        self.assertTrue(self.manifest["model_calls_made"])
+        self.assertEqual("completed_gate_failed", self.manifest["review_status"])
 
     def test_v4_moves_menu_to_presentation_and_counters_out_of_model_gold(self) -> None:
         self.assertEqual({"menu": 9, "not_menu": 65}, self.manifest["gold_menu_state_counts"])
@@ -278,6 +276,16 @@ class PresentationAnnotationV4GoldTests(unittest.TestCase):
         self.assertIn("handled separately by deterministic extraction", prompt)
         self.assertIn("displayed_spatial_direction", prompt)
         self.assertIn("cite only the source_row_ids needed", prompt)
+
+    def test_v4_result_records_component_gains_without_passing(self) -> None:
+        result = json.loads((FIXTURES / "RESULTS-v4.json").read_text(encoding="utf-8"))
+        self.assertEqual(222, len(result["records"]))
+        self.assertEqual(219, result["pooled_metrics"]["valid"])
+        self.assertEqual(1.0, result["pooled_metrics"]["deterministic_counters"]["precision"])
+        self.assertEqual(1.0, result["pooled_metrics"]["deterministic_counters"]["recall"])
+        self.assertGreaterEqual(result["pooled_metrics"]["high_confidence_cue_precision"], 0.95)
+        self.assertEqual(0.625, result["pooled_metrics"]["menu_state_recall"])
+        self.assertFalse(result["comparison"]["success"])
 
 
 if __name__ == "__main__":
