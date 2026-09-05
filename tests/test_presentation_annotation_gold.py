@@ -215,10 +215,8 @@ class PresentationAnnotationV31GoldTests(unittest.TestCase):
         self.assertEqual(
             self.manifest["prompt_sha256"], hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         )
-        self.assertFalse(self.manifest["model_calls_made"])
-        self.assertEqual(
-            "owner_authorized_locked_for_model_calls", self.manifest["review_status"]
-        )
+        self.assertTrue(self.manifest["model_calls_made"])
+        self.assertEqual("completed_gate_failed", self.manifest["review_status"])
 
     def test_v31_contains_only_the_agreed_prompt_treatment(self) -> None:
         prompt = (FIXTURES / "prompt-v3.1.system.txt").read_text(encoding="utf-8")
@@ -228,6 +226,15 @@ class PresentationAnnotationV31GoldTests(unittest.TestCase):
         self.assertIn("displayed game-world spatial direction or exit", prompt)
         self.assertNotIn("cannot yet be determined", prompt)
         self.assertIn("interaction_confidence and content_confidence separately", prompt)
+
+    def test_v31_result_records_wording_gains_without_passing(self) -> None:
+        result = json.loads((FIXTURES / "RESULTS-v3.1.json").read_text(encoding="utf-8"))
+        self.assertEqual(222, len(result["records"]))
+        self.assertEqual(222, result["pooled_metrics"]["valid"])
+        self.assertEqual(74, result["exact_response_stability"]["stable_fixtures"])
+        self.assertEqual(1.0, result["pooled_metrics"]["cue_by_kind"]["explicit_direction"]["precision"])
+        self.assertEqual(0.444444, result["pooled_metrics"]["active_choice_recall"])
+        self.assertFalse(result["comparison"]["success"])
 
 
 if __name__ == "__main__":
