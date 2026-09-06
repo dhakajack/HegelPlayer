@@ -26,6 +26,10 @@ _ANY_KEY = re.compile(
 )
 _MENU_MARKER = re.compile(r"^>\s*(?P<label>\S.*)$")
 _CONTINUE_WORDS = re.compile(r"\b(?:continue|begin|start|proceed|advance)\b", re.IGNORECASE)
+_MOVE_SELECTION_WORDS = re.compile(r"\b(?:next|previous|prev)\b", re.IGNORECASE)
+_SELECT_WORDS = re.compile(r"\b(?:select|read|open|choose)\b", re.IGNORECASE)
+_EXIT_WORDS = re.compile(r"\b(?:quit|resume|return|back|exit|leave)\b", re.IGNORECASE)
+_ANSWER_WORDS = re.compile(r"\b(?:answer|submit|confirm)\b", re.IGNORECASE)
 
 
 def _normalize_key(value: str) -> str:
@@ -257,6 +261,62 @@ def interface_response_schema_v11(controls: Sequence[Mapping[str, Any]]) -> dict
                 "objective_relation", "operation", "selected_control_id",
                 "expected_interface_effect",
             ],
+        },
+    }
+
+
+def classify_interface_control_operation(
+    action_text: str,
+    *,
+    authority: str | None = None,
+) -> str:
+    """Assign a coarse operation from literal binding text without model inference."""
+    text = " ".join(str(action_text).casefold().split())
+    if authority == "protocol_continuation_fallback" or _CONTINUE_WORDS.search(text):
+        return "start_or_continue"
+    if _MOVE_SELECTION_WORDS.search(text):
+        return "move_selection"
+    if _SELECT_WORDS.search(text):
+        return "select"
+    if _EXIT_WORDS.search(text):
+        return "exit"
+    if _ANSWER_WORDS.search(text):
+        return "answer"
+    return "other"
+
+
+def controls_with_deterministic_operations(
+    controls: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """Copy extracted controls and attach their deterministic coarse operations."""
+    return [
+        {
+            **dict(item),
+            "operation": classify_interface_control_operation(
+                str(item.get("action_text") or ""),
+                authority=str(item.get("authority") or "") or None,
+            ),
+        }
+        for item in controls
+    ]
+
+
+def interface_response_schema_v12(controls: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Build the minimal v1.2 contract over application-supplied control IDs."""
+    ids = [item.get("control_id") for item in controls if isinstance(item.get("control_id"), str)]
+    if not ids:
+        raise ValueError("at least one interface control is required")
+    return {
+        "name": "interface_decision_v1_2",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "selected_control_id": {"type": "string", "enum": ids},
+                "expected_interface_effect": {"type": "string"},
+            },
+            "required": ["selected_control_id", "expected_interface_effect"],
         },
     }
 

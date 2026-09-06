@@ -1,0 +1,13 @@
+{
+  "constructed_objective_variants": 4,
+  "deterministic_continuations": 6,
+  "fixture_count": 22,
+  "interface_prompt_sha256": "7057fc7ec94d9a0b0f0d3f0165f12fd7f00b49524f2dcd7b7459ccfc86685c70",
+  "locked_corpus_sha256": "935b38540d27f5e646a0fa1e6dbdb37949c26eff7aa1e6b73f596e9b15a8e0f6",
+  "model_calls_made": false,
+  "model_path_fixtures": 13,
+  "ordinary_fallbacks": 3,
+  "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
+  "review_status": "awaiting_prompt_review",
+  "source_corpus_sha256": "3b7901d8d5535eceb468a0a51eb6fd15ee58eb05f7118c801c1085118220d485"
+}

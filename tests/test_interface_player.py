@@ -8,9 +8,12 @@ import unittest
 from hegelplayer.interface_player import (
     ApplicationInterfaceObjectiveTracker,
     InterfaceObjectiveTracker,
+    classify_interface_control_operation,
+    controls_with_deterministic_operations,
     extract_interface_controls,
     interface_response_schema,
     interface_response_schema_v11,
+    interface_response_schema_v12,
     selected_interface_key,
 )
 from hegelplayer.schemas import SchemaError, validate
@@ -153,6 +156,46 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertEqual("Read the guide.", same.statement)
         self.assertEqual("persisted_objective", same.source)
 
+    def test_v12_classifies_literal_control_operations(self) -> None:
+        cases = {
+            "next subject": "move_selection",
+            "previous": "move_selection",
+            "read subject": "select",
+            "select": "select",
+            "resume game": "exit",
+            "Quit Menu": "exit",
+            "return": "exit",
+            "begin": "start_or_continue",
+            "continue": "start_or_continue",
+            "answer question": "answer",
+            "restore": "other",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(expected, classify_interface_control_operation(text))
+        self.assertEqual(
+            "start_or_continue",
+            classify_interface_control_operation(
+                "unlabeled", authority="protocol_continuation_fallback",
+            ),
+        )
+
+    def test_v12_schema_exposes_only_control_and_effect(self) -> None:
+        controls = controls_with_deterministic_operations([
+            {"control_id": "C1", "key": "N", "action_text": "next subject"},
+            {"control_id": "C2", "key": "ENTER", "action_text": "read subject"},
+        ])
+        schema = interface_response_schema_v12(controls)
+        response = {
+            "selected_control_id": "C2",
+            "expected_interface_effect": "The highlighted subject will open.",
+        }
+        validate(response, schema)
+        with self.assertRaises(SchemaError):
+            validate({**response, "operation": "select"}, schema)
+        with self.assertRaises(SchemaError):
+            validate({**response, "objective_relation": "completes_objective"}, schema)
+
     def test_v11_corpus_changes_only_objective_contract_before_calls(self) -> None:
         corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.1.json").read_text(encoding="utf-8"))
         manifest = json.loads((FIXTURE_ROOT / "manifest-v1.1.json").read_text(encoding="utf-8"))
@@ -177,6 +220,34 @@ class InterfacePlayerTests(unittest.TestCase):
                 self.assertIn(
                     fixture["gold"]["objective_relation"],
                     {"advances_objective", "completes_objective"},
+                )
+
+    def test_v12_corpus_has_deterministic_operations_and_no_model_calls(self) -> None:
+        corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.2.json").read_text(encoding="utf-8"))
+        manifest = json.loads((FIXTURE_ROOT / "manifest-v1.2.json").read_text(encoding="utf-8"))
+        self.assertEqual(22, corpus["fixture_count"])
+        self.assertEqual(13, manifest["model_path_fixtures"])
+        self.assertEqual(6, manifest["deterministic_continuations"])
+        self.assertEqual(3, manifest["ordinary_fallbacks"])
+        self.assertFalse(manifest["model_calls_made"])
+        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.2.system.txt").read_bytes()
+        self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        for fixture in corpus["fixtures"]:
+            session = fixture["interface_context"]["interface_session"]
+            self.assertIn("current_objective", session)
+            self.assertNotIn("objective_relation", fixture["gold"])
+            controls = fixture["interface_context"]["current_interface"]["controls"]
+            self.assertTrue(all("operation" in item for item in controls))
+            if fixture["pathway"] == "interface_player_model":
+                selected = [
+                    item for item in controls
+                    if item["key"] == fixture["gold"]["selected_key"]
+                ]
+                self.assertEqual(1, len(selected))
+                self.assertEqual(
+                    fixture["gold"]["deterministic_operation"],
+                    selected[0]["operation"],
                 )
 
 
