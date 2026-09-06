@@ -223,6 +223,40 @@ def interface_response_schema(controls: Sequence[Mapping[str, Any]]) -> dict[str
     }
 
 
+def interface_response_schema_v11(controls: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Build the v1.1 contract with application-owned objective state."""
+    ids = [item.get("control_id") for item in controls if isinstance(item.get("control_id"), str)]
+    if not ids:
+        raise ValueError("at least one interface control is required")
+    return {
+        "name": "interface_decision_v1_1",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "objective_relation": {
+                    "type": "string",
+                    "enum": ["advances", "completes", "cannot_advance"],
+                },
+                "operation": {
+                    "type": "string",
+                    "enum": [
+                        "start_or_continue", "move_selection", "select",
+                        "exit", "answer", "other",
+                    ],
+                },
+                "selected_control_id": {"type": "string", "enum": ids},
+                "expected_interface_effect": {"type": "string"},
+            },
+            "required": [
+                "objective_relation", "operation", "selected_control_id",
+                "expected_interface_effect",
+            ],
+        },
+    }
+
+
 def selected_interface_key(
     response: Mapping[str, Any], controls: Sequence[Mapping[str, Any]],
 ) -> str:
@@ -278,5 +312,64 @@ class InterfaceObjectiveTracker:
         if self._active is None:
             raise ValueError("cannot record an interface response without an active session")
         self._active.continued_objective = str(response.get("interface_objective") or "") or None
+        self._active.last_operation = str(response.get("operation") or "") or None
+        self._active.last_control_id = str(response.get("selected_control_id") or "") or None
+
+
+@dataclass
+class ApplicationInterfaceObjectiveState:
+    session_id: int
+    statement: str
+    source: str
+    last_operation: str | None = None
+    last_control_id: str | None = None
+
+    def as_context(self) -> dict[str, Any]:
+        return {
+            "current_objective": {
+                "statement": self.statement,
+                "source": self.source,
+                "authority": "application_selected_interface_task",
+            },
+            "last_operation": self.last_operation,
+            "last_control_id": self.last_control_id,
+        }
+
+
+class ApplicationInterfaceObjectiveTracker:
+    """Carry an application-owned objective without accepting model replacement text."""
+
+    def __init__(self) -> None:
+        self._next_session_id = 1
+        self._active: ApplicationInterfaceObjectiveState | None = None
+
+    def observe(
+        self,
+        lane: str,
+        previous_decision: Mapping[str, Any] | None,
+        *,
+        default_objective: str | None = None,
+    ) -> ApplicationInterfaceObjectiveState | None:
+        if lane != "interface_lane":
+            self._active = None
+            return None
+        if self._active is None:
+            intent = previous_decision.get("intent") if isinstance(previous_decision, Mapping) else None
+            statement = str(intent or default_objective or "").strip()
+            if not statement:
+                raise ValueError("a new interface session requires an entry or default objective")
+            self._active = ApplicationInterfaceObjectiveState(
+                session_id=self._next_session_id,
+                statement=statement,
+                source="entry_intent" if intent else "application_default",
+            )
+            self._next_session_id += 1
+        elif self._active.source != "application_default":
+            self._active.source = "persisted_objective"
+        return self._active
+
+    def record(self, response: Mapping[str, Any]) -> None:
+        if self._active is None:
+            raise ValueError("cannot record an interface response without an active session")
         self._active.last_operation = str(response.get("operation") or "") or None
         self._active.last_control_id = str(response.get("selected_control_id") or "") or None

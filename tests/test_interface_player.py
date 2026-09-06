@@ -6,9 +6,11 @@ from pathlib import Path
 import unittest
 
 from hegelplayer.interface_player import (
+    ApplicationInterfaceObjectiveTracker,
     InterfaceObjectiveTracker,
     extract_interface_controls,
     interface_response_schema,
+    interface_response_schema_v11,
     selected_interface_key,
 )
 from hegelplayer.schemas import SchemaError, validate
@@ -124,6 +126,51 @@ class InterfacePlayerTests(unittest.TestCase):
             controls = fixture["interface_context"]["current_interface"]["controls"]
             if fixture["pathway"] == "interface_player_model":
                 self.assertIn(fixture["gold"]["selected_key"], [item["key"] for item in controls])
+
+    def test_v11_schema_has_application_owned_objective_relation(self) -> None:
+        controls = [{"control_id": "C1", "key": "N"}]
+        schema = interface_response_schema_v11(controls)
+        response = {
+            "objective_relation": "advances",
+            "operation": "move_selection",
+            "selected_control_id": "C1",
+            "expected_interface_effect": "The highlight will move once.",
+        }
+        validate(response, schema)
+        with self.assertRaises(SchemaError):
+            validate({**response, "interface_objective": "Replace the objective."}, schema)
+
+    def test_v11_tracker_does_not_accept_model_objective_replacement(self) -> None:
+        tracker = ApplicationInterfaceObjectiveTracker()
+        state = tracker.observe("interface_lane", {"intent": "Read the guide."})
+        tracker.record({
+            "interface_objective": "Read the highlighted topic instead.",
+            "operation": "move_selection",
+            "selected_control_id": "C1",
+        })
+        same = tracker.observe("interface_lane", {"intent": "Move once."})
+        self.assertIs(state, same)
+        self.assertEqual("Read the guide.", same.statement)
+        self.assertEqual("persisted_objective", same.source)
+
+    def test_v11_corpus_changes_only_objective_contract_before_calls(self) -> None:
+        corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.1.json").read_text(encoding="utf-8"))
+        manifest = json.loads((FIXTURE_ROOT / "manifest-v1.1.json").read_text(encoding="utf-8"))
+        self.assertEqual(22, corpus["fixture_count"])
+        self.assertEqual(13, manifest["model_path_fixtures"])
+        self.assertFalse(manifest["model_calls_made"])
+        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.1.system.txt").read_bytes()
+        self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        for fixture in corpus["fixtures"]:
+            session = fixture["interface_context"]["interface_session"]
+            self.assertIn("current_objective", session)
+            self.assertNotIn("entry_intent", session)
+            self.assertNotIn("continued_objective", session)
+            self.assertNotIn("interface_objective", fixture["gold"])
+            operation = fixture["gold"]["operation"]
+            if operation is not None:
+                self.assertIn(fixture["gold"]["objective_relation"], {"advances", "completes"})
 
 
 if __name__ == "__main__":
