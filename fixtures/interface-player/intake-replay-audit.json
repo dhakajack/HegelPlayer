@@ -1,11 +1,11 @@
 {
   "decline_reason_counts": {
     "no_conservative_character_interface_pattern": 1,
-    "no_conservative_line_choice_pattern": 290,
+    "no_conservative_line_choice_pattern": 291,
     "partial_explicit_bindings": 2,
     "styled_row_without_explicit_arrow_and_selection_controls": 2
   },
-  "presentation_count": 357,
+  "presentation_count": 368,
   "recognized": [
     {
       "controls": [
@@ -333,6 +333,391 @@
         }
       ],
       "source": "runs/curses-r12-20260906T182240232348Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "begin",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B4",
+          "source_text": "[Please press SPACE to begin.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "Welcome to CURSES [Please press SPACE to begin.]",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "2",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W24R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "3",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "4",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W24R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "5",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "6",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W24R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "7",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "8",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W24R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "9",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W24R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W24R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "10",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W24R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T185713347279Z/events.jsonl",
       "status": "ready"
     },
     {
@@ -2176,11 +2561,11 @@
       "status": "ready"
     }
   ],
-  "recognized_count": 64,
-  "source_count": 48,
+  "recognized_count": 74,
+  "source_count": 49,
   "status_counts": {
-    "declined": 293,
-    "deterministic": 31,
-    "ready": 33
+    "declined": 294,
+    "deterministic": 36,
+    "ready": 38
   }
 }

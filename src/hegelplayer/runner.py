@@ -107,6 +107,7 @@ class GameRunner:
         self._interface_family: str | None = None
         self._previous_was_interface = False
         self._consecutive_interface_operations = 0
+        self._pending_interface_activation: dict[str, Any] | None = None
         self.engine: DecisionEngine = create_engine(
             config.run.decision_mode,
             roles,
@@ -373,6 +374,7 @@ class GameRunner:
                     self._interface_family = None
                     self._previous_was_interface = False
                     self._consecutive_interface_operations = 0
+                    self._pending_interface_activation = None
                 actual_input, dispatch_recovery = _recover_input_for_ready_state(
                     reviewed.actual_input,
                     pending_ready_reason,
@@ -495,6 +497,7 @@ class GameRunner:
         if not isinstance(intake, Mapping) or intake.get("status") not in {"ready", "deterministic"}:
             self.interface_objective.observe("gameplay_lane", None)
             self._interface_family = None
+            self._pending_interface_activation = None
             return None
         if self._consecutive_interface_operations >= self.config.interface_player.max_consecutive_operations:
             self.store.append_event(
@@ -509,14 +512,12 @@ class GameRunner:
             )
             self.interface_objective.observe("gameplay_lane", None)
             self._interface_family = None
+            self._pending_interface_activation = None
             return None
 
         family = str(intake.get("family") or "unknown")
-        family_changed = self._interface_family is not None and family != self._interface_family
-        if family_changed:
-            self.interface_objective.observe("gameplay_lane", None)
         objective_input = (
-            None if self._previous_was_interface or family_changed else previous_decision
+            None if self._previous_was_interface else previous_decision
         )
         objective = self.interface_objective.observe(
             "interface_lane",
@@ -525,9 +526,38 @@ class GameRunner:
         )
         assert objective is not None
         self._interface_family = family
-        controls = intake.get("controls")
-        if not isinstance(controls, list) or not controls:
+        raw_controls = intake.get("controls")
+        if not isinstance(raw_controls, list) or not raw_controls:
             return None
+        controls = [dict(item) for item in raw_controls if isinstance(item, Mapping)]
+        current_selection = _interface_selection_fingerprint(intake)
+        suppression_applied = False
+        if self._pending_interface_activation is not None:
+            if intake.get("status") == "deterministic":
+                pass
+            elif current_selection == self._pending_interface_activation.get("fingerprint"):
+                retained = [item for item in controls if item.get("operation") != "select"]
+                if retained:
+                    suppressed = [item for item in controls if item.get("operation") == "select"]
+                    controls = retained
+                    suppression_applied = bool(suppressed)
+                    if suppression_applied:
+                        self.store.append_event(
+                            "interface_control_suppressed",
+                            {
+                                "reason": "immediate_identical_selection_reactivation",
+                                "prior_activation_turn_id": self._pending_interface_activation.get("turn_id"),
+                                "selected_items": intake.get("selected_items", []),
+                                "suppressed_controls": suppressed,
+                                "remaining_control_ids": [
+                                    item.get("control_id") for item in controls
+                                ],
+                            },
+                            turn_id=turn_id,
+                            decision_id=decision_id,
+                        )
+            else:
+                self._pending_interface_activation = None
 
         if intake.get("status") == "deterministic":
             selected_id = intake.get("deterministic_control_id")
@@ -579,6 +609,7 @@ class GameRunner:
                 )
                 self.interface_objective.observe("gameplay_lane", None)
                 self._interface_family = None
+                self._pending_interface_activation = None
                 return None
             source = "specialist_model"
 
@@ -621,6 +652,13 @@ class GameRunner:
             **dict(response),
             "operation": control.get("operation"),
         })
+        if control.get("operation") == "select" and current_selection is not None:
+            self._pending_interface_activation = {
+                "fingerprint": current_selection,
+                "turn_id": turn_id,
+            }
+        elif intake.get("status") != "deterministic" or suppression_applied:
+            self._pending_interface_activation = None
         self._consecutive_interface_operations += 1
         self.store.append_event(
             "interface_player_decision",
@@ -959,6 +997,28 @@ def _default_interface_objective(intake: Mapping[str, Any]) -> str:
     if family in {"terminal_numbered_line_choices", "enumerated_word_line_choices"}:
         return "Choose the displayed option that most safely begins or continues the game."
     return "Use the displayed interface controls to continue."
+
+
+def _interface_selection_fingerprint(intake: Mapping[str, Any]) -> tuple[Any, ...] | None:
+    """Identify one exact displayed selection without relying on process-local row IDs."""
+    selected = intake.get("selected_items")
+    rows = intake.get("rows")
+    if not isinstance(selected, list) or not selected or not isinstance(rows, list):
+        return None
+    selected_text = tuple(
+        " ".join(str(item.get("text") or "").split()).casefold()
+        for item in selected if isinstance(item, Mapping)
+    )
+    if not selected_text or any(not value for value in selected_text):
+        return None
+    displayed_rows = tuple(
+        (
+            str(item.get("source") or ""),
+            " ".join(str(item.get("text") or "").split()).casefold(),
+        )
+        for item in rows if isinstance(item, Mapping)
+    )
+    return (str(intake.get("family") or ""), selected_text, displayed_rows)
 
 
 def _previous_decision_after_dispatch(

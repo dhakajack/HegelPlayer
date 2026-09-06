@@ -164,6 +164,44 @@ class BareSpacePromptSession(StructuredFakeSession):
         return InterpreterOutput("You have won.", "line_input", presentation("End", 2))
 
 
+def help_menu_presentation(generation):
+    text = (
+        "Help\n"
+        "N = next subject                 P = previous\n"
+        "ENTER = read subject             Q = resume game\n\n"
+        "> Instructions\n"
+        "  Commands"
+    )
+    return {
+        "schema_version": 1,
+        "protocol": "remglk",
+        "generation": generation,
+        "windows": [{
+            "id": 1, "type": "grid", "rock": 2, "text": text,
+            "left": 0, "top": 0, "width": 80, "height": 8,
+            "gridwidth": 80, "gridheight": 8,
+        }],
+        "changes": [{"id": 1, "type": "grid", "text": text}],
+        "input_requests": [{"id": 1, "type": "char", "gen": generation}],
+        "flat_text": "",
+        "protocol_updates": [],
+    }
+
+
+class HelpArticleLoopSession(StructuredFakeSession):
+    def start(self, game_path):
+        return InterpreterOutput("", "char_input", help_menu_presentation(1))
+
+    def submit(self, value):
+        self.inputs.append(value)
+        if len(self.inputs) == 1:
+            article = presentation("Instructions", 2, "char")
+            return InterpreterOutput("Instructions text.\n[Please press SPACE.]", "char_input", article)
+        if len(self.inputs) == 2:
+            return InterpreterOutput("", "char_input", help_menu_presentation(3))
+        return InterpreterOutput("You have won.", "line_input", presentation("End", 4))
+
+
 class FakeRoles:
     def __init__(self, fail=False):
         self.calls = []
@@ -204,6 +242,37 @@ class FailingInterfaceRoles(FakeRoles):
         if role == "interface-player":
             self.calls.append(role)
             raise ModelError("interface specialist unavailable")
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
+
+
+class HelpLoopRoles(FakeRoles):
+    def __init__(self):
+        super().__init__()
+        self.interface_controls = []
+
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "annotation":
+            self.calls.append(role)
+            result = dict(ANNOTATION)
+            if turn_id == 3:
+                result["outcome"] = "terminal"
+            return result
+        if role == "interface-player":
+            self.calls.append(role)
+            controls = data["current_interface"]["controls"]
+            self.interface_controls.append([item["key"] for item in controls])
+            wanted = "ENTER" if len(self.interface_controls) == 1 else "Q"
+            selected = next(item["control_id"] for item in controls if item["key"] == wanted)
+            return {
+                "selected_control_id": selected,
+                "expected_interface_effect": (
+                    "Read the selected instructions."
+                    if wanted == "ENTER" else "Resume ordinary gameplay."
+                ),
+            }
         return super().call(
             role, data, schema, generation,
             turn_id=turn_id, decision_id=decision_id, version=version,
@@ -511,6 +580,47 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse(any(
                 event["type"].startswith("repeat_") for event in store.events()
             ))
+
+    def test_immediate_identical_menu_return_temporarily_suppresses_reactivation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = HelpLoopRoles()
+            session = HelpArticleLoopSession()
+            runner = GameRunner(
+                config=self._interface_config("enabled"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(
+                [InterpreterInput("ENTER", "key"), InterpreterInput("SPACE", "key"),
+                 InterpreterInput("Q", "key")],
+                session.inputs,
+            )
+            self.assertIn("ENTER", roles.interface_controls[0])
+            self.assertNotIn("ENTER", roles.interface_controls[1])
+            suppressions = [
+                event for event in store.events()
+                if event["type"] == "interface_control_suppressed"
+            ]
+            self.assertEqual(1, len(suppressions))
+            self.assertEqual(0, suppressions[0]["data"]["prior_activation_turn_id"])
+            self.assertEqual(1, derive_metrics(store)["interface_control_suppressions"])
+            self.assertIn(
+                "withheld for this decision only",
+                store.mechanics_path.read_text(encoding="utf-8"),
+            )
+            decisions = [
+                event for event in store.events()
+                if event["type"] == "interface_player_decision"
+            ]
+            self.assertEqual(
+                decisions[0]["data"]["objective"]["statement"],
+                decisions[2]["data"]["objective"]["statement"],
+            )
+            self.assertEqual("application_default", decisions[2]["data"]["objective"]["source"])
 
     def test_human_override_replaces_rejected_model_intent_for_next_interface(self) -> None:
         proposed = {**DECISION, "intent": "Search the attic."}

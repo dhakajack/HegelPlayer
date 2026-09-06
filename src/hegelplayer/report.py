@@ -465,6 +465,20 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
             f"Expected interface effect: {_inline(response.get('expected_interface_effect'))}.",
             f"Typed input: {_inline(final_decision.get('input'))}.", "",
         ])
+    elif event_type == "interface_control_suppressed":
+        consumed.update({
+            "reason", "prior_activation_turn_id", "selected_items",
+            "suppressed_controls", "remaining_control_ids",
+        })
+        lines.extend([
+            "A Select/Read control was withheld for this decision only; later contextual "
+            "reselection remains possible.",
+            f"Reason: {_inline(data.get('reason'))}; prior activation turn "
+            f"{_inline(data.get('prior_activation_turn_id'))}.",
+            f"Remaining controls: {_inline(data.get('remaining_control_ids'))}.", "",
+        ])
+        lines.extend(_details("Identical returned selection", data.get("selected_items")))
+        lines.extend(_details("Temporarily suppressed controls", data.get("suppressed_controls")))
     elif event_type == "interface_player_degraded":
         consumed.update(data)
         lines.extend([

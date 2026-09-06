@@ -205,6 +205,9 @@ def derive_metrics(
     interface_decisions = [
         event for event in events if event.get("type") == "interface_player_decision"
     ]
+    interface_suppressions = [
+        event for event in events if event.get("type") == "interface_control_suppressed"
+    ]
     interface_degraded = [
         event for event in events if event.get("type") == "interface_player_degraded"
     ]
@@ -272,6 +275,10 @@ def derive_metrics(
         "interface_intake_statuses": dict(sorted(interface_intake_statuses.items())),
         "interface_intake_families": dict(sorted(interface_intake_families.items())),
         "interface_player_decisions": len(interface_decisions),
+        "interface_control_suppressions": len(interface_suppressions),
+        "interface_control_suppressions_by_reason": dict(sorted(Counter(
+            str(event.get("data", {}).get("reason")) for event in interface_suppressions
+        ).items())),
         "interface_player_deterministic_decisions": sum(
             event.get("data", {}).get("source") == "deterministic_continuation"
             for event in interface_decisions
