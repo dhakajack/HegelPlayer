@@ -4,6 +4,7 @@ import unittest
 
 from hegelplayer.context import ContextBuilder
 from hegelplayer.presentation import PresentationEpochTracker
+from hegelplayer.presentation_context import compact_interface_display
 from hegelplayer.store import TurnRecord, sha256_text
 
 
@@ -129,6 +130,20 @@ class CurrentPresentationContextTests(unittest.TestCase):
             self.assertLessEqual(display["characters_included"], 1000)
             self.assertNotIn("current_presentation", str(treatment["immediate_history"]))
             self.assertNotIn("current_presentation", str(treatment["retrieved_history"]))
+
+    def test_compact_interface_display_flattens_nonempty_rows_without_semantics(self) -> None:
+        display = compact_interface_display(
+            _presentation(grid_text="Instructions\n\nN = Next  ENTER = Select"),
+            max_characters=100,
+        )
+        self.assertIsNotNone(display)
+        self.assertEqual(
+            ["Instructions", "N = Next ENTER = Select"],
+            [row["text"] for row in display["rows"]],
+        )
+        self.assertEqual(["W1R1", "W1R3"], [row["row_id"] for row in display["rows"]])
+        self.assertNotIn("routing", display)
+        self.assertNotIn("geometry", str(display))
 
 
 if __name__ == "__main__":

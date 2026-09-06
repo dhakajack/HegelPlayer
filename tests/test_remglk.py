@@ -290,6 +290,14 @@ class RemGlkProtocolTests(unittest.TestCase):
         self.assertEqual("terminated", result.ready_reason)
 
         session._pending_request = {"id": 9, "gen": 5, "type": "char"}
+        with (
+            patch.object(session, "_write_event", side_effect=lambda value: sent.append(value)),
+            patch.object(session, "_read_update", return_value=update),
+        ):
+            session.submit(InterpreterInput("BACKSPACE", "key"))
+        self.assertEqual("delete", sent[1]["value"])
+
+        session._pending_request = {"id": 9, "gen": 5, "type": "char"}
         with self.assertRaisesRegex(InterpreterError, "requests char"):
             session.submit(InterpreterInput("look", "line"))
 

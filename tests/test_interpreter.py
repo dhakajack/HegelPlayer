@@ -91,7 +91,7 @@ class InterpreterTests(unittest.TestCase):
             InterpreterInput("F12", "key").validate()
         with self.assertRaises(InterpreterError):
             InterpreterInput("?", "key").validate()
-        for key in ("a", "Z", "7", "SPACE", "ENTER", "UP", "DOWN", "LEFT", "RIGHT"):
+        for key in ("a", "Z", "7", "SPACE", "ENTER", "BACKSPACE", "UP", "DOWN", "LEFT", "RIGHT"):
             with self.subTest(key=key):
                 InterpreterInput(key, "key").validate()
 

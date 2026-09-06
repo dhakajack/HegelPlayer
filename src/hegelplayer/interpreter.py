@@ -33,10 +33,11 @@ class ReadOnlyTmuxClientError(InterpreterError):
         )
 
 
-NAMED_KEYS = {"SPACE", "ENTER", "UP", "DOWN", "LEFT", "RIGHT"}
+NAMED_KEYS = {"SPACE", "ENTER", "BACKSPACE", "UP", "DOWN", "LEFT", "RIGHT"}
 TMUX_NAMED_KEYS = {
     "SPACE": "Space",
     "ENTER": "Enter",
+    "BACKSPACE": "BSpace",
     "UP": "Up",
     "DOWN": "Down",
     "LEFT": "Left",
@@ -62,7 +63,7 @@ class InterpreterInput:
             is_digit = len(self.text) == 1 and self.text.isascii() and self.text.isdigit()
             if self.text not in NAMED_KEYS and not is_ascii_letter and not is_digit:
                 raise InterpreterError(
-                    "key input must be one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT"
+                    "key input must be one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT"
                 )
         else:
             raise InterpreterError("input kind must be line or key")

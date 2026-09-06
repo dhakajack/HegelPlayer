@@ -147,7 +147,7 @@ class ConfigSchemaTests(unittest.TestCase):
             validate({**valid, "secret_reasoning": "long narrative"}, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
             validate({**valid, "input": {"kind": "shell", "text": "whoami"}}, DECISION_SCHEMA)
-        for key in ("q", "A", "7", "LEFT"):
+        for key in ("q", "A", "7", "LEFT", "BACKSPACE"):
             validate({**valid, "input": {"kind": "key", "text": key}}, DECISION_SCHEMA)
         with self.assertRaises(SchemaError):
             validate({**valid, "input": {"kind": "key", "text": "F12"}}, DECISION_SCHEMA)

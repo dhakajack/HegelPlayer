@@ -113,3 +113,32 @@ def extract_deterministic_presentation_counters(
                         "source_row_ids": [row_id],
                     })
     return extracted
+
+
+def compact_interface_display(
+    presentation: Mapping[str, Any], *, max_characters: int = 600
+) -> dict[str, Any] | None:
+    """Return a minimal screen-ordered row list for an interface-only experiment."""
+    projection = bounded_nonbuffer_projection(
+        presentation,
+        max_characters=max_characters,
+    )
+    rows = [
+        {
+            "window_id": window.get("id"),
+            "row_id": row.get("row_id"),
+            "text": row.get("text"),
+        }
+        for window in projection["windows"]
+        if isinstance(window, Mapping)
+        for row in window.get("rows", [])
+        if isinstance(row, Mapping) and str(row.get("text") or "").strip()
+    ]
+    if not rows:
+        return None
+    return {
+        "rows": rows,
+        "characters_included": projection["characters_included"],
+        "truncated": projection["truncated"],
+        "omitted_rows": projection["omitted_rows"],
+    }

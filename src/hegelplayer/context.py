@@ -164,7 +164,7 @@ def _interpreter_input_requirement(
     }
     if result["kind"] == "key":
         result["allowed_values"] = (
-            "one ASCII letter or digit, or SPACE, ENTER, UP, DOWN, LEFT, or RIGHT"
+            "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT"
         )
     elif isinstance(request.get("maxlen"), int):
         result["max_length"] = request["maxlen"]

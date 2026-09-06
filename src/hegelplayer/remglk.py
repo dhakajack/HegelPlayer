@@ -26,6 +26,7 @@ _MESSAGE_BOUNDARY = re.compile(br"\r?\n\r?\n")
 _REMGLK_NAMED_KEYS = {
     "SPACE": " ",
     "ENTER": "return",
+    "BACKSPACE": "delete",
     "UP": "up",
     "DOWN": "down",
     "LEFT": "left",

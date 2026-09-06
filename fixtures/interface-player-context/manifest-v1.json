@@ -1,0 +1,10 @@
+{
+  "fixture_count": 18,
+  "identical_context_controls": 6,
+  "interface_lane_fixtures": 17,
+  "locked_corpus_sha256": "b54017015dbdf63754f1ec9d554bed9726c792d9433f5ef849e7e735db758ac2",
+  "model_calls_made": false,
+  "prompt_sha256": "dd73fe59a5226b9247a5991c7744fab66c83f626ff2718a93e0d3a085541fc37",
+  "review_status": "awaiting_prompt_approval",
+  "treatment_applied_fixtures": 12
+}

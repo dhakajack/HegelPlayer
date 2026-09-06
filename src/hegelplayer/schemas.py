@@ -65,7 +65,7 @@ INPUT_ITEM = {
                 "kind": {"type": "string", "const": "key"},
                 "text": {
                     "type": "string",
-                    "pattern": r"^(?:[A-Za-z0-9]|SPACE|ENTER|UP|DOWN|LEFT|RIGHT)$",
+                    "pattern": r"^(?:[A-Za-z0-9]|SPACE|ENTER|BACKSPACE|UP|DOWN|LEFT|RIGHT)$",
                 },
             },
             ["kind", "text"],
