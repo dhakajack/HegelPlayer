@@ -158,10 +158,14 @@ class InterfacePlayerTests(unittest.TestCase):
         manifest = json.loads((FIXTURE_ROOT / "manifest-v1.1.json").read_text(encoding="utf-8"))
         self.assertEqual(22, corpus["fixture_count"])
         self.assertEqual(13, manifest["model_path_fixtures"])
-        self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("approved_for_model_calls", manifest["review_status"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual(1, manifest["completed_repetitions"])
+        self.assertEqual(3, manifest["planned_repetitions"])
+        self.assertEqual("early_stopped_gate_failed", manifest["review_status"])
         prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.1.system.txt").read_bytes()
         self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        result = (FIXTURE_ROOT / "RESULTS-v1.1-repeat-1.json").read_bytes()
+        self.assertEqual(hashlib.sha256(result).hexdigest(), manifest["result_repeat_1_sha256"])
         for fixture in corpus["fixtures"]:
             session = fixture["interface_context"]["interface_session"]
             self.assertIn("current_objective", session)
