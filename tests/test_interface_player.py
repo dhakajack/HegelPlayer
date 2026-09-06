@@ -222,17 +222,21 @@ class InterfacePlayerTests(unittest.TestCase):
                     {"advances_objective", "completes_objective"},
                 )
 
-    def test_v12_corpus_has_deterministic_operations_and_no_model_calls(self) -> None:
+    def test_v12_corpus_has_deterministic_operations_and_locked_result(self) -> None:
         corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.2.json").read_text(encoding="utf-8"))
         manifest = json.loads((FIXTURE_ROOT / "manifest-v1.2.json").read_text(encoding="utf-8"))
         self.assertEqual(22, corpus["fixture_count"])
         self.assertEqual(13, manifest["model_path_fixtures"])
         self.assertEqual(6, manifest["deterministic_continuations"])
         self.assertEqual(3, manifest["ordinary_fallbacks"])
-        self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual(1, manifest["completed_repetitions"])
+        self.assertEqual(3, manifest["planned_repetitions"])
+        self.assertEqual("early_stopped_gate_failed", manifest["review_status"])
         prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.2.system.txt").read_bytes()
         self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        result = (FIXTURE_ROOT / "RESULTS-v1.2-repeat-1.json").read_bytes()
+        self.assertEqual(hashlib.sha256(result).hexdigest(), manifest["result_repeat_1_sha256"])
         for fixture in corpus["fixtures"]:
             session = fixture["interface_context"]["interface_session"]
             self.assertIn("current_objective", session)

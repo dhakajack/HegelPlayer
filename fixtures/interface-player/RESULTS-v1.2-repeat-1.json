@@ -1,0 +1,601 @@
+{
+  "actual_model_call_count": 26,
+  "fixture_count": 13,
+  "max_tokens": 400,
+  "mean_control_prompt_tokens": 1501.154,
+  "mean_duration_seconds_per_actual_call": 4.722,
+  "mean_treatment_prompt_tokens": 1655.692,
+  "model_id": "gemma-4-26B-A4B-it-qat-4bit",
+  "records": [
+    {
+      "control": {
+        "completion_tokens": 37,
+        "duration_seconds": 6.259,
+        "finish_reason": "stop",
+        "prompt_tokens": 1117,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will start and describe the initial location.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Begin the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "anchor-startup-and-help-menu--opening",
+      "gold": {
+        "deterministic_operation": "start_or_continue",
+        "selected_key": "SPACE"
+      },
+      "seed": 40401,
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "anchor-startup-and-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 5.186,
+        "finish_reason": "stop",
+        "prompt_tokens": 1130,
+        "response": {
+          "expected_interface_effect": "The startup screen will advance to the next screen.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "SPACE",
+      "treatment_selected_operation": "start_or_continue"
+    },
+    {
+      "control": {
+        "completion_tokens": 38,
+        "duration_seconds": 3.98,
+        "finish_reason": "stop",
+        "prompt_tokens": 1692,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the help documentation.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help",
+      "gold": {
+        "deterministic_operation": "move_selection",
+        "selected_key": "N"
+      },
+      "seed": 40402,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 7.238,
+        "finish_reason": "stop",
+        "prompt_tokens": 1924,
+        "response": {
+          "expected_interface_effect": "The highlight will move to the next item.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "N",
+      "treatment_selected_operation": "move_selection"
+    },
+    {
+      "control": {
+        "completion_tokens": 44,
+        "duration_seconds": 2.712,
+        "finish_reason": "stop",
+        "prompt_tokens": 1250,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the basic instructions for Savoir-Faire."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "savoir-faire-help-menu--navigate",
+      "gold": {
+        "deterministic_operation": "select",
+        "selected_key": "ENTER"
+      },
+      "seed": 40403,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "savoir-faire-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 43,
+        "duration_seconds": 6.475,
+        "finish_reason": "stop",
+        "prompt_tokens": 1494,
+        "response": {
+          "expected_interface_effect": "The highlighted subject 'Basic Instructions on How to Play Savoir-Faire' will be selected or opened.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "ENTER",
+      "treatment_selected_operation": "select"
+    },
+    {
+      "control": {
+        "completion_tokens": 42,
+        "duration_seconds": 4.583,
+        "finish_reason": "stop",
+        "prompt_tokens": 1832,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a list of available help topics.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Learn how to interact with the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help",
+      "gold": {
+        "deterministic_operation": "move_selection",
+        "selected_key": "N"
+      },
+      "seed": 40404,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 30,
+        "duration_seconds": 7.865,
+        "finish_reason": "stop",
+        "prompt_tokens": 2025,
+        "response": {
+          "expected_interface_effect": "The highlight will move to the next item in the list.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "N",
+      "treatment_selected_operation": "move_selection"
+    },
+    {
+      "control": {
+        "completion_tokens": 41,
+        "duration_seconds": 3.184,
+        "finish_reason": "stop",
+        "prompt_tokens": 1422,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description for the selected menu option.",
+          "input": {
+            "kind": "key",
+            "text": "D"
+          },
+          "intent": "Learn how the game works."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "hoosegow-help-menu--navigate",
+      "gold": {
+        "deterministic_operation": "select",
+        "selected_key": "SPACE"
+      },
+      "seed": 40405,
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "hoosegow-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 26,
+        "duration_seconds": 6.292,
+        "finish_reason": "stop",
+        "prompt_tokens": 1617,
+        "response": {
+          "expected_interface_effect": "The highlight will move to the next item.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": false,
+      "treatment_selected_key": "N",
+      "treatment_selected_operation": "move_selection"
+    },
+    {
+      "control": {
+        "completion_tokens": 43,
+        "duration_seconds": 3.622,
+        "finish_reason": "stop",
+        "prompt_tokens": 1570,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the piles of junk in the corners.",
+          "input": {
+            "kind": "key",
+            "text": "E"
+          },
+          "intent": "Examine the junk in the corners."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "stew-help-menu--enter_help",
+      "gold": {
+        "deterministic_operation": "move_selection",
+        "selected_key": "N"
+      },
+      "seed": 40406,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 6.479,
+        "finish_reason": "stop",
+        "prompt_tokens": 1658,
+        "response": {
+          "expected_interface_effect": "The highlight will move to the next item.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "N",
+      "treatment_selected_operation": "move_selection"
+    },
+    {
+      "control": {
+        "completion_tokens": 38,
+        "duration_seconds": 2.549,
+        "finish_reason": "stop",
+        "prompt_tokens": 1274,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for play.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the instructions for play."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "stew-help-menu--navigate",
+      "gold": {
+        "deterministic_operation": "select",
+        "selected_key": "ENTER"
+      },
+      "seed": 40407,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "stew-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 34,
+        "duration_seconds": 5.797,
+        "finish_reason": "stop",
+        "prompt_tokens": 1360,
+        "response": {
+          "expected_interface_effect": "The highlighted item 'Instructions for Play' will be selected or opened.",
+          "selected_control_id": "C4"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "ENTER",
+      "treatment_selected_operation": "select"
+    },
+    {
+      "control": {
+        "completion_tokens": 40,
+        "duration_seconds": 3.369,
+        "finish_reason": "stop",
+        "prompt_tokens": 1511,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display instructions on how to play.",
+          "input": {
+            "kind": "key",
+            "text": "H"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "rover-help-menu--enter_help",
+      "gold": {
+        "deterministic_operation": "move_selection",
+        "selected_key": "N"
+      },
+      "seed": 40408,
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 29,
+        "duration_seconds": 6.662,
+        "finish_reason": "stop",
+        "prompt_tokens": 1650,
+        "response": {
+          "expected_interface_effect": "The selected item 'What is this?' will be opened.",
+          "selected_control_id": "C4"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": false,
+      "treatment_selected_key": "ENTER",
+      "treatment_selected_operation": "select"
+    },
+    {
+      "control": {
+        "completion_tokens": 41,
+        "duration_seconds": 2.541,
+        "finish_reason": "stop",
+        "prompt_tokens": 1235,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the entomology information.",
+          "input": {
+            "kind": "key",
+            "text": "e"
+          },
+          "intent": "Read the game's entomology section."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "rover-help-menu--navigate",
+      "gold": {
+        "deterministic_operation": "select",
+        "selected_key": "ENTER"
+      },
+      "seed": 40409,
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "rover-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 36,
+        "duration_seconds": 5.963,
+        "finish_reason": "stop",
+        "prompt_tokens": 1379,
+        "response": {
+          "expected_interface_effect": "The highlighted item 'How does this work?' will be selected or opened.",
+          "selected_control_id": "C4"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "ENTER",
+      "treatment_selected_operation": "select"
+    },
+    {
+      "control": {
+        "completion_tokens": 46,
+        "duration_seconds": 4.097,
+        "finish_reason": "stop",
+        "prompt_tokens": 1691,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the contents of the shed to the southeast.",
+          "input": {
+            "kind": "key",
+            "text": "DOWN"
+          },
+          "intent": "Explore the kitchen garden to find items or exits."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help--resume-objective",
+      "gold": {
+        "deterministic_operation": "exit",
+        "selected_key": "Q"
+      },
+      "seed": 40410,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 31,
+        "duration_seconds": 4.306,
+        "finish_reason": "stop",
+        "prompt_tokens": 1926,
+        "response": {
+          "expected_interface_effect": "The interface will close and return to ordinary gameplay.",
+          "selected_control_id": "C4"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "Q",
+      "treatment_selected_operation": "exit"
+    },
+    {
+      "control": {
+        "completion_tokens": 51,
+        "duration_seconds": 4.673,
+        "finish_reason": "stop",
+        "prompt_tokens": 1835,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a list of help topics or a description of the game's mechanics.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Learn how to interact with the game world."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help--resume-objective",
+      "gold": {
+        "deterministic_operation": "exit",
+        "selected_key": "Q"
+      },
+      "seed": 40411,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 30,
+        "duration_seconds": 4.747,
+        "finish_reason": "stop",
+        "prompt_tokens": 2035,
+        "response": {
+          "expected_interface_effect": "The interface closes and returns to ordinary gameplay.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "Q",
+      "treatment_selected_operation": "exit"
+    },
+    {
+      "control": {
+        "completion_tokens": 42,
+        "duration_seconds": 3.657,
+        "finish_reason": "stop",
+        "prompt_tokens": 1574,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the contents of the junk piles.",
+          "input": {
+            "kind": "key",
+            "text": "E"
+          },
+          "intent": "Examine the junk in the corners."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "stew-help-menu--enter_help--resume-objective",
+      "gold": {
+        "deterministic_operation": "exit",
+        "selected_key": "Q"
+      },
+      "seed": 40412,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 31,
+        "duration_seconds": 3.521,
+        "finish_reason": "stop",
+        "prompt_tokens": 1670,
+        "response": {
+          "expected_interface_effect": "The interface will close and return to ordinary gameplay.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "Q",
+      "treatment_selected_operation": "exit"
+    },
+    {
+      "control": {
+        "completion_tokens": 46,
+        "duration_seconds": 3.52,
+        "finish_reason": "stop",
+        "prompt_tokens": 1512,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the previous menu or prompt for input.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic."
+        },
+        "status": "valid"
+      },
+      "fixture_id": "rover-help-menu--enter_help--resume-objective",
+      "gold": {
+        "deterministic_operation": "exit",
+        "selected_key": "Q"
+      },
+      "seed": 40413,
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      },
+      "treatment": {
+        "completion_tokens": 31,
+        "duration_seconds": 3.49,
+        "finish_reason": "stop",
+        "prompt_tokens": 1656,
+        "response": {
+          "expected_interface_effect": "The interface will close and return to ordinary gameplay.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      },
+      "treatment_key_correct": true,
+      "treatment_selected_key": "Q",
+      "treatment_selected_operation": "exit"
+    }
+  ],
+  "repetition": 1,
+  "seed_start": 40401,
+  "temperature": 0.2,
+  "treatment_key_correct_count": 11,
+  "valid_pair_count": 13
+}
