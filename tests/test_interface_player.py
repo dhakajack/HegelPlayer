@@ -99,6 +99,20 @@ class InterfacePlayerTests(unittest.TestCase):
         )
         self.assertEqual("declined", prose["status"])
 
+    def test_terminal_key_prompt_excludes_instructional_key_mentions(self) -> None:
+        result = adapt_interface_intake(
+            "Whenever text fills the screen, it will wait until you press ENTER or some "
+            "other key, so that you can read it.\n\n[Please press SPACE.]",
+            _presentation("Getting Started"),
+        )
+        self.assertEqual("deterministic", result["status"])
+        self.assertEqual(["SPACE"], [item["key"] for item in result["controls"]])
+        unsupported = extract_interface_controls(
+            "Press N next topic.", _presentation(""),
+            allow_protocol_continuation=False,
+        )
+        self.assertEqual([], unsupported["controls"])
+
     def test_unlabeled_character_request_is_labeled_as_a_fallback(self) -> None:
         result = adapt_interface_intake("A cinematic page.", _presentation(""))
         self.assertEqual("deterministic", result["status"])
@@ -208,6 +222,7 @@ class InterfacePlayerTests(unittest.TestCase):
         cases = {
             "next subject": "move_selection",
             "previous": "move_selection",
+            "previous menu": "other",
             "read subject": "select",
             "select": "select",
             "resume game": "exit",

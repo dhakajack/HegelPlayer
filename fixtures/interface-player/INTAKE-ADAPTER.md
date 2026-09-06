@@ -60,3 +60,11 @@ The repeat Curses run verified bare-Space dispatch, but then alternated indefini
 The narrow correction treats consecutive recognized forms as one interface session. When Select/Read activates a highlighted item, the application records the normalized selected text and complete displayed-row fingerprint. If intervening deterministic pages lead immediately back to that exact menu and exact selection, Select/Read is omitted from the next dynamic control schema and an `interface_control_suppressed` event records why. The suppression lasts one decision: navigation, exit, ordinary gameplay, a different selection, or any changed display clears it. A topic can therefore be selected again after context or interface state changes; there is no persistent visited-topic list and no general prohibition on repeated keys.
 
 Including the repeat Curses run, the current audit covers 368 presentations from 49 sources: 38 recognized choices, 36 deterministic inputs, and 294 declines.
+
+## Savoir-Faire instructional-prose correction
+
+The Savoir-Faire live run demonstrated that the identical-return guard works across changed selections and a nested menu. Its Getting Started article then mentioned that games may “press ENTER or some other key” as instructional prose before ending with the actual current `[Please press SPACE.]` prompt. The earlier extractor treated both ENTER and SPACE as current controls. That made the article a model choice, cleared the pending activation, and allowed Getting Started to be reopened when its submenu returned.
+
+Embedded bindings now require `press KEY to ACTION`. A bare `press KEY` remains valid only as a complete terminal buffer row; when present, that prompt is the authoritative current control and excludes earlier key mentions. The Savoir-Faire article consequently yields only deterministic SPACE and preserves immediate-return state. `previous menu` is classified as `other`, not highlight movement, because it changes hierarchical level rather than selection position.
+
+The current audit includes both completed retests and covers 390 presentations from 51 sources: 45 recognized choices, 41 deterministic inputs, and 304 declines. Both Savoir-Faire Getting Started article occurrences now yield only explicit deterministic SPACE.

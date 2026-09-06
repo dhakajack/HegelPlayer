@@ -16,7 +16,7 @@ _KEY_EQUALS = re.compile(
     re.IGNORECASE,
 )
 _PRESS_KEY = re.compile(
-    rf"\bpress\s+[\"']?(?P<key>{_KEY_TOKEN})[\"']?\s+(?:to\s+)?"
+    rf"\bpress\s+[\"']?(?P<key>{_KEY_TOKEN})[\"']?\s+to\s+"
     r"(?P<action>[^;\]\n]+)",
     re.IGNORECASE,
 )
@@ -35,6 +35,7 @@ _MOVE_SELECTION_WORDS = re.compile(r"\b(?:next|previous|prev)\b", re.IGNORECASE)
 _SELECT_WORDS = re.compile(r"\b(?:select|read|open|choose)\b", re.IGNORECASE)
 _EXIT_WORDS = re.compile(r"\b(?:quit|resume|return|back|exit|leave)\b", re.IGNORECASE)
 _ANSWER_WORDS = re.compile(r"\b(?:answer|submit|confirm)\b", re.IGNORECASE)
+_PARENT_MENU_WORDS = re.compile(r"\b(?:previous|parent|prior)\s+menu\b", re.IGNORECASE)
 _NUMBERED_CHOICE = re.compile(r"^\s*(?P<key>[1-9])\)\s*(?P<label>\S.*?)\s*$")
 _WORD_CHOICE_PROMPT = re.compile(
     r"\btype\s+(?:\[\s*)?(?P<choices>[A-Z][A-Z0-9_-]*"
@@ -102,6 +103,14 @@ def extract_interface_controls(
     rows = _rows(buffer_output, presentation)
     raw: list[dict[str, Any]] = []
     reserved: set[str] = set()
+    terminal_buffer_row_id = next(
+        (
+            str(row.get("source_row_id"))
+            for row in reversed(rows)
+            if row.get("source") == "buffer"
+        ),
+        None,
+    )
     for row in rows:
         text = row["text"]
         scan_text = row["_scan_text"]
@@ -125,7 +134,11 @@ def extract_interface_controls(
                 "source_row_id": row["source_row_id"],
                 "source_text": text,
             })
-        for match in _PRESS_KEY_ONLY.finditer(scan_text):
+        for match in (
+            _PRESS_KEY_ONLY.finditer(scan_text)
+            if row["source_row_id"] == terminal_buffer_row_id
+            else ()
+        ):
             key = _normalize_key(match.group("key"))
             reserved.add(key)
             raw.append({
@@ -147,6 +160,15 @@ def extract_interface_controls(
                 "source_row_id": row["source_row_id"],
                 "source_text": text,
             })
+
+    prompt_controls = [
+        item for item in raw
+        if item["authority"] == "explicit_key_continuation_prompt"
+    ]
+    if prompt_controls:
+        # A complete terminal prompt describes the current character request.
+        # Earlier key mentions may merely be instructional or narrative prose.
+        raw = prompt_controls
 
     deduplicated: list[dict[str, Any]] = []
     seen: set[tuple[str, str, object]] = set()
@@ -305,6 +327,8 @@ def classify_interface_control_operation(
     text = " ".join(str(action_text).casefold().split())
     if authority == "protocol_continuation_fallback" or _CONTINUE_WORDS.search(text):
         return "start_or_continue"
+    if _PARENT_MENU_WORDS.search(text):
+        return "other"
     if _MOVE_SELECTION_WORDS.search(text):
         return "move_selection"
     if _SELECT_WORDS.search(text):

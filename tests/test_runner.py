@@ -196,7 +196,12 @@ class HelpArticleLoopSession(StructuredFakeSession):
         self.inputs.append(value)
         if len(self.inputs) == 1:
             article = presentation("Instructions", 2, "char")
-            return InterpreterOutput("Instructions text.\n[Please press SPACE.]", "char_input", article)
+            return InterpreterOutput(
+                "The guide says games may wait until you press ENTER or some other key, "
+                "so that text can be read.\n[Please press SPACE.]",
+                "char_input",
+                article,
+            )
         if len(self.inputs) == 2:
             return InterpreterOutput("", "char_input", help_menu_presentation(3))
         return InterpreterOutput("You have won.", "line_input", presentation("End", 4))

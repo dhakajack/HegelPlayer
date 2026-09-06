@@ -1,11 +1,11 @@
 {
   "decline_reason_counts": {
     "no_conservative_character_interface_pattern": 1,
-    "no_conservative_line_choice_pattern": 291,
+    "no_conservative_line_choice_pattern": 301,
     "partial_explicit_bindings": 2,
     "styled_row_without_explicit_arrow_and_selection_controls": 2
   },
-  "presentation_count": 368,
+  "presentation_count": 390,
   "recognized": [
     {
       "controls": [
@@ -723,6 +723,160 @@
     {
       "controls": [
         {
+          "action_text": "begin",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B4",
+          "source_text": "[Please press SPACE to begin.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "Welcome to CURSES [Please press SPACE to begin.]",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T202102217138Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W31R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W31R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W31R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W31R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "2",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W31R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T202102217138Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "3",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T202102217138Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W31R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W31R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W31R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W31R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "4",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W31R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T202102217138Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
           "action_text": "Continue",
           "authority": "explicit_display_binding",
           "control_id": "C1",
@@ -781,6 +935,349 @@
       "required_input_kind": "char",
       "selected_items": [],
       "source": "runs/hoosegow-20260902T164218760112Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "3",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W33R6",
+          "text": "About This Game"
+        }
+      ],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "4",
+      "output_excerpt": "About This Game: This is version 7 of Savoir-Faire, which was first released in April of 2002. It received four XYZZY Awards (Best Player Character, Best Story, Best Puzzles, and Best Game) for that year. The game was designed to be an old-fashioned puzzle game -- that is to say, lots of emphasis on",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "5",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W33R6",
+          "text": "About This Game"
+        }
+      ],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "6",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W33R7",
+          "text": "Basic Instructions on How to Play Savoir-Faire"
+        }
+      ],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = previous menu"
+        },
+        {
+          "action_text": "previous menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "other",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = previous menu"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "7",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W33R6",
+          "text": "Getting Started"
+        }
+      ],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B9",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "8",
+      "output_excerpt": "These general instructions are adapted from: \"A Beginner's Guide to Playing Interactive Fiction\". The full text can be found at http://IFGuide.ramsberg.net The game starts When you start a game, you will first see an introduction, usually consisting of one or a few screenfuls of text, giving you som",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W33R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = previous menu"
+        },
+        {
+          "action_text": "previous menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "other",
+          "source_row_id": "W33R3",
+          "source_text": "RETURN = read subject Q = previous menu"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "9",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W33R6",
+          "text": "Getting Started"
+        }
+      ],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B9",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "10",
+      "output_excerpt": "These general instructions are adapted from: \"A Beginner's Guide to Playing Interactive Fiction\". The full text can be found at http://IFGuide.ramsberg.net The game starts When you start a game, you will first see an introduction, usually consisting of one or a few screenfuls of text, giving you som",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/savoir-faire-20260906T203233363526Z/events.jsonl",
       "status": "deterministic"
     },
     {
@@ -2561,11 +3058,11 @@
       "status": "ready"
     }
   ],
-  "recognized_count": 74,
-  "source_count": 49,
+  "recognized_count": 86,
+  "source_count": 51,
   "status_counts": {
-    "declined": 294,
-    "deterministic": 36,
-    "ready": 38
+    "declined": 304,
+    "deterministic": 41,
+    "ready": 45
   }
 }
