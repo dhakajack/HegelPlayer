@@ -2,12 +2,12 @@
   "constructed_objective_variants": 4,
   "deterministic_continuations": 6,
   "fixture_count": 22,
-  "interface_prompt_sha256": "cc7d7a7729780c6faf278e5063d9d094b495b367f2377b51b1fd5fe3bfb03e24",
-  "locked_corpus_sha256": "40795e173e181b3f7ad29f8c1b69e75f7deb10e902f38e473cad408f573802a3",
+  "interface_prompt_sha256": "1e9057b8450386d9cdecc5557abce65b00899cf07f1df85894be761e4bc1cd25",
+  "locked_corpus_sha256": "3b7901d8d5535eceb468a0a51eb6fd15ee58eb05f7118c801c1085118220d485",
   "model_calls_made": false,
   "model_path_fixtures": 13,
   "ordinary_fallbacks": 3,
   "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
-  "review_status": "awaiting_prompt_review",
+  "review_status": "approved_for_model_calls",
   "source_corpus_sha256": "5d6f1bcc894fcc44a07e6e40ed956f4fa4d1bab97a2ab5880c6d0dd3599ee37a"
 }

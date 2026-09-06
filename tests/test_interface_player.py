@@ -131,7 +131,7 @@ class InterfacePlayerTests(unittest.TestCase):
         controls = [{"control_id": "C1", "key": "N"}]
         schema = interface_response_schema_v11(controls)
         response = {
-            "objective_relation": "advances",
+            "objective_relation": "advances_objective",
             "operation": "move_selection",
             "selected_control_id": "C1",
             "expected_interface_effect": "The highlight will move once.",
@@ -159,7 +159,7 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertEqual(22, corpus["fixture_count"])
         self.assertEqual(13, manifest["model_path_fixtures"])
         self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        self.assertEqual("approved_for_model_calls", manifest["review_status"])
         prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.1.system.txt").read_bytes()
         self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
         for fixture in corpus["fixtures"]:
@@ -170,7 +170,10 @@ class InterfacePlayerTests(unittest.TestCase):
             self.assertNotIn("interface_objective", fixture["gold"])
             operation = fixture["gold"]["operation"]
             if operation is not None:
-                self.assertIn(fixture["gold"]["objective_relation"], {"advances", "completes"})
+                self.assertIn(
+                    fixture["gold"]["objective_relation"],
+                    {"advances_objective", "completes_objective"},
+                )
 
 
 if __name__ == "__main__":

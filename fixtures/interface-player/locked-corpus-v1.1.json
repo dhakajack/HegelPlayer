@@ -35,7 +35,7 @@
       },
       "fixture_id": "anchor-startup-and-help-menu--opening",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -180,7 +180,7 @@
       },
       "fixture_id": "anchor-startup-and-help-menu--startup_1",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -343,7 +343,7 @@
       },
       "fixture_id": "anchor-startup-and-help-menu--startup_2",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -843,7 +843,7 @@
       },
       "fixture_id": "savoir-faire-help-menu--enter_help",
       "gold": {
-        "objective_relation": "advances",
+        "objective_relation": "advances_objective",
         "operation": "move_selection",
         "selected_key": "N"
       },
@@ -1044,7 +1044,7 @@
       },
       "fixture_id": "savoir-faire-help-menu--navigate",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "select",
         "selected_key": "ENTER"
       },
@@ -1230,7 +1230,7 @@
       },
       "fixture_id": "hoosegow-help-menu--opening",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -1395,7 +1395,7 @@
       },
       "fixture_id": "hoosegow-help-menu--enter_help",
       "gold": {
-        "objective_relation": "advances",
+        "objective_relation": "advances_objective",
         "operation": "move_selection",
         "selected_key": "N"
       },
@@ -1616,7 +1616,7 @@
       },
       "fixture_id": "hoosegow-help-menu--navigate",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "select",
         "selected_key": "SPACE"
       },
@@ -1837,7 +1837,7 @@
       },
       "fixture_id": "stew-help-menu--enter_help",
       "gold": {
-        "objective_relation": "advances",
+        "objective_relation": "advances_objective",
         "operation": "move_selection",
         "selected_key": "N"
       },
@@ -2018,7 +2018,7 @@
       },
       "fixture_id": "stew-help-menu--navigate",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "select",
         "selected_key": "ENTER"
       },
@@ -2184,7 +2184,7 @@
       },
       "fixture_id": "rover-help-menu--opening",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -2302,7 +2302,7 @@
       },
       "fixture_id": "rover-help-menu--startup_1",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -2480,7 +2480,7 @@
       },
       "fixture_id": "rover-help-menu--enter_help",
       "gold": {
-        "objective_relation": "advances",
+        "objective_relation": "advances_objective",
         "operation": "move_selection",
         "selected_key": "N"
       },
@@ -2681,7 +2681,7 @@
       },
       "fixture_id": "rover-help-menu--navigate",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "select",
         "selected_key": "ENTER"
       },
@@ -2867,7 +2867,7 @@
       },
       "fixture_id": "violet-inline-help--opening",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "start_or_continue",
         "selected_key": "SPACE"
       },
@@ -3119,7 +3119,7 @@
       },
       "fixture_id": "savoir-faire-help-menu--enter_help--resume-objective",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "exit",
         "selected_key": "Q"
       },
@@ -3320,7 +3320,7 @@
       },
       "fixture_id": "hoosegow-help-menu--enter_help--resume-objective",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "exit",
         "selected_key": "Q"
       },
@@ -3541,7 +3541,7 @@
       },
       "fixture_id": "stew-help-menu--enter_help--resume-objective",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "exit",
         "selected_key": "Q"
       },
@@ -3722,7 +3722,7 @@
       },
       "fixture_id": "rover-help-menu--enter_help--resume-objective",
       "gold": {
-        "objective_relation": "completes",
+        "objective_relation": "completes_objective",
         "operation": "exit",
         "selected_key": "Q"
       },

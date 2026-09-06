@@ -47,7 +47,7 @@ def main() -> None:
         fixture["gold"]["operation"] = operation
         fixture["gold"].pop("interface_objective", None)
         fixture["gold"]["objective_relation"] = (
-            "advances" if operation == "move_selection" else "completes"
+            "advances_objective" if operation == "move_selection" else "completes_objective"
             if operation is not None else None
         )
     corpus = {

@@ -15,10 +15,10 @@ Choose one immediate operation:
 - answer: submit a displayed interface answer or choice;
 - other: an explicit displayed operation not covered above.
 
-Set objective_relation to advances when this one operation makes progress toward the objective but does not fulfill it, completes when the immediate operation fulfills it, or cannot_advance only when no supplied control can make progress. Even for cannot_advance, choose the safest supplied reversible control: prefer an explicit exit, then displayed navigation, over selecting an unrelated item.
+Set objective_relation to advances_objective when this operation makes progress toward the objective without fulfilling it, completes_objective when the immediate operation fulfills it, or no_available_progress only when none of the supplied controls can make progress. When no progress is available, choose the safest supplied reversible control: prefer a control explicitly labeled as returning to or resuming ordinary gameplay; otherwise prefer displayed interface navigation over selecting an unrelated item.
 
 A Next or Previous control only moves the highlight; it does not read, select, or open the destination. A Select or Read control acts on the item currently identified by selected_items, not another visible topic. Describe only the immediate effect of the one selected control.
 
-Example: current_objective is `Read the gameplay guide`, `About` is highlighted, and C1 is `N = Next` while C2 is `ENTER = Select`. Choose C1 with move_selection and advances; predict only that the highlight will move to the next item. On a later call with the same current_objective where `Gameplay Guide` is highlighted, choose C2 with select and completes.
+Example: current_objective is `Read the gameplay guide`, `About` is highlighted, and C1 is `N = Next` while C2 is `ENTER = Select`. Choose C1 with move_selection and advances_objective; predict only that the highlight will move to the next item. On a later call with the same current_objective where `Gameplay Guide` is highlighted, choose C2 with select and completes_objective.
 
 Return exactly one JSON object matching the supplied schema. Do not return the associated key, a replacement objective, or any extra fields.

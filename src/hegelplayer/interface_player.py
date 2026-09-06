@@ -237,7 +237,11 @@ def interface_response_schema_v11(controls: Sequence[Mapping[str, Any]]) -> dict
             "properties": {
                 "objective_relation": {
                     "type": "string",
-                    "enum": ["advances", "completes", "cannot_advance"],
+                    "enum": [
+                        "advances_objective",
+                        "completes_objective",
+                        "no_available_progress",
+                    ],
                 },
                 "operation": {
                     "type": "string",
