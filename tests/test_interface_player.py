@@ -107,10 +107,19 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertEqual(6, manifest["deterministic_continuations"])
         self.assertEqual(3, manifest["ordinary_fallbacks"])
         self.assertEqual(4, manifest["constructed_objective_variants"])
-        self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("approved_for_model_calls", manifest["review_status"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual("complete_gate_failed", manifest["review_status"])
         prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.system.txt").read_bytes()
         self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        for key, name in (
+            ("result_repeat_1_sha256", "RESULTS-repeat-1.json"),
+            ("result_repeat_2_sha256", "RESULTS-repeat-2.json"),
+            ("result_repeat_3_sha256", "RESULTS-repeat-3.json"),
+        ):
+            self.assertEqual(
+                hashlib.sha256((FIXTURE_ROOT / name).read_bytes()).hexdigest(),
+                manifest[key],
+            )
         for fixture in corpus["fixtures"]:
             controls = fixture["interface_context"]["current_interface"]["controls"]
             if fixture["pathway"] == "interface_player_model":

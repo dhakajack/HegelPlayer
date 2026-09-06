@@ -4,9 +4,12 @@
   "fixture_count": 22,
   "interface_prompt_sha256": "ca0be58fe0655d102bcf5ef564e7f3093d34d42a7ac0de4a122b713261cad645",
   "locked_corpus_sha256": "5d6f1bcc894fcc44a07e6e40ed956f4fa4d1bab97a2ab5880c6d0dd3599ee37a",
-  "model_calls_made": false,
+  "model_calls_made": true,
   "model_path_fixtures": 13,
   "ordinary_fallbacks": 3,
   "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
-  "review_status": "approved_for_model_calls"
+  "result_repeat_1_sha256": "87c596b30595d19921d33bc8f14f86728ed99b760e805c7b738d0310ac37fc86",
+  "result_repeat_2_sha256": "7b768fc699adde77cd5a87c1cf03d1aadbba73acf52f69113547d66fbc3033fd",
+  "result_repeat_3_sha256": "23d8cdd029d19a46d1ae2444d02258724eec85af328dc2847cc03570e71b1a54",
+  "review_status": "complete_gate_failed"
 }
