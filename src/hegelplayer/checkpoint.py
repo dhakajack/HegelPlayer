@@ -40,9 +40,11 @@ class ConsoleCheckpoint:
         proposed.validate()
         if not self.enabled:
             return CheckpointResult(proposed, None, None, proposed, False)
-        print(f"\nModel proposes: {proposed.text}")
+        print(f"\nModel proposes: [{proposed.kind}] {proposed.text}")
         comment_raw = self.input_function("Comment [optional]: ")
-        override_raw = self.input_function("Command [Enter = use model command; quit = end run]: ")
+        override_raw = self.input_function(
+            "Command [Enter = accept; plain text = line input; [KEY] = key input; quit = end run]: "
+        )
         comment = comment_raw if comment_raw else None
         override = self._parse_override(override_raw) if override_raw else None
         if override is not None and override.kind == "line" and override.text.strip().casefold() == "quit":

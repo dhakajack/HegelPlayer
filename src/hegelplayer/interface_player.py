@@ -20,6 +20,11 @@ _PRESS_KEY = re.compile(
     r"(?P<action>[^;\]\n]+)",
     re.IGNORECASE,
 )
+_PRESS_KEY_ONLY = re.compile(
+    rf"^\s*\[?\s*(?:please\s+)?press\s+[\"']?(?P<key>{_KEY_TOKEN})[\"']?"
+    r"\s*[.!]?\s*\]?\s*$",
+    re.IGNORECASE,
+)
 _ANY_KEY = re.compile(
     r"\bany\s+(?:other\s+)?key\s+(?:to\s+)?(?P<action>[^;\]\n]+)",
     re.IGNORECASE,
@@ -120,6 +125,16 @@ def extract_interface_controls(
                 "source_row_id": row["source_row_id"],
                 "source_text": text,
             })
+        for match in _PRESS_KEY_ONLY.finditer(scan_text):
+            key = _normalize_key(match.group("key"))
+            reserved.add(key)
+            raw.append({
+                "key": key,
+                "action_text": "continue at the explicit key prompt",
+                "authority": "explicit_key_continuation_prompt",
+                "source_row_id": row["source_row_id"],
+                "source_text": text,
+            })
         for match in _ANY_KEY.finditer(scan_text):
             key = next(
                 candidate for candidate in ("SPACE", "ENTER", "A")
@@ -159,7 +174,7 @@ def extract_interface_controls(
     if not deduplicated and allow_protocol_continuation and char_request and not selected:
         deduplicated.append({
             "key": "SPACE",
-            "action_text": "continue from an otherwise unlabeled character-input screen",
+            "action_text": "attempt to advance an unlabeled character-input screen",
             "authority": "protocol_continuation_fallback",
             "source_row_id": None,
             "source_text": None,
@@ -187,6 +202,7 @@ def extract_interface_controls(
         only = controls[0]
         if (
             only["authority"] == "protocol_continuation_fallback"
+            or only["authority"] == "explicit_key_continuation_prompt"
             or _CONTINUE_WORDS.search(str(only["action_text"]))
         ):
             deterministic_control = only
@@ -534,7 +550,7 @@ def adapt_interface_intake(
             return {
                 **base,
                 "status": "deterministic",
-                "family": "character_continuation",
+                "family": "unlabeled_character_input_fallback",
                 "controls": continuation_controls,
                 "deterministic_control_id": continuation["deterministic_control_id"],
                 "decline_reasons": [],

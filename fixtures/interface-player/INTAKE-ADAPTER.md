@@ -46,3 +46,11 @@ All 45 recognitions were manually inspected and were genuine interface or contin
 ## Remaining gate
 
 Run short opt-in startup/menu sequences in a conventional Inform menu, a numbered-choice game, and Beyond Zork's styled arrow setup. Review exact transitions and fallbacks before considering longer enabled runs.
+
+## Curses-driven revision
+
+Live runs of Zozzled, Beyond Zork, and Curses confirmed correct recognized dispatch but exposed one conservative false negative. A Curses help article ended with `[Please press SPACE.]` while its separate grid title used `alert` styling. The first adapter required action text after `press SPACE` and suppressed its generic fallback in the presence of any alert style. The screen therefore reached the ordinary player, whose correct SPACE proposal entered unrelated repeat adjudication and was eventually changed to ENTER.
+
+The adapter now accepts a bare `press KEY` only when it occupies a complete prompt-like row. This explicit binding takes precedence over unrelated style and bypasses the ordinary repeat path. Prose that merely contains “press A” does not match. Unadvertised character requests are separately named `unlabeled_character_input_fallback`; their evidence says that RemGlk supplies only the input kind, and their predicted effect is an attempt rather than a guaranteed advance. The checkpoint prints `[line]` or `[key]`, and a human override replaces the rejected model intent before any resulting interface objective is established.
+
+The expanded replay now covers 357 presentations from 48 retained-run and survey sources: 33 recognized choices, 31 deterministic inputs, and 293 declines. The one new bare-key recognition is the intended Curses article prompt. The next live comparison should use Curses as an early Inform example and Savoir-Faire as a later one. Customized Version 6 Infocom gameplay layouts remain outside this adapter's intended scope.

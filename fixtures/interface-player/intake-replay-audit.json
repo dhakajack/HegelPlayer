@@ -1,12 +1,340 @@
 {
   "decline_reason_counts": {
     "no_conservative_character_interface_pattern": 1,
-    "no_conservative_line_choice_pattern": 278,
+    "no_conservative_line_choice_pattern": 290,
     "partial_explicit_bindings": 2,
     "styled_row_without_explicit_arrow_and_selection_controls": 2
   },
-  "presentation_count": 326,
+  "presentation_count": 357,
   "recognized": [
+    {
+      "controls": [
+        {
+          "action_text": "submit YES",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "YES",
+          "operation": "select",
+          "source_row_id": "B3"
+        },
+        {
+          "action_text": "submit NO",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "NO",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "enumerated_word_line_choices",
+      "label": "0",
+      "output_excerpt": "Is this a VT220? [Please type YES or NO.] >",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "submit BEGIN",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "BEGIN",
+          "operation": "select",
+          "source_row_id": "B5"
+        },
+        {
+          "action_text": "submit RESTORE",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "RESTORE",
+          "operation": "select",
+          "source_row_id": "B5"
+        },
+        {
+          "action_text": "submit QUIT",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C3",
+          "input_kind": "line",
+          "key": "QUIT",
+          "operation": "select",
+          "source_row_id": "B5"
+        }
+      ],
+      "family": "enumerated_word_line_choices",
+      "label": "1",
+      "output_excerpt": "Copyright (C)1987 Infocom, Inc. All rights reserved. Do you want to begin a new game, restore a saved game, or quit? [Type BEGIN, RESTORE or QUIT.] >",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "2",
+      "output_excerpt": "\"Our doom is sealed.\" Y'Gael turned away from the window overlooking the Great Sea. \"The Guildmaster nears the end of his final quest,\" she said softly. \"When he succeeds, for succeed he will, our powers shall cease to be.\" The silence was unbroken for a long minute. Then a tiny voice near the door ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "3",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "4",
+      "output_excerpt": "Use the ↑ and ↓ keys to highlight your selection. Type [RETURN] to continue. >",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W31R7",
+          "text": "Begin using a preset character"
+        }
+      ],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "begin the story. >",
+          "authority": "explicit_any_key_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B1",
+          "source_text": "Press any key to begin the story. >"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "5",
+      "output_excerpt": "Press any key to begin the story. >",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/beyondzork-r57-s871221-20260906T153645964461Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "begin",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B4",
+          "source_text": "[Please press SPACE to begin.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "Welcome to CURSES [Please press SPACE to begin.]",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T182240232348Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W22R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W22R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W22R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W22R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "2",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W22R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T182240232348Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue at the explicit key prompt",
+          "authority": "explicit_key_continuation_prompt",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B19",
+          "source_text": "[Please press SPACE.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "3",
+      "output_excerpt": "Welcome to the world of CURSES, an Advanced interactive Adventure game... The scene is set initially in the present day, at Meldrew Hall, an old family seat in the shires of England. You play the part of the current heir to the house. (This doesn't make your family rich aristocrats - just people who",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/curses-r12-20260906T182240232348Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W22R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W22R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W22R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W22R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "4",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W22R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "runs/curses-r12-20260906T182240232348Z/events.jsonl",
+      "status": "ready"
+    },
     {
       "controls": [
         {
@@ -73,7 +401,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -83,7 +411,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "0",
       "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
       "required_input_kind": "char",
@@ -94,7 +422,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -104,12 +432,217 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "37",
       "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
       "required_input_kind": "char",
       "selected_items": [],
       "source": "runs/violet-20260903T172451162493Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Ab-so-lute-ly!",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B9"
+        },
+        {
+          "action_text": "select No thanks, Hazel.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B10"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "0",
+      "output_excerpt": "Zozzled A Spirited Game by Steph Cherrywell Release 1 / Serial number 191014 / Inform 7 build 6M62 (I6/v6.33 lib 6/12N) Hiya, fish! My name is Hazel Greene, and your name is You Lucky Devil, because you're about to do what about a million jealous dames only wish they could - be ME for a night! Befor",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "1",
+      "output_excerpt": "[Ab-so-lute-ly!] Sure thing! If this is the first time you've ever played a game like this, you might wanna aim your peepers at, ahem... A Beginner's Guide to Interactive Fiction (located at http://brasslantern.org/beginners/beginnersguide.html) before you play. It could save you a whole lotta frust",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "2",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "3",
+      "output_excerpt": "-------------------- Now let's get to it already! Starting now, you're me, Hazel Greene, the swellest sheba ever to grace a gin joint. You're parked in the lounge of the prestigious Grand Poseidon Hotel with a gullet full of giggle water, and you've been making the bedroom eyes across the room at a ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Toss it out and beat feet for the doors.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B11"
+        },
+        {
+          "action_text": "select Hide under the table and gulp it down.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B12"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "4",
+      "output_excerpt": "-------------------- \"RAID!\" Oh, phooey. The lounge erupts into the kind of chaos you haven't seen since Komodo's last two-for-one stocking sale. Shrieks ring out. Patrons in various degrees of spliffication are fighting each other to get to the exits. The bartender bowls over some sheba in a mink o",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "5",
+      "output_excerpt": "[Toss it out and beat feet for the doors.] -------------------- The last time the old lady had to bail you out of the slammer, you were on your hands and knees for a month of Sundays, scrubbing pews and handing out hymnals. Half a clam's not worth that. It breaks your heart to do it, but you knock t",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "6",
+      "output_excerpt": "-------------------- Some lady prohi strides up to the bar, parting the sea of confused patrons like a Moses in sensible shoes. She doesn't look much older than you are, but her face has \"bluenose\" written all over it. \"This establishment in in flagrant disregard of the Volstead Act,\" she announces,",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "7",
+      "output_excerpt": "-------------------- As the bulls peel off, Donnie Cantaloupes tucks the bills back into his pocket and leans down, stone-faced. \"You shouldn't be careful, miss. The last agent who tried to shut me down is still alive and completely unharmed.\" The weedy guy leans in too. \"Allow me to translate, on a",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "attempt to advance an unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "unlabeled_character_input_fallback",
+      "label": "8",
+      "output_excerpt": "-------------------- The lady prohi straightens. \"Mr. Cantaloupes, if you're attempting, in your...unique way, to threaten me, then you most assuredly can expect the arrival of another think in the near future. As soon as we confirm the presence of alcohol on the premises - \" One of the bulls coughs",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/zozzled-20260906T151255966094Z/events.jsonl",
       "status": "deterministic"
     },
     {
@@ -146,7 +679,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -156,7 +689,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "anchor-startup-and-help-menu/startup_1",
       "output_excerpt": "November, 1997. You take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead. Squinting up into the glowering storm, you wonde",
       "required_input_kind": "char",
@@ -524,7 +1057,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -534,7 +1067,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "rover-help-menu/opening",
       "output_excerpt": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\" - Robert Heinlein",
       "required_input_kind": "char",
@@ -545,7 +1078,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -555,7 +1088,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "rover-help-menu/startup_1",
       "output_excerpt": "Rover's Day Out An Interactive Fiction by Jack Welch and Ben Collins-Sussman Release 12 / Serial number 091116 / Inform 7 build 5Z71 (I6/v6.31 lib 6/12N) Type \"help\" for instructions, credits, and license or just blaze on impetuously. Janet: David, are you hooked in? David: Ready to go. Is this the ",
       "required_input_kind": "char",
@@ -678,7 +1211,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -688,7 +1221,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "violet-inline-help/opening",
       "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
       "required_input_kind": "char",
@@ -1127,7 +1660,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1137,7 +1670,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "zozzled-numbered-opening/choose_instructions",
       "output_excerpt": "[Ab-so-lute-ly!] Sure thing! If this is the first time you've ever played a game like this, you might wanna aim your peepers at, ahem... A Beginner's Guide to Interactive Fiction (located at http://brasslantern.org/beginners/beginnersguide.html) before you play. It could save you a whole lotta frust",
       "required_input_kind": "char",
@@ -1148,7 +1681,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1158,7 +1691,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "zozzled-numbered-opening/continue_instructions_1",
       "output_excerpt": "",
       "required_input_kind": "char",
@@ -1169,7 +1702,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1179,7 +1712,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "zozzled-numbered-opening/continue_instructions_2",
       "output_excerpt": "-------------------- Now let's get to it already! Starting now, you're me, Hazel Greene, the swellest sheba ever to grace a gin joint. You're parked in the lounge of the prestigious Grand Poseidon Hotel with a gullet full of giggle water, and you've been making the bedroom eyes across the room at a ",
       "required_input_kind": "char",
@@ -1248,7 +1781,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1258,7 +1791,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "brain-guzzlers-numbered-opening/choose_instructions",
       "output_excerpt": "[Enlighten me, Crispin! How should I proceed?] Very well. If you are an utter newcomer to this type of game, may I suggest perusing A Beginner's Guide to Interactive Fiction (http://brasslantern.org/beginners/beginnersguide.html) You will make use of the following commands in this game: Directional ",
       "required_input_kind": "char",
@@ -1383,7 +1916,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1393,7 +1926,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "beyond-zork-character-setup/startup_2",
       "output_excerpt": "\"Our doom is sealed.\" Y'Gael turned away from the window overlooking the Great Sea. \"The Guildmaster nears the end of his final quest,\" she said softly. \"When he succeeds, for succeed he will, our powers shall cease to be.\" The silence was unbroken for a long minute. Then a tiny voice near the door ",
       "required_input_kind": "char",
@@ -1404,7 +1937,7 @@
     {
       "controls": [
         {
-          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "action_text": "attempt to advance an unlabeled character-input screen",
           "authority": "protocol_continuation_fallback",
           "control_id": "C1",
           "input_kind": "key",
@@ -1414,7 +1947,7 @@
           "source_text": null
         }
       ],
-      "family": "character_continuation",
+      "family": "unlabeled_character_input_fallback",
       "label": "beyond-zork-character-setup/startup_3",
       "output_excerpt": "",
       "required_input_kind": "char",
@@ -1643,11 +2176,11 @@
       "status": "ready"
     }
   ],
-  "recognized_count": 45,
-  "source_count": 45,
+  "recognized_count": 64,
+  "source_count": 48,
   "status_counts": {
-    "declined": 281,
-    "deterministic": 19,
-    "ready": 26
+    "declined": 293,
+    "deterministic": 31,
+    "ready": 33
   }
 }

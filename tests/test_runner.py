@@ -18,7 +18,9 @@ from hegelplayer.config import (
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
-from hegelplayer.runner import GameRunner, _recover_input_for_ready_state, create_run
+from hegelplayer.runner import (
+    GameRunner, _previous_decision_after_dispatch, _recover_input_for_ready_state, create_run,
+)
 from hegelplayer.remglk import RemGlkSession
 from tests.helpers import make_store
 
@@ -142,6 +144,20 @@ class NumberedChoiceSession(StructuredFakeSession):
             "line_input",
             numbered_choice_presentation(),
         )
+
+    def submit(self, value):
+        self.inputs.append(value)
+        return InterpreterOutput("You have won.", "line_input", presentation("End", 2))
+
+
+class BareSpacePromptSession(StructuredFakeSession):
+    def start(self, game_path):
+        value = presentation("Instructions", 1, "char")
+        value["windows"][0]["lines"] = [{
+            "line": 0,
+            "content": [{"style": "alert", "text": "Instructions"}],
+        }]
+        return InterpreterOutput("[Please press SPACE.]", "char_input", value)
 
     def submit(self, value):
         self.inputs.append(value)
@@ -475,6 +491,41 @@ class RunnerTests(unittest.TestCase):
             self.assertNotIn("one-shot", roles.calls)
             metrics = derive_metrics(store)
             self.assertEqual(1, metrics["interface_player_deterministic_decisions"])
+
+    def test_bare_space_prompt_bypasses_general_player_and_repeat_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = InterfaceRoles()
+            session = BareSpacePromptSession()
+            runner = GameRunner(
+                config=self._interface_config("enabled"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual([InterpreterInput("SPACE", "key")], session.inputs)
+            self.assertNotIn("interface-player", roles.calls)
+            self.assertNotIn("one-shot", roles.calls)
+            self.assertFalse(any(
+                event["type"].startswith("repeat_") for event in store.events()
+            ))
+
+    def test_human_override_replaces_rejected_model_intent_for_next_interface(self) -> None:
+        proposed = {**DECISION, "intent": "Search the attic."}
+        carried = _previous_decision_after_dispatch(
+            proposed, InterpreterInput("help", "line"), human_override=True,
+        )
+        self.assertEqual(
+            "Use the help or information interface opened at the human checkpoint.",
+            carried["intent"],
+        )
+        self.assertEqual({"kind": "line", "text": "help"}, carried["input"])
+        unchanged = _previous_decision_after_dispatch(
+            proposed, InterpreterInput("look", "line"), human_override=False,
+        )
+        self.assertEqual("Search the attic.", unchanged["intent"])
 
     def test_interface_specialist_failure_fails_open_to_ordinary_player(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

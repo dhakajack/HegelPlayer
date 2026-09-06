@@ -80,6 +80,31 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertIsNone(partial["deterministic_control_id"])
         self.assertEqual(["BACKSPACE"], [item["key"] for item in partial["controls"]])
 
+    def test_bare_explicit_space_prompt_overrides_unrelated_alert_heading(self) -> None:
+        presentation = _presentation("Instructions")
+        presentation["windows"][0]["lines"] = [{
+            "line": 0,
+            "content": [{"style": "alert", "text": "Instructions"}],
+        }]
+        result = adapt_interface_intake("[Please press SPACE.]", presentation)
+        self.assertEqual("deterministic", result["status"])
+        self.assertEqual("character_continuation", result["family"])
+        self.assertEqual("SPACE", result["controls"][0]["key"])
+        self.assertEqual(
+            "explicit_key_continuation_prompt",
+            result["controls"][0]["authority"],
+        )
+        prose = adapt_interface_intake(
+            "In frustration, you press A. Nothing happens.", presentation,
+        )
+        self.assertEqual("declined", prose["status"])
+
+    def test_unlabeled_character_request_is_labeled_as_a_fallback(self) -> None:
+        result = adapt_interface_intake("A cinematic page.", _presentation(""))
+        self.assertEqual("deterministic", result["status"])
+        self.assertEqual("unlabeled_character_input_fallback", result["family"])
+        self.assertIn("attempt", result["controls"][0]["action_text"])
+
     def test_word_choice_prompt_accepts_lowercase_but_requires_terminal_row(self) -> None:
         active = adapt_interface_intake(
             "Is this compatible?\nPlease type yes or no.",

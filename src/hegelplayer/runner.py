@@ -435,7 +435,11 @@ class GameRunner:
                 pending_output = response.text
                 pending_presentation = response.presentation
                 pending_ready_reason = response.ready_reason
-                previous_decision = final
+                previous_decision = _previous_decision_after_dispatch(
+                    final,
+                    actual_input,
+                    human_override=reviewed.override_input is not None,
+                )
                 decisions += 1
             return status
         except KeyboardInterrupt:
@@ -527,9 +531,14 @@ class GameRunner:
 
         if intake.get("status") == "deterministic":
             selected_id = intake.get("deterministic_control_id")
+            unlabeled_fallback = family == "unlabeled_character_input_fallback"
             response = {
                 "selected_control_id": selected_id,
-                "expected_interface_effect": "Advance the current startup or continuation screen.",
+                "expected_interface_effect": (
+                    "Attempt to advance the unlabeled character-input display."
+                    if unlabeled_fallback
+                    else "Advance at the game's explicit continuation prompt."
+                ),
             }
             source = "deterministic_continuation"
         else:
@@ -598,7 +607,12 @@ class GameRunner:
             "intent": objective.statement,
             "evidence": [{
                 "turn_id": turn_id,
-                "fact": "The current interface explicitly supplies the selected control.",
+                "fact": (
+                    "RemGlk reports a character-input request; no explicit binding or menu "
+                    "was recognized, so SPACE is the configured continuation fallback."
+                    if family == "unlabeled_character_input_fallback"
+                    else "The current interface explicitly supplies the selected control."
+                ),
             }],
             "expected_consequence": expected,
             "input": {"kind": input_kind, "text": str(control.get("key") or "")},
@@ -938,11 +952,37 @@ def _default_interface_objective(intake: Mapping[str, Any]) -> str:
     family = intake.get("family")
     if family == "character_continuation":
         return "Advance the current startup or continuation screen."
+    if family == "unlabeled_character_input_fallback":
+        return "Attempt to advance the current unlabeled character-input display."
     if family == "styled_arrow_character_menu":
         return "Choose a safe displayed option that begins or continues the game."
     if family in {"terminal_numbered_line_choices", "enumerated_word_line_choices"}:
         return "Choose the displayed option that most safely begins or continues the game."
     return "Use the displayed interface controls to continue."
+
+
+def _previous_decision_after_dispatch(
+    proposed_decision: Mapping[str, Any],
+    actual_input: InterpreterInput,
+    *,
+    human_override: bool,
+) -> dict[str, Any]:
+    """Represent an override by what the human actually chose, not rejected model purpose."""
+    if not human_override:
+        return dict(proposed_decision)
+    normalized = actual_input.text.strip().casefold()
+    if actual_input.kind == "line" and normalized in {
+        "help", "hint", "hints", "about", "info", "information",
+    }:
+        intent = "Use the help or information interface opened at the human checkpoint."
+    else:
+        intent = "Continue from the operation explicitly selected at the human checkpoint."
+    return {
+        "intent": intent,
+        "evidence": [],
+        "expected_consequence": "The next display will reflect the human-selected input.",
+        "input": {"kind": actual_input.kind, "text": actual_input.text},
+    }
 
 
 def _file_sha256(path: Path) -> str:

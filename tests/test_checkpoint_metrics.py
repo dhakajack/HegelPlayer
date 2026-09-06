@@ -29,6 +29,14 @@ class CheckpointMetricsTests(unittest.TestCase):
         self.assertEqual("open red door", result.actual_input.text)
         self.assertFalse(result.end_run_requested)
 
+    def test_checkpoint_prints_the_proposed_input_kind(self) -> None:
+        answers = iter(["", ""])
+        checkpoint = ConsoleCheckpoint(True, lambda prompt: next(answers))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            checkpoint.review(InterpreterInput("BACKSPACE", "key"))
+        self.assertIn("Model proposes: [key] BACKSPACE", output.getvalue())
+
     def test_quit_override_ends_run_but_an_accepted_model_quit_does_not(self) -> None:
         override_answers = iter(["stop here", "  QuIt  "])
         checkpoint = ConsoleCheckpoint(True, lambda prompt: next(override_answers))
