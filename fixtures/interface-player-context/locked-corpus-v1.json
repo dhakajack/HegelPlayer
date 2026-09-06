@@ -1879,7 +1879,7 @@
   ],
   "input_kind_schema_policy": "constrain_response_input_to_interpreter_requirement",
   "interface_display_max_characters": 600,
-  "prompt_path": "fixtures/interface-player-context/prompt-v1.system.txt",
+  "prompt_path": "prompts/one-shot-v1.system.txt",
   "purpose": "compact_interface_only_player_context_evaluation",
   "source_survey_sha256": "37755db6bbb2ea187d18b152cb3f4ac3049ba9f79038a1d86f232703d5e70d0f"
 }

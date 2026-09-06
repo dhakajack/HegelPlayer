@@ -24,7 +24,7 @@ def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "hegelplayer.toml")
     parser.add_argument("--fixtures", type=Path, default=FIXTURE_ROOT / "locked-corpus-v1.json")
-    parser.add_argument("--prompt", type=Path, default=FIXTURE_ROOT / "prompt-v1.system.txt")
+    parser.add_argument("--prompt", type=Path, default=ROOT / "prompts" / "one-shot-v1.system.txt")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed-start", type=int, default=10301)
     parser.add_argument("--prior", type=Path, help="repeat only pairs changed in the initial result")

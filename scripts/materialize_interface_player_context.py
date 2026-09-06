@@ -18,7 +18,7 @@ from hegelplayer.store import TurnRecord, atomic_write_text, sha256_text
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "fixtures" / "interface-player-context"
 SURVEY = ROOT / "fixtures" / "presentation-menu-survey" / "locked-survey.json"
-PROMPT = DEST / "prompt-v1.system.txt"
+PROMPT = ROOT / "prompts" / "one-shot-v1.system.txt"
 
 
 def _hash(value: object) -> str:
@@ -100,7 +100,7 @@ def main() -> None:
         "locked_corpus_sha256": _hash(corpus),
         "prompt_sha256": hashlib.sha256(PROMPT.read_bytes()).hexdigest(),
         "model_calls_made": False,
-        "review_status": "awaiting_prompt_approval",
+        "review_status": "approved_for_model_calls",
     }
     atomic_write_text(
         DEST / "locked-corpus-v1.json",

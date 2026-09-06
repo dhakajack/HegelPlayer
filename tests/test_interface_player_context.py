@@ -19,7 +19,7 @@ class InterfacePlayerContextTests(unittest.TestCase):
         self.assertEqual(12, manifest["treatment_applied_fixtures"])
         self.assertEqual(6, manifest["identical_context_controls"])
         self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("awaiting_prompt_approval", manifest["review_status"])
+        self.assertEqual("approved_for_model_calls", manifest["review_status"])
         for fixture in corpus["fixtures"]:
             display = fixture["treatment_context"].get("current_interface_display")
             self.assertEqual(display is not None, fixture["treatment_applied"])
@@ -32,15 +32,14 @@ class InterfacePlayerContextTests(unittest.TestCase):
             self.assertNotIn("geometry", str(display))
             self.assertNotIn("counter", str(display))
 
-    def test_prompt_defines_interface_boundary_precedence_and_input_kind(self) -> None:
-        prompt = (FIXTURE_ROOT / "prompt-v1.system.txt").read_text(encoding="utf-8")
+    def test_experiment_uses_exact_production_prompt_without_coaching(self) -> None:
+        prompt = (ROOT / "prompts/one-shot-v1.system.txt").read_text(encoding="utf-8")
         manifest = json.loads((FIXTURE_ROOT / "manifest-v1.json").read_text(encoding="utf-8"))
         self.assertEqual(hashlib.sha256(prompt.encode()).hexdigest(), manifest["prompt_sha256"])
-        self.assertIn("presence does not itself prove which", prompt)
-        self.assertIn("Do not treat interface-navigation letters as game-world directions", prompt)
-        self.assertIn("Explicit current buffer prose takes precedence", prompt)
-        self.assertIn("BACKSPACE", prompt)
-        self.assertIn("response schema also restricts the permitted kind", prompt)
+        self.assertEqual("prompts/one-shot-v1.system.txt", json.loads(
+            (FIXTURE_ROOT / "locked-corpus-v1.json").read_text(encoding="utf-8")
+        )["prompt_path"])
+        self.assertNotIn("current_interface_display", prompt)
 
 
 if __name__ == "__main__":
