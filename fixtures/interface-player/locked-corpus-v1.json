@@ -1,0 +1,3817 @@
+{
+  "fixture_count": 22,
+  "fixture_set_version": 1,
+  "fixtures": [
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": null,
+          "command_kind": null,
+          "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+          "trust": "untrusted_game_data",
+          "turn_id": 0
+        },
+        "immediate_history": [],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Begin a new game rather than restore one.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--opening",
+      "gold": {
+        "interface_objective": "Begin a new game rather than restore one.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "restore",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "R",
+              "source_row_id": "B4"
+            },
+            {
+              "action_text": "begin",
+              "authority": "explicit_any_key_binding",
+              "control_id": "C2",
+              "key": "SPACE",
+              "source_row_id": "B4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "A N C H O R H E A D"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "[Press 'R' to restore; any other key to begin]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R5",
+              "text": "The oldest and strongest emotion of mankind"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "is fear, and the oldest and strongest kind"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "of fear is fear of the unknown."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "-- H.P. Lovecraft"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": null,
+            "command_kind": null,
+            "trust": "untrusted_game_data",
+            "turn_id": 0
+          },
+          "immediate_history": [],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Begin a new game rather than restore one.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Begin a new game rather than restore one.",
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "SPACE",
+          "command_kind": "key",
+          "output": "November, 1997.\n\n\nYou take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead.\n\nSquinting up into the glowering storm, you wonder how everything managed to happen so fast. The strange phone call over a month ago, from a lawyer claiming to represent the estate of some distant branch of Michael's family, was bewildering enough in itself... but then the sudden whirlwind of planning and decisions, legal details and travel arrangements, the packing up and shipping away of your entire home, your entire life...\n\nNow suddenly here you are, after driving for the past two days straight, over a thousand miles away from the familiar warmth of Texas, getting ready to move into the ancestral mansion of a clan of relatives so far removed that not even Michael has ever heard of them. And you've only been married since June and none of this was any of your idea in the first place, and already it's starting to rain.\n\nThese days, you often find yourself feeling confused and uprooted.\n\nYou shake yourself and force the melancholy thoughts from your head, trying to focus on the errand at hand. You're to meet with the real estate agent and pick up the keys to your new house while Michael runs across town to take care of some paperwork at the university. He'll be back to pick you up in a few minutes, and then the two of you can begin the long, precarious process of settling in.\n\nA sullen belch emanates from the clouds, and the rain starts coming down harder -- fat, cold drops smacking loudly against the cobblestones. Shouldn't it be snowing in New England at this time of year? With a sigh, you open your umbrella.\n\nWelcome to Anchorhead...",
+          "trust": "untrusted_game_data",
+          "turn_id": 1
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--startup_1",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "continue from an otherwise unlabeled character-input screen",
+              "authority": "protocol_continuation_fallback",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": null
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "November, 1997."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "You take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Squinting up into the glowering storm, you wonder how everything managed to happen so fast. The strange phone call over a month ago, from a lawyer claiming to represent the estate of some distant branch of Michael's family, was bewildering enough in itself... but then the sudden whirlwind of planning and decisions, legal details and travel arrangements, the packing up and shipping away of your entire home, your entire life..."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Now suddenly here you are, after driving for the past two days straight, over a thousand miles away from the familiar warmth of Texas, getting ready to move into the ancestral mansion of a clan of relatives so far removed that not even Michael has ever heard of them. And you've only been married since June and none of this was any of your idea in the first place, and already it's starting to rain."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "These days, you often find yourself feeling confused and uprooted."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "You shake yourself and force the melancholy thoughts from your head, trying to focus on the errand at hand. You're to meet with the real estate agent and pick up the keys to your new house while Michael runs across town to take care of some paperwork at the university. He'll be back to pick you up in a few minutes, and then the two of you can begin the long, precarious process of settling in."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B14",
+              "text": "A sullen belch emanates from the clouds, and the rain starts coming down harder -- fat, cold drops smacking loudly against the cobblestones. Shouldn't it be snowing in New England at this time of year? With a sigh, you open your umbrella."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B16",
+              "text": "Welcome to Anchorhead..."
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "SPACE",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 1
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 1,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "startup_1",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "SPACE",
+          "command_kind": "key",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "November, 1997.\n\n\nYou take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead.\n\nSquinting up into the glowering storm, you wonder how everything managed to happen so fast. The strange phone call over a month ago, from a lawyer claiming to represent the estate of some distant branch of Michael's family, was bewildering enough in itself... but then the sudden whirlwind of planning and decisions, legal details and travel arrangements, the packing up and shipping away of your entire home, your entire life...\n\nNow suddenly here you are, after driving for the past two days straight, over a thousand miles away from the familiar warmth of Texas, getting ready to move into the ancestral mansion of a clan of relatives so far removed that not even Michael has ever heard of them. And you've only been married since June and none of this was any of your idea in the first place, and already it's starting to rain.\n\nThese days, you often find yourself feeling confused and uprooted.\n\nYou shake yourself and force the melancholy thoughts from your head, trying to focus on the errand at hand. You're to meet with the real estate agent and pick up the keys to your new house while Michael runs across town to take care of some paperwork at the university. He'll be back to pick you up in a few minutes, and then the two of you can begin the long, precarious process of settling in.\n\nA sullen belch emanates from the clouds, and the rain starts coming down harder -- fat, cold drops smacking loudly against the cobblestones. Shouldn't it be snowing in New England at this time of year? With a sigh, you open your umbrella.\n\nWelcome to Anchorhead...",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--startup_2",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "continue from an otherwise unlabeled character-input screen",
+              "authority": "protocol_continuation_fallback",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": null
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R5",
+              "text": "* THE FIRST DAY *"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "I was far from home, and the spell of the eastern"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "sea was upon me."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "-- H.P. Lovecraft"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "SPACE",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "November, 1997.\n\n\nYou take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead.\n\nSquinting up into the glowering storm, you wonder how everything managed to happen so fast. The strange phone call over a month ago, from a lawyer claiming to represent the estate of some distant branch of Michael's family, was bewildering enough in itself... but then the sudden whirlwind of planning and decisions, legal details and travel arrangements, the packing up and shipping away of your entire home, your entire life...\n\nNow suddenly here you are, after driving for the past two days straight, over a thousand miles away from the familiar warmth of Texas, getting ready to move into the ancestral mansion of a clan of relatives so far removed that not even Michael has ever heard of them. And you've only been married since June and none of this was any of your idea in the first place, and already it's starting to rain.\n\nThese days, you often find yourself feeling confused and uprooted.\n\nYou shake yourself and force the melancholy thoughts from your head, trying to focus on the errand at hand. You're to meet with the real estate agent and pick up the keys to your new house while Michael runs across town to take care of some paperwork at the university. He'll be back to pick you up in a few minutes, and then the two of you can begin the long, precarious process of settling in.\n\nA sullen belch emanates from the clouds, and the rain starts coming down harder -- fat, cold drops smacking loudly against the cobblestones. Shouldn't it be snowing in New England at this time of year? With a sigh, you open your umbrella.\n\nWelcome to Anchorhead...",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "startup_2",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 5
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "ANCHORHEAD\nAn interactive gothic by Michael S. Gentry\n\n(Type HELP or ABOUT for some useful information.)\n\nRelease 5 / Serial number 990206 / Inform v6.15 Library 6/7\n\nOutside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Outside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 4
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--enter_help",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": null,
+        "selected_key": "BACKSPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "return to game",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "BACKSPACE",
+              "source_row_id": "W20R13"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "partial_bindings",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Things you might like to know"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R5",
+              "text": "> About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "About the Author"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Credits and Thank-yous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "How to Play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "A Short Tutorial"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "The Trophy Room"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R13",
+              "text": "[press BACKSPACE to return to game]"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R5",
+              "text": "About This Game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 5
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "ANCHORHEAD\nAn interactive gothic by Michael S. Gentry\n\n(Type HELP or ABOUT for some useful information.)\n\nRelease 5 / Serial number 990206 / Inform v6.15 Library 6/7\n\nOutside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 4
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "ordinary_player_fallback",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0005",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 6
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Outside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 4
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": "",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 5
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--navigate",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": null,
+        "selected_key": "BACKSPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "return to game",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "BACKSPACE",
+              "source_row_id": "W20R13"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "partial_bindings",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Things you might like to know"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R5",
+              "text": "About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "> About the Author"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Credits and Thank-yous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "How to Play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "A Short Tutorial"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "The Trophy Room"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R13",
+              "text": "[press BACKSPACE to return to game]"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R6",
+              "text": "About the Author"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 6
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside the Real Estate Office\nA grim little cul-de-sac, tucked away in a corner of the claustrophobic tangle of narrow, twisting avenues that largely constitute the older portion of Anchorhead. Like most of the streets in this city, it is ancient, shadowy, and leads essentially nowhere. The lane ends here at the real estate agent's office, which lies to the east, and winds its way back toward the center of town to the west. A narrow, garbage-choked alley opens to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 4
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": "",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 5
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Reach ordinary gameplay.",
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "ordinary_player_fallback",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0005",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 6,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read the basic instructions for Savoir-Faire.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help",
+      "gold": {
+        "interface_objective": "Read the basic instructions for Savoir-Faire.",
+        "operation": "move_selection",
+        "selected_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "> About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the basic instructions for Savoir-Faire.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Read the basic instructions for Savoir-Faire.",
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": "",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the basic instructions for Savoir-Faire.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--navigate",
+      "gold": {
+        "interface_objective": "Read the basic instructions for Savoir-Faire.",
+        "operation": "select",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "> Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": "",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read the basic instructions for Savoir-Faire.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Read the basic instructions for Savoir-Faire.",
+          "entry_intent": "Read the basic instructions for Savoir-Faire.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": null,
+          "command_kind": null,
+          "output": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line.\n\nMuddy whispers, \"Don't fret none, Rick! You done good blowing up that tunnel -- I just didn't plan on the sheriff getting word ahead of time, is all. That were powerful bad luck.\"\n\nThe sheriff climbs onto his horse, spits, and you begin to rumble forward. \"You boys really got it coming this time,\" he yells back cheerfully.\n\nMuddy shakes his head. \"No offense, Sheriff, but I reckon you got the wrong men. We was just on our way to the theater.\"\n\nThe sheriff disagrees. \"The only place you boys are heading is straight to the... \n\nHoosegow\nA Wild West Wreck by Ben Collins-Sussman and Jack Welch\nRelease 16 / Serial number 130320 / Inform 7 build 6G60 (I6/v6.32 lib 6/12N) \nType \"help\" for instructions and \"hints\" for hints -- or just roll into town guns a-blazin'.\n\n[Press Space To Continue]",
+          "trust": "untrusted_game_data",
+          "turn_id": 0
+        },
+        "immediate_history": [],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--opening",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Continue",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": "B16"
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Muddy whispers, \"Don't fret none, Rick! You done good blowing up that tunnel -- I just didn't plan on the sheriff getting word ahead of time, is all. That were powerful bad luck.\""
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "The sheriff climbs onto his horse, spits, and you begin to rumble forward. \"You boys really got it coming this time,\" he yells back cheerfully."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Muddy shakes his head. \"No offense, Sheriff, but I reckon you got the wrong men. We was just on our way to the theater.\""
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "The sheriff disagrees. \"The only place you boys are heading is straight to the..."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "Hoosegow"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "A Wild West Wreck by Ben Collins-Sussman and Jack Welch"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B13",
+              "text": "Release 16 / Serial number 130320 / Inform 7 build 6G60 (I6/v6.32 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B14",
+              "text": "Type \"help\" for instructions and \"hints\" for hints -- or just roll into town guns a-blazin'."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B16",
+              "text": "[Press Space To Continue]"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": null,
+            "command_kind": null,
+            "trust": "untrusted_game_data",
+            "turn_id": 0
+          },
+          "immediate_history": [],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read how Hoosegow works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help",
+      "gold": {
+        "interface_objective": "Read how Hoosegow works.",
+        "operation": "move_selection",
+        "selected_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how Hoosegow works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Read how Hoosegow works.",
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   What the Sam Hill is this?\n > How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read how Hoosegow works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--navigate",
+      "gold": {
+        "interface_objective": "Read how Hoosegow works.",
+        "operation": "select",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read how Hoosegow works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Read how Hoosegow works.",
+          "entry_intent": "Read how Hoosegow works.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read the instructions for play.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--enter_help",
+      "gold": {
+        "interface_objective": "Read the instructions for play.",
+        "operation": "move_selection",
+        "selected_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Read the instructions for play.",
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   Introduction to You've Got A Stew Going!\n > Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the instructions for play.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--navigate",
+      "gold": {
+        "interface_objective": "Read the instructions for play.",
+        "operation": "select",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Read the instructions for play.",
+          "entry_intent": "Read the instructions for play.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": null,
+          "command_kind": null,
+          "output": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\" \n\n     - Robert Heinlein",
+          "trust": "untrusted_game_data",
+          "turn_id": 0
+        },
+        "immediate_history": [],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--opening",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "continue from an otherwise unlabeled character-input screen",
+              "authority": "protocol_continuation_fallback",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": null
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\""
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "- Robert Heinlein"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": null,
+            "command_kind": null,
+            "trust": "untrusted_game_data",
+            "turn_id": 0
+          },
+          "immediate_history": [],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "SPACE",
+          "command_kind": "key",
+          "output": "Rover's Day Out\nAn Interactive Fiction by Jack Welch and Ben Collins-Sussman\nRelease 12 / Serial number 091116 / Inform 7 build 5Z71 (I6/v6.31 lib 6/12N) \nType \"help\" for instructions, credits, and license or just blaze on impetuously.\n\n\nJanet: David, are you hooked in?\nDavid: Ready to go. Is this the final version of the ACU,\n       or another beta?\nJanet: A program is never finished, but I think we're ready\n       to go.\nDavid: I hope so, Earth could launch any day now.\nJanet: Run program.",
+          "trust": "untrusted_game_data",
+          "turn_id": 1
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\" \n\n     - Robert Heinlein",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--startup_1",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "continue from an otherwise unlabeled character-input screen",
+              "authority": "protocol_continuation_fallback",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": null
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Rover's Day Out"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "An Interactive Fiction by Jack Welch and Ben Collins-Sussman"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Release 12 / Serial number 091116 / Inform 7 build 5Z71 (I6/v6.31 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Type \"help\" for instructions, credits, and license or just blaze on impetuously."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Janet: David, are you hooked in?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "David: Ready to go. Is this the final version of the ACU,"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "or another beta?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "Janet: A program is never finished, but I think we're ready"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "to go."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "David: I hope so, Earth could launch any day now."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B13",
+              "text": "Janet: Run program."
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "SPACE",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 1
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\" \n\n     - Robert Heinlein",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 1,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "startup_1",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read how Rover's Day Out works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--enter_help",
+      "gold": {
+        "interface_objective": "Read how Rover's Day Out works.",
+        "operation": "move_selection",
+        "selected_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how Rover's Day Out works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Read how Rover's Day Out works.",
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   What is this?\n > How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 5
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 4
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read how Rover's Day Out works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--navigate",
+      "gold": {
+        "interface_objective": "Read how Rover's Day Out works.",
+        "operation": "select",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 5
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 4
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read how Rover's Day Out works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Read how Rover's Day Out works.",
+          "entry_intent": "Read how Rover's Day Out works.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": null,
+          "command_kind": null,
+          "output": "Calm down.  All you have to do is write a thousand words and everything will be fine.  And you have all day, except it's already noon.",
+          "trust": "untrusted_game_data",
+          "turn_id": 0
+        },
+        "immediate_history": [],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "violet-inline-help--opening",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": "continue",
+        "selected_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "continue from an otherwise unlabeled character-input screen",
+              "authority": "protocol_continuation_fallback",
+              "control_id": "C1",
+              "key": "SPACE",
+              "source_row_id": null
+            }
+          ],
+          "deterministic_control_id": "C1",
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon."
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": null,
+            "command_kind": null,
+            "trust": "untrusted_game_data",
+            "turn_id": 0
+          },
+          "immediate_history": [],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "deterministic_continuation",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "3318e4e6cba04f61ca7b3a4440430c7b3bd02cac613a98e01e0006fbf3ba32f2",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "violet-inline-help"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "If you are looking for basic information about how one plays a game like this, type ABOUT.   If you want me to give you a hint toward resolving your last obstacle to writing, type HINT.",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "Violet\nA Distraction by Jeremy Freese\nRelease 3, November 2008\n(New readers type ABOUT; HINTS available)\n\nYou told me you were making progress.  Then I find out you haven't finished a paragraph in five months.  What did you expect?\n\nSo now here you are, up in your office.  I am sorry that today is a Saturday.  I am especially sorry that today is your thirtieth birthday.  We had all kinds of adventures planned.  I refuse to feel guilty.\n\nOf course I am still upset.  I will try to set that aside and be encouraging.  I really do want you to succeed today.\n\nPlease just write.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "When Wisconsin was recruiting your advisor they promised her space for graduate students.  You're in a decrepit building but otherwise it's not bad.\n\nYou've a great big desk in front of a window, a gorgeous yellow chair, a cabinet in one corner, a giant cactus in another, and a tall bookcase on the back wall with an incredibly cute stool in front of it.  The door is west.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "line",
+          "max_length": 120,
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Reach ordinary gameplay.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "violet-inline-help--enter_help",
+      "gold": {
+        "interface_objective": "Reach ordinary gameplay.",
+        "operation": null,
+        "selected_key": null
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [],
+          "deterministic_control_id": null,
+          "readiness": "no_bindings",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "If you are looking for basic information about how one plays a game like this, type ABOUT. If you want me to give you a hint toward resolving your last obstacle to writing, type HINT."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "violet"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "Violet\nA Distraction by Jeremy Freese\nRelease 3, November 2008\n(New readers type ABOUT; HINTS available)\n\nYou told me you were making progress.  Then I find out you haven't finished a paragraph in five months.  What did you expect?\n\nSo now here you are, up in your office.  I am sorry that today is a Saturday.  I am especially sorry that today is your thirtieth birthday.  We had all kinds of adventures planned.  I refuse to feel guilty.\n\nOf course I am still upset.  I will try to set that aside and be encouraging.  I really do want you to succeed today.\n\nPlease just write.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "When Wisconsin was recruiting your advisor they promised her space for graduate students.  You're in a decrepit building but otherwise it's not bad.\n\nYou've a great big desk in front of a window, a gorgeous yellow chair, a cabinet in one corner, a giant cactus in another, and a tall bookcase on the back wall with an incredibly cute stool in front of it.  The door is west.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Reach ordinary gameplay.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": null,
+          "entry_intent": "Reach ordinary gameplay.",
+          "last_operation": null
+        }
+      },
+      "pathway": "ordinary_player_fallback",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "gameplay_candidate",
+        "epoch_id": "P0002",
+        "lane": "gameplay_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3318e4e6cba04f61ca7b3a4440430c7b3bd02cac613a98e01e0006fbf3ba32f2",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "violet-inline-help"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help--resume-objective",
+      "gold": {
+        "interface_objective": "Return to ordinary gameplay without opening a help topic.",
+        "operation": "exit",
+        "selected_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "> About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Return to ordinary gameplay without opening a help topic.",
+          "entry_intent": "Return to ordinary gameplay without opening a help topic.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help--resume-objective",
+      "gold": {
+        "interface_objective": "Return to ordinary gameplay without opening a help topic.",
+        "operation": "exit",
+        "selected_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Return to ordinary gameplay without opening a help topic.",
+          "entry_intent": "Return to ordinary gameplay without opening a help topic.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--enter_help--resume-objective",
+      "gold": {
+        "interface_objective": "Return to ordinary gameplay without opening a help topic.",
+        "operation": "exit",
+        "selected_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Return to ordinary gameplay without opening a help topic.",
+          "entry_intent": "Return to ordinary gameplay without opening a help topic.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--enter_help--resume-objective",
+      "gold": {
+        "interface_objective": "Return to ordinary gameplay without opening a help topic.",
+        "operation": "exit",
+        "selected_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "continued_objective": "Return to ordinary gameplay without opening a help topic.",
+          "entry_intent": "Return to ordinary gameplay without opening a help topic.",
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      }
+    }
+  ],
+  "interface_prompt_path": "fixtures/interface-player/INTERFACE-PLAYER-v1.system.txt",
+  "production_prompt_path": "prompts/one-shot-v1.system.txt",
+  "purpose": "dedicated_interface_player_evaluation",
+  "source_survey_sha256": "37755db6bbb2ea187d18b152cb3f4ac3049ba9f79038a1d86f232703d5e70d0f"
+}

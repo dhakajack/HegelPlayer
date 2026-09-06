@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+from hegelplayer.interface_player import (
+    InterfaceObjectiveTracker,
+    extract_interface_controls,
+    interface_response_schema,
+    selected_interface_key,
+)
+from hegelplayer.schemas import SchemaError, validate
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_ROOT = ROOT / "fixtures" / "interface-player"
+
+
+def _presentation(text: str, *, char: bool = True) -> dict:
+    return {
+        "windows": [{
+            "id": 20, "type": "grid", "text": text,
+            "left": 0, "top": 0, "width": 80, "height": 10,
+            "gridwidth": 80, "gridheight": 10,
+        }],
+        "changes": [{"id": 20, "text": text}],
+        "input_requests": [{"id": 20, "type": "char" if char else "line"}],
+    }
+
+
+class InterfacePlayerTests(unittest.TestCase):
+    def test_extracts_split_explicit_controls_and_normalizes_return(self) -> None:
+        result = extract_interface_controls(
+            " > About\n   Instructions",
+            _presentation(
+                "Menu\n N = next subject                 Title                 P = previous\n"
+                " RETURN = read subject                                      Q = resume game"
+            ),
+        )
+        self.assertEqual("ready", result["readiness"])
+        self.assertEqual(
+            [("N", "next subject"), ("P", "previous"),
+             ("ENTER", "read subject"), ("Q", "resume game")],
+            [(item["key"], item["action_text"]) for item in result["controls"]],
+        )
+        self.assertEqual("About", result["selected_items"][0]["text"])
+
+    def test_any_other_key_excludes_reserved_restore_key(self) -> None:
+        result = extract_interface_controls(
+            "[Press 'R' to restore; any other key to begin]", _presentation("")
+        )
+        self.assertEqual(["R", "SPACE"], [item["key"] for item in result["controls"]])
+        self.assertEqual("begin", result["controls"][1]["action_text"])
+
+    def test_unlabeled_char_screen_has_deterministic_space_but_partial_menu_does_not(self) -> None:
+        continuation = extract_interface_controls("A quotation", _presentation(""))
+        self.assertEqual("C1", continuation["deterministic_control_id"])
+        self.assertEqual("SPACE", continuation["controls"][0]["key"])
+        partial = extract_interface_controls(
+            "", _presentation("> About\n  Instructions\n[press BACKSPACE to return]")
+        )
+        self.assertEqual("partial_bindings", partial["readiness"])
+        self.assertIsNone(partial["deterministic_control_id"])
+        self.assertEqual(["BACKSPACE"], [item["key"] for item in partial["controls"]])
+
+    def test_dynamic_schema_and_translation_prevent_invented_keys(self) -> None:
+        controls = extract_interface_controls(
+            "> About\n  Instructions",
+            _presentation("N = Next Q = Quit\nP = Previous ENTER = Select"),
+        )["controls"]
+        schema = interface_response_schema(controls)
+        response = {
+            "interface_objective": "Read instructions.",
+            "objective_basis": "entry_intent",
+            "operation": "move_selection",
+            "selected_control_id": "C1",
+            "expected_interface_effect": "The highlight will move to the next item.",
+        }
+        validate(response, schema)
+        self.assertEqual("N", selected_interface_key(response, controls))
+        with self.assertRaises(SchemaError):
+            validate({**response, "selected_control_id": "DOWN"}, schema)
+
+    def test_objective_persists_across_interface_epochs_and_clears_on_gameplay(self) -> None:
+        tracker = InterfaceObjectiveTracker()
+        state = tracker.observe("interface_lane", {"intent": "Read instructions."})
+        self.assertEqual("Read instructions.", state.entry_intent)
+        tracker.record({
+            "interface_objective": "Read instructions.",
+            "operation": "move_selection", "selected_control_id": "C1",
+        })
+        same = tracker.observe("interface_lane", {"intent": "Move highlight."})
+        self.assertIs(state, same)
+        self.assertEqual("Read instructions.", same.continued_objective)
+        self.assertIsNone(tracker.observe("gameplay_lane", None))
+        fresh = tracker.observe("interface_lane", {"intent": "Resume gameplay."})
+        self.assertNotEqual(state.session_id, fresh.session_id)
+        self.assertEqual("Resume gameplay.", fresh.entry_intent)
+
+    def test_locked_corpus_routes_and_covers_gold_controls_before_calls(self) -> None:
+        corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.json").read_text(encoding="utf-8"))
+        manifest = json.loads((FIXTURE_ROOT / "manifest-v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(22, corpus["fixture_count"])
+        self.assertEqual(13, manifest["model_path_fixtures"])
+        self.assertEqual(6, manifest["deterministic_continuations"])
+        self.assertEqual(3, manifest["ordinary_fallbacks"])
+        self.assertEqual(4, manifest["constructed_objective_variants"])
+        self.assertFalse(manifest["model_calls_made"])
+        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.system.txt").read_bytes()
+        self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
+        for fixture in corpus["fixtures"]:
+            controls = fixture["interface_context"]["current_interface"]["controls"]
+            if fixture["pathway"] == "interface_player_model":
+                self.assertIn(fixture["gold"]["selected_key"], [item["key"] for item in controls])
+
+
+if __name__ == "__main__":
+    unittest.main()
