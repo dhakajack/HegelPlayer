@@ -78,6 +78,12 @@ class PresentationConfig:
 
 
 @dataclass(frozen=True)
+class InterfacePlayerConfig:
+    intake_adapter_mode: str = "off"
+    max_consecutive_operations: int = 12
+
+
+@dataclass(frozen=True)
 class AppConfig:
     run: RunConfig = field(default_factory=RunConfig)
     features: FeatureConfig = field(default_factory=FeatureConfig)
@@ -85,6 +91,7 @@ class AppConfig:
     interpreter: InterpreterConfig = field(default_factory=InterpreterConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)
     presentation: PresentationConfig = field(default_factory=PresentationConfig)
+    interface_player: InterfacePlayerConfig = field(default_factory=InterfacePlayerConfig)
 
     def with_overrides(
         self,
@@ -93,6 +100,7 @@ class AppConfig:
         max_turns: int | None = None,
         human_checkpoint: bool | None = None,
         retrieval: bool | None = None,
+        interface_intake: str | None = None,
     ) -> "AppConfig":
         run = replace(
             self.run,
@@ -105,7 +113,21 @@ class AppConfig:
             self.retrieval,
             enabled=retrieval if retrieval is not None else self.retrieval.enabled,
         )
-        result = replace(self, run=run, features=features, retrieval=retrieval_config)
+        interface_player = replace(
+            self.interface_player,
+            intake_adapter_mode=(
+                interface_intake
+                if interface_intake is not None
+                else self.interface_player.intake_adapter_mode
+            ),
+        )
+        result = replace(
+            self,
+            run=run,
+            features=features,
+            retrieval=retrieval_config,
+            interface_player=interface_player,
+        )
         _validate(result)
         return result
 
@@ -149,6 +171,7 @@ def load_config(path: Path) -> AppConfig:
     interpreter = _table(data.get("interpreter"), "interpreter")
     retrieval = _table(data.get("retrieval"), "retrieval")
     presentation = _table(data.get("presentation"), "presentation")
+    interface_player = _table(data.get("interface_player"), "interface_player")
     annotation_default = GenerationConfig()
     decision_default = GenerationConfig(temperature=0.2)
     config = AppConfig(
@@ -197,6 +220,10 @@ def load_config(path: Path) -> AppConfig:
             player_context_mode=str(presentation.get("player_context_mode", "off")),
             current_max_characters=int(presentation.get("current_max_characters", 1000)),
         ),
+        interface_player=InterfacePlayerConfig(
+            intake_adapter_mode=str(interface_player.get("intake_adapter_mode", "off")),
+            max_consecutive_operations=int(interface_player.get("max_consecutive_operations", 12)),
+        ),
     )
     _validate(config)
     return config
@@ -242,3 +269,12 @@ def _validate(config: AppConfig) -> None:
         raise ConfigError("presentation.player_context_mode must be off or current")
     if config.presentation.current_max_characters < 1:
         raise ConfigError("presentation.current_max_characters must be positive")
+    if config.interface_player.intake_adapter_mode not in {"off", "shadow", "enabled"}:
+        raise ConfigError("interface_player.intake_adapter_mode must be off, shadow, or enabled")
+    if not 1 <= config.interface_player.max_consecutive_operations <= 100:
+        raise ConfigError("interface_player.max_consecutive_operations must be between 1 and 100")
+    if (
+        config.interface_player.intake_adapter_mode != "off"
+        and config.interpreter.backend != "remglk"
+    ):
+        raise ConfigError("interface_player intake adapter requires interpreter.backend = remglk")

@@ -78,6 +78,8 @@ class ConfigSchemaTests(unittest.TestCase):
         self.assertFalse(config.features.recycling)
         self.assertFalse(config.features.window_context_annotation)
         self.assertEqual("off", config.presentation.player_context_mode)
+        self.assertEqual("off", config.interface_player.intake_adapter_mode)
+        self.assertEqual(12, config.interface_player.max_consecutive_operations)
         self.assertEqual(1000, config.presentation.current_max_characters)
         self.assertEqual("build/remglk-stack/bin/bocfel", config.interpreter.bocfel_path)
         self.assertEqual("build/remglk-stack/bin/glulxe", config.interpreter.glulxe_path)
@@ -98,6 +100,11 @@ class ConfigSchemaTests(unittest.TestCase):
             path.write_text(source.replace("recycling = false", "recycling = true"), encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "recycling"):
                 load_config(path)
+
+    def test_interface_intake_command_line_override_is_validated(self) -> None:
+        config = load_config(ROOT / "hegelplayer.toml")
+        with self.assertRaisesRegex(ConfigError, "requires interpreter.backend = remglk"):
+            config.with_overrides(interface_intake="enabled")
 
     def test_remglk_backend_is_opt_in_and_validated(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -129,6 +136,30 @@ class ConfigSchemaTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ConfigError, "must be positive"):
+                load_config(path)
+
+    def test_interface_intake_adapter_is_default_off_and_remglk_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
+            path = Path(temporary) / "interface.toml"
+            path.write_text(
+                source.replace(
+                    'backend = "tmux-dfrotz"', 'backend = "remglk"', 1,
+                ).replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "shadow"'),
+                encoding="utf-8",
+            )
+            self.assertEqual("shadow", load_config(path).interface_player.intake_adapter_mode)
+            path.write_text(
+                source.replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "enabled"'),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "requires interpreter.backend = remglk"):
+                load_config(path)
+            path.write_text(
+                source.replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "invalid"'),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "off, shadow, or enabled"):
                 load_config(path)
 
     def test_decision_schema_rejects_extra_fields_and_bad_input(self) -> None:

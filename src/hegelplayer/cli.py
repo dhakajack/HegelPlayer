@@ -25,6 +25,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-turns", type=int)
     parser.add_argument("--checkpoint", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--retrieval", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument(
+        "--interface-intake",
+        choices=["off", "shadow", "enabled"],
+        help="Conservative RemGlk interface intake: observe only or delegate recognized displays.",
+    )
     return parser
 
 
@@ -36,6 +41,7 @@ def main() -> int:
             max_turns=args.max_turns,
             human_checkpoint=args.checkpoint,
             retrieval=args.retrieval,
+            interface_intake=args.interface_intake,
         )
         store, runner = create_run(
             game_path=args.game,

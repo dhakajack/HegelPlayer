@@ -30,6 +30,15 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 
 Other feature switches and budgets live in `hegelplayer.toml`. The production defaults keep hypotheses off and conditional candidate-change verification on. `features.hypotheses`, `features.candidate_change_verification`, `run.immediate_context_turns`, and `retrieval.use_annotations` remain explicit switches for focused comparisons.
 
+For a local configuration whose interpreter backend is already `remglk`, interface intake can be observed or enabled from the CLI:
+
+```sh
+hegel-play path/to/game.z8 --config local-remglk.toml --interface-intake shadow
+hegel-play path/to/game.z8 --config local-remglk.toml --interface-intake enabled
+```
+
+The equivalent `[interface_player]` settings are `intake_adapter_mode = "off" | "shadow" | "enabled"` and `max_consecutive_operations = 12`. Non-off modes are rejected with dfrotz. `events.jsonl`, `mechanics.md`, and `hegel-metrics` expose recognition, specialist decisions, deterministic continuations, and fail-open degradation separately.
+
 To use the structured interpreter backend without changing the checked-in default, first build the pinned local stack and smoke-test a story without loading a model:
 
 ```sh
@@ -64,6 +73,8 @@ Interface-player v1.2 was stopped after its first repetition. Its minimal respon
 A broader follow-up changes that recommendation. Twelve cases from Lost Pig, Curses, and When in Rome 2 were added to the same prompt and repeated three times; all 36 new decisions were correct. Across the complete 25-case, eight-game corpus, 69/75 keys matched the preferred action and 72/75 matched prospectively accepted actions, with 75/75 valid controls and grounded effects. Remaining errors were confined to Hoosegow's stylized overlapping topics, while Rover consistently took a defensible alternate topic. Keep the prompt unchanged and design an opt-in live trial focused on multi-turn recovery, while preserving ordinary-player fallback for incomplete or structurally unsupported interfaces.
 
 An unusual-interface probe using Zozzled, Brain Guzzlers from Beyond!, and Beyond Zork further supports the specialist. The first two use numbered line-input choices; Beyond Zork combines word-valued line prompts with an arrow-key character menu whose highlight is stored only as RemGlk `alert` style. Current extraction falls back on all 21 decision fixtures, so a locked experimental adapter exposed only explicit numbered/word controls, arrow/Return bindings, and the styled selected row to the unchanged v1.2 prompt. Dispatch was correct in all 63 calls across three repetitions; one diagnostic effect description was wrong. The next step is a conservative opt-in adapter with false-positive replay, not more prompt work.
+
+That conservative intake adapter is now available for RemGlk runs and remains off by default. `shadow` records recognitions and decline reasons without affecting commands; `enabled` replaces the ordinary player only for tightly recognized interface displays. It accepts terminal consecutive numbered-choice blocks, terminal prompts that explicitly enumerate word-valued choices, literal character-key bindings, and arrow/Return menus with exactly one `alert`-styled selection. Arrow bindings may persist only while the same structural menu remains. Unambiguous continuation screens use a deterministic key; all actual choices use the unchanged v1.2 specialist with a response schema restricted to displayed controls. Incomplete evidence, specialist failure, and the consecutive-operation safety bound fail open to the ordinary player. The 326-presentation replay and review are documented in [`fixtures/interface-player/INTAKE-ADAPTER.md`](fixtures/interface-player/INTAKE-ADAPTER.md).
 
 Generation settings are sent explicitly on every model request and copied into the run manifest. The checked-in Gemma configuration sends `temperature`, `max_tokens`, the structured-response contract, and `chat_template_kwargs.enable_thinking = false` for both annotation and decision roles, rather than inheriting oMLX's thinking-mode default. oMLX calls additionally use its native `structured_outputs` JSON-schema path: missing grammar support or schema-compilation failure is an HTTP error and cannot silently degrade to prompt-only JSON guidance. Native grammar acceptance does not by itself guarantee a completed valid value: a model can repeatedly choose schema-permitted whitespace until the output limit, so HegelPlayer's local parse/schema validation and bounded retry remain necessary. Any additional reproducibility-sensitive OpenAI-compatible request fields can be placed under the corresponding `[model.annotation.extra_body]` or `[model.decision.extra_body]` table, except fields HegelPlayer owns for schema enforcement. Exact replay is still best-effort because model-server version, model artifacts, and backend numerical behavior can affect generation even with identical request parameters.
 

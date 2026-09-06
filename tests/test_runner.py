@@ -13,7 +13,7 @@ from unittest.mock import patch
 from hegelplayer.checkpoint import ConsoleCheckpoint
 from hegelplayer.config import (
     AppConfig, FeatureConfig, GenerationConfig, InterpreterConfig, ModelConfig,
-    PresentationConfig, RunConfig,
+    InterfacePlayerConfig, PresentationConfig, RunConfig,
 )
 from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
 from hegelplayer.metrics import derive_metrics
@@ -119,6 +119,35 @@ class CharacterPromptSession(StructuredFakeSession):
         return InterpreterOutput("You have won.", "line_input", presentation("Jail", 2))
 
 
+def numbered_choice_presentation(generation=1):
+    return {
+        "schema_version": 1,
+        "protocol": "remglk",
+        "generation": generation,
+        "windows": [{
+            "id": 2, "type": "buffer", "rock": 1,
+            "left": 0, "top": 0, "width": 80, "height": 24,
+        }],
+        "changes": [{"id": 2, "type": "buffer", "text": "Choose:\n1) Read instructions\n2) Skip"}],
+        "input_requests": [{"id": 2, "type": "line", "gen": generation}],
+        "flat_text": "Choose:\n1) Read instructions\n2) Skip",
+        "protocol_updates": [],
+    }
+
+
+class NumberedChoiceSession(StructuredFakeSession):
+    def start(self, game_path):
+        return InterpreterOutput(
+            "Choose:\n1) Read instructions\n2) Skip",
+            "line_input",
+            numbered_choice_presentation(),
+        )
+
+    def submit(self, value):
+        self.inputs.append(value)
+        return InterpreterOutput("You have won.", "line_input", presentation("End", 2))
+
+
 class FakeRoles:
     def __init__(self, fail=False):
         self.calls = []
@@ -138,6 +167,31 @@ class FakeRoles:
         if role == "one-shot":
             return dict(DECISION)
         raise AssertionError(role)
+
+
+class InterfaceRoles(FakeRoles):
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "interface-player":
+            self.calls.append(role)
+            return {
+                "selected_control_id": "C1",
+                "expected_interface_effect": "The instructions option will be selected.",
+            }
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
+
+
+class FailingInterfaceRoles(FakeRoles):
+    def call(self, role, data, schema, generation, *, turn_id, decision_id=None, version="v1"):
+        if role == "interface-player":
+            self.calls.append(role)
+            raise ModelError("interface specialist unavailable")
+        return super().call(
+            role, data, schema, generation,
+            turn_id=turn_id, decision_id=decision_id, version=version,
+        )
 
 
 class BlankLineRoles(FakeRoles):
@@ -301,6 +355,13 @@ class RunnerTests(unittest.TestCase):
     def _hypothesis_config(self):
         return replace(self._config(), features=FeatureConfig(hypotheses=True))
 
+    def _interface_config(self, mode):
+        return replace(
+            self._config(),
+            interpreter=InterpreterConfig(backend="remglk"),
+            interface_player=InterfacePlayerConfig(intake_adapter_mode=mode),
+        )
+
     def test_end_to_end_fake_run_retains_transcript_events_and_no_reflection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -330,6 +391,113 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(any("DECISION · D0000 · ONE SHOT" in item for item in displayed))
             self.assertTrue(any("Intent: Inspect." in item for item in displayed))
             self.assertTrue(any("Expected consequence: The game may describe nearby details." in item for item in displayed))
+
+    def test_interface_intake_off_preserves_existing_decision_path(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = InterfaceRoles()
+            session = NumberedChoiceSession()
+            runner = GameRunner(
+                config=self._config(), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(["look"], [item.text for item in session.inputs])
+            self.assertNotIn("interface_intake_observed", [item["type"] for item in store.events()])
+            self.assertNotIn("interface-player", roles.calls)
+
+    def test_interface_intake_shadow_records_without_changing_decision(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = InterfaceRoles()
+            session = NumberedChoiceSession()
+            runner = GameRunner(
+                config=self._interface_config("shadow"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual(["look"], [item.text for item in session.inputs])
+            events = [item for item in store.events() if item["type"] == "interface_intake_observed"]
+            self.assertEqual(2, len(events))
+            self.assertEqual("ready", events[0]["data"]["status"])
+            self.assertEqual("shadow_only", events[0]["data"]["authority"])
+            self.assertNotIn("interface-player", roles.calls)
+
+    def test_interface_intake_enabled_uses_constrained_specialist_dispatch(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = InterfaceRoles()
+            session = NumberedChoiceSession()
+            runner = GameRunner(
+                config=self._interface_config("enabled"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual([InterpreterInput("1", "line")], session.inputs)
+            self.assertIn("interface-player", roles.calls)
+            self.assertNotIn("one-shot", roles.calls)
+            decisions = [item for item in store.events() if item["type"] == "interface_player_decision"]
+            self.assertEqual(1, len(decisions))
+            self.assertEqual("specialist_model", decisions[0]["data"]["source"])
+            self.assertEqual("1", decisions[0]["data"]["selected_control"]["key"])
+            metrics = derive_metrics(store)
+            self.assertEqual(1, metrics["interface_player_decisions"])
+            self.assertEqual(1, metrics["interface_player_model_decisions"])
+            self.assertEqual({"declined": 1, "ready": 1}, metrics["interface_intake_statuses"])
+            mechanics = store.mechanics_path.read_text(encoding="utf-8")
+            self.assertIn("Conservative interface intake ran in **enabled** mode", mechanics)
+            self.assertIn("Interface decision source: **specialist_model**", mechanics)
+
+    def test_interface_intake_enabled_dispatches_known_continuation_without_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = InterfaceRoles()
+            session = CharacterPromptSession()
+            runner = GameRunner(
+                config=self._interface_config("enabled"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual([InterpreterInput("SPACE", "key")], session.inputs)
+            self.assertNotIn("interface-player", roles.calls)
+            self.assertNotIn("one-shot", roles.calls)
+            metrics = derive_metrics(store)
+            self.assertEqual(1, metrics["interface_player_deterministic_decisions"])
+
+    def test_interface_specialist_failure_fails_open_to_ordinary_player(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture", encoding="utf-8")
+            store = make_store(root / "runs")
+            roles = FailingInterfaceRoles()
+            session = NumberedChoiceSession()
+            runner = GameRunner(
+                config=self._interface_config("enabled"), store=store, session=session, roles=roles,
+                checkpoint=ConsoleCheckpoint(False), runtime=None, output_function=lambda value: None,
+            )
+            self.assertEqual("terminal", runner.run(story))
+            self.assertEqual([InterpreterInput("look", "line")], session.inputs)
+            self.assertEqual(["interface-player", "one-shot"], [
+                role for role in roles.calls if role in {"interface-player", "one-shot"}
+            ])
+            self.assertEqual(1, derive_metrics(store)["interface_player_degraded"])
+            self.assertIn(
+                "Interface delegation failed open; the ordinary player retained control.",
+                store.mechanics_path.read_text(encoding="utf-8"),
+            )
 
     def test_hypothesis_maintenance_precedes_and_informs_command_selection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -747,6 +915,39 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(
                     "omlx_native_structured_outputs",
                     manifest["model"]["schema_enforcement"],
+                )
+            finally:
+                runner.retrieval.close()
+
+    def test_enabled_interface_intake_snapshots_reviewed_specialist_prompt(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            story = root / "story.z5"
+            story.write_text("fixture story", encoding="utf-8")
+            prompts = Path(__file__).resolve().parents[1] / "prompts"
+            store, runner = create_run(
+                game_path=story,
+                config=self._interface_config("enabled"),
+                runs_root=root / "runs",
+                prompts_path=prompts,
+                checkpoint=ConsoleCheckpoint(False),
+            )
+            try:
+                manifest = store.read_manifest()
+                specialist = manifest["prompts"]["interface-player"]
+                self.assertEqual("interface-player-v1.system.txt", specialist["filename"])
+                self.assertEqual([], specialist["schemas"])
+                snapshot = store.directory / specialist["snapshot"]
+                self.assertEqual(
+                    (prompts / "interface-player-v1.system.txt").read_bytes(),
+                    snapshot.read_bytes(),
+                )
+                self.assertEqual(
+                    (
+                        Path(__file__).resolve().parents[1]
+                        / "fixtures/interface-player/INTERFACE-PLAYER-v1.2.system.txt"
+                    ).read_bytes(),
+                    snapshot.read_bytes(),
                 )
             finally:
                 runner.retrieval.close()

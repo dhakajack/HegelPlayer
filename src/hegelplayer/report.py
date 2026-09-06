@@ -431,6 +431,47 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         ])
         lines.extend(_details("Deterministic epoch record", epoch))
         lines.extend(_details("Shadow location calibration", calibration))
+    elif event_type == "interface_intake_observed":
+        consumed.update({
+            "mode", "authority", "source_presentation_sha256", "status", "family",
+            "required_input_kind", "controls", "selected_items", "deterministic_control_id",
+            "decline_reasons", "row_count", "retained_binding_evidence",
+        })
+        lines.extend([
+            f"Conservative interface intake ran in **{_inline(data.get('mode'))}** mode with "
+            f"{_inline(data.get('authority'))} authority.",
+            f"Result: **{_inline(data.get('status'))}**; family {_inline(data.get('family'))}; "
+            f"required input {_inline(data.get('required_input_kind'))}; "
+            f"{_inline(data.get('row_count'))} source rows.",
+            f"Source presentation SHA-256: {_inline(data.get('source_presentation_sha256'))}.", "",
+        ])
+        lines.extend(_details("Recognized controls", data.get("controls")))
+        lines.extend(_details("Displayed selection evidence", data.get("selected_items")))
+        if data.get("decline_reasons"):
+            lines.extend(_details("Reasons for declining specialist intake", data.get("decline_reasons")))
+    elif event_type == "interface_player_decision":
+        consumed.update({
+            "source", "family", "objective", "selected_control", "response",
+            "final_decision", "consecutive_interface_operations",
+        })
+        response = data.get("response", {})
+        final_decision = data.get("final_decision", {})
+        lines.extend([
+            f"Interface decision source: **{_inline(data.get('source'))}**; "
+            f"family {_inline(data.get('family'))}.",
+            f"Objective: {_inline(data.get('objective'))}.",
+            f"Selected {_inline(response.get('selected_control_id'))}: "
+            f"{_inline(data.get('selected_control'))}.",
+            f"Expected interface effect: {_inline(response.get('expected_interface_effect'))}.",
+            f"Typed input: {_inline(final_decision.get('input'))}.", "",
+        ])
+    elif event_type == "interface_player_degraded":
+        consumed.update(data)
+        lines.extend([
+            "Interface delegation failed open; the ordinary player retained control.",
+            f"Reason: {_inline(data.get('reason'))}; family {_inline(data.get('family'))}; "
+            f"error {_inline(data.get('error'))}.", "",
+        ])
     elif event_type == "interpreter_input_recovered":
         consumed.update({
             "stage", "authority", "ready_reason", "expected_kind",

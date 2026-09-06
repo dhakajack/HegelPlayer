@@ -199,6 +199,23 @@ def derive_metrics(
     presentation_epochs = [
         event for event in events if event.get("type") == "presentation_epoch_observed"
     ]
+    interface_intakes = [
+        event for event in events if event.get("type") == "interface_intake_observed"
+    ]
+    interface_decisions = [
+        event for event in events if event.get("type") == "interface_player_decision"
+    ]
+    interface_degraded = [
+        event for event in events if event.get("type") == "interface_player_degraded"
+    ]
+    interface_intake_statuses = Counter(
+        str(event.get("data", {}).get("status")) for event in interface_intakes
+    )
+    interface_intake_families = Counter(
+        str(event.get("data", {}).get("family"))
+        for event in interface_intakes
+        if event.get("data", {}).get("family")
+    )
     presentation_epoch_classes = Counter(
         str(event.get("data", {}).get("epoch", {}).get("classification"))
         for event in presentation_epochs
@@ -251,6 +268,19 @@ def derive_metrics(
             bool(item.get("strong_secondary_evidence"))
             for item in presentation_calibration_comparisons
         ),
+        "interface_intake_observations": len(interface_intakes),
+        "interface_intake_statuses": dict(sorted(interface_intake_statuses.items())),
+        "interface_intake_families": dict(sorted(interface_intake_families.items())),
+        "interface_player_decisions": len(interface_decisions),
+        "interface_player_deterministic_decisions": sum(
+            event.get("data", {}).get("source") == "deterministic_continuation"
+            for event in interface_decisions
+        ),
+        "interface_player_model_decisions": sum(
+            event.get("data", {}).get("source") == "specialist_model"
+            for event in interface_decisions
+        ),
+        "interface_player_degraded": len(interface_degraded),
         "interpreter_input_recoveries": len(input_recoveries),
         "interpreter_input_recoveries_by_reason": dict(sorted(Counter(
             str(event.get("data", {}).get("reason")) for event in input_recoveries

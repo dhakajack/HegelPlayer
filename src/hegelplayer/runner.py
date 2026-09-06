@@ -27,6 +27,11 @@ from .interpreter import (
     ReadOnlyTmuxClientError,
     TmuxDfrotzSession,
 )
+from .interface_player import (
+    ApplicationInterfaceObjectiveTracker,
+    InterfaceIntakeTracker,
+    interface_response_schema_v12,
+)
 from .remglk import (
     RemGlkSession,
     location_window_comparisons,
@@ -97,6 +102,11 @@ class GameRunner:
             else store.run_id
         )
         self.presentation_epochs = PresentationEpochTracker(game_identity)
+        self.interface_intake = InterfaceIntakeTracker()
+        self.interface_objective = ApplicationInterfaceObjectiveTracker()
+        self._interface_family: str | None = None
+        self._previous_was_interface = False
+        self._consecutive_interface_operations = 0
         self.engine: DecisionEngine = create_engine(
             config.run.decision_mode,
             roles,
@@ -173,6 +183,38 @@ class GameRunner:
                     if pending_presentation is not None
                     else None
                 )
+                intake = None
+                if (
+                    self.config.interface_player.intake_adapter_mode != "off"
+                    and isinstance(pending_presentation, Mapping)
+                ):
+                    intake = self.interface_intake.observe(
+                        pending_output, pending_presentation,
+                    )
+                    self.store.append_event(
+                        "interface_intake_observed",
+                        {
+                            "mode": self.config.interface_player.intake_adapter_mode,
+                            "authority": (
+                                "shadow_only"
+                                if self.config.interface_player.intake_adapter_mode == "shadow"
+                                else "opt_in_dispatch_candidate"
+                            ),
+                            "source_presentation_sha256": event["data"].get("presentation_sha256"),
+                            "status": intake["status"],
+                            "family": intake["family"],
+                            "required_input_kind": intake["required_input_kind"],
+                            "controls": intake["controls"],
+                            "selected_items": intake["selected_items"],
+                            "deterministic_control_id": intake["deterministic_control_id"],
+                            "decline_reasons": intake["decline_reasons"],
+                            "row_count": len(intake["rows"]),
+                            "retained_binding_evidence": bool(
+                                intake.get("retained_binding_evidence")
+                            ),
+                        },
+                        turn_id=turn_id,
+                    )
                 turn = TurnRecord(
                     turn_id=turn_id,
                     command=pending_command.text if pending_command else None,
@@ -279,8 +321,23 @@ class GameRunner:
                     recent_repeat_rejections=self.repeat_guard.recent_rejections(),
                     presentation_epoch=epoch_observation,
                 )
-                trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
-                final = dict(trace.final_decision)
+                interface_final = None
+                if self.config.interface_player.intake_adapter_mode == "enabled":
+                    interface_final = self._interface_decide(
+                        intake,
+                        context=context,
+                        previous_decision=previous_decision,
+                        turn_id=turn_id,
+                        decision_id=decision_id,
+                    )
+                if interface_final is None:
+                    trace = self.engine.decide(context, turn_id=turn_id, decision_id=decision_id)
+                    final = dict(trace.final_decision)
+                    self._previous_was_interface = False
+                    self._consecutive_interface_operations = 0
+                else:
+                    final = interface_final
+                    self._previous_was_interface = True
                 _validate_decision_evidence(final, {item.turn_id for item in turns})
                 raw_proposed = InterpreterInput(final["input"]["text"], final["input"]["kind"])
                 proposed, recovery = _recover_input_for_ready_state(
@@ -309,6 +366,13 @@ class GameRunner:
                     break
                 if reviewed.actual_input is None:
                     raise RunError("checkpoint returned no interpreter input")
+                if interface_final is not None and reviewed.override_input is not None:
+                    # The application-owned interface objective described the rejected operation.
+                    # Do not carry it into the next screen after a human chose something else.
+                    self.interface_objective.observe("gameplay_lane", None)
+                    self._interface_family = None
+                    self._previous_was_interface = False
+                    self._consecutive_interface_operations = 0
                 actual_input, dispatch_recovery = _recover_input_for_ready_state(
                     reviewed.actual_input,
                     pending_ready_reason,
@@ -414,6 +478,157 @@ class GameRunner:
                     f"WARNING: mechanics report could not be generated: {report_error}\n"
                     f"Regenerate it with: hegel-report {self.store.directory}"
                 )
+
+    def _interface_decide(
+        self,
+        intake: Mapping[str, Any] | None,
+        *,
+        context: Mapping[str, Any],
+        previous_decision: Mapping[str, Any] | None,
+        turn_id: int,
+        decision_id: str,
+    ) -> dict[str, Any] | None:
+        if not isinstance(intake, Mapping) or intake.get("status") not in {"ready", "deterministic"}:
+            self.interface_objective.observe("gameplay_lane", None)
+            self._interface_family = None
+            return None
+        if self._consecutive_interface_operations >= self.config.interface_player.max_consecutive_operations:
+            self.store.append_event(
+                "interface_player_degraded",
+                {
+                    "reason": "maximum_consecutive_interface_operations_reached",
+                    "limit": self.config.interface_player.max_consecutive_operations,
+                    "family": intake.get("family"),
+                },
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            self.interface_objective.observe("gameplay_lane", None)
+            self._interface_family = None
+            return None
+
+        family = str(intake.get("family") or "unknown")
+        family_changed = self._interface_family is not None and family != self._interface_family
+        if family_changed:
+            self.interface_objective.observe("gameplay_lane", None)
+        objective_input = (
+            None if self._previous_was_interface or family_changed else previous_decision
+        )
+        objective = self.interface_objective.observe(
+            "interface_lane",
+            objective_input,
+            default_objective=_default_interface_objective(intake),
+        )
+        assert objective is not None
+        self._interface_family = family
+        controls = intake.get("controls")
+        if not isinstance(controls, list) or not controls:
+            return None
+
+        if intake.get("status") == "deterministic":
+            selected_id = intake.get("deterministic_control_id")
+            response = {
+                "selected_control_id": selected_id,
+                "expected_interface_effect": "Advance the current startup or continuation screen.",
+            }
+            source = "deterministic_continuation"
+        else:
+            model_context = {
+                "gameplay_context": dict(context),
+                "interface_session": objective.as_context(),
+                "current_interface": {
+                    "rows": intake.get("rows", []),
+                    "controls": controls,
+                    "selected_items": intake.get("selected_items", []),
+                    "readiness": "ready",
+                    "required_input_kind": intake.get("required_input_kind"),
+                },
+            }
+            try:
+                response = self.roles.call(
+                    "interface-player",
+                    model_context,
+                    interface_response_schema_v12(controls),
+                    self.config.model.decision,
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+            except (ModelError, SchemaError, OSError, ValueError) as error:
+                self.store.append_event(
+                    "interface_player_degraded",
+                    {
+                        "reason": "specialist_call_failed",
+                        "error_type": type(error).__name__,
+                        "error": str(error),
+                        "family": family,
+                    },
+                    turn_id=turn_id,
+                    decision_id=decision_id,
+                )
+                self.output_function(
+                    f"\nWARNING: interface player degraded on turn {turn_id}: {error}"
+                )
+                self.interface_objective.observe("gameplay_lane", None)
+                self._interface_family = None
+                return None
+            source = "specialist_model"
+
+        selected_id = response.get("selected_control_id")
+        matches = [item for item in controls if item.get("control_id") == selected_id]
+        if len(matches) != 1:
+            self.store.append_event(
+                "interface_player_degraded",
+                {"reason": "selected_control_not_unique", "selected_control_id": selected_id},
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            return None
+        control = matches[0]
+        input_kind = str(control.get("input_kind") or "")
+        if input_kind not in {"line", "key"}:
+            self.store.append_event(
+                "interface_player_degraded",
+                {"reason": "selected_control_missing_input_kind", "control": dict(control)},
+                turn_id=turn_id,
+                decision_id=decision_id,
+            )
+            return None
+        expected = str(response.get("expected_interface_effect") or "").strip()
+        final = {
+            "intent": objective.statement,
+            "evidence": [{
+                "turn_id": turn_id,
+                "fact": "The current interface explicitly supplies the selected control.",
+            }],
+            "expected_consequence": expected,
+            "input": {"kind": input_kind, "text": str(control.get("key") or "")},
+        }
+        self.interface_objective.record({
+            **dict(response),
+            "operation": control.get("operation"),
+        })
+        self._consecutive_interface_operations += 1
+        self.store.append_event(
+            "interface_player_decision",
+            {
+                "source": source,
+                "family": family,
+                "objective": objective.as_context()["current_objective"],
+                "selected_control": dict(control),
+                "response": dict(response),
+                "final_decision": final,
+                "consecutive_interface_operations": self._consecutive_interface_operations,
+            },
+            turn_id=turn_id,
+            decision_id=decision_id,
+        )
+        self.output_function(
+            f"\n=== DECISION · {decision_id} · INTERFACE PLAYER ===\n"
+            f"Intent: {final['intent']}\n"
+            f"Expected consequence: {final['expected_consequence']}\n"
+            f"Input: {input_kind} {final['input']['text']}"
+        )
+        return final
 
     def _record_input_recovery(
         self,
@@ -586,6 +801,8 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         roles.discard("hypothesis-maintenance")
     if config.features.candidate_change_verification:
         roles.add("candidate-change-verifier")
+    if config.interface_player.intake_adapter_mode == "enabled":
+        roles.add("interface-player")
     prompt_versions = {
         role: "v2" if role == "annotation" and not config.features.hypotheses else "v1"
         for role in roles
@@ -693,6 +910,7 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         },
         "retrieval": asdict(config.retrieval),
         "presentation": asdict(config.presentation),
+        "interface_player": asdict(config.interface_player),
         "hegelplayer": {"version": __version__, "git_commit": git_commit, "git_dirty": git_dirty},
         "host": {"platform": os.uname().sysname + " " + os.uname().release, "python_version": _python_version()},
     }
@@ -714,6 +932,17 @@ def _run_id(game: Path) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", game.stem.casefold()).strip("-") or "game"
     now = datetime.now(timezone.utc)
     return f"{slug}-{now.strftime('%Y%m%dT%H%M%S')}{now.microsecond:06d}Z"
+
+
+def _default_interface_objective(intake: Mapping[str, Any]) -> str:
+    family = intake.get("family")
+    if family == "character_continuation":
+        return "Advance the current startup or continuation screen."
+    if family == "styled_arrow_character_menu":
+        return "Choose a safe displayed option that begins or continues the game."
+    if family in {"terminal_numbered_line_choices", "enumerated_word_line_choices"}:
+        return "Choose the displayed option that most safely begins or continues the game."
+    return "Use the displayed interface controls to continue."
 
 
 def _file_sha256(path: Path) -> str:

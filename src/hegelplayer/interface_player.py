@@ -30,6 +30,21 @@ _MOVE_SELECTION_WORDS = re.compile(r"\b(?:next|previous|prev)\b", re.IGNORECASE)
 _SELECT_WORDS = re.compile(r"\b(?:select|read|open|choose)\b", re.IGNORECASE)
 _EXIT_WORDS = re.compile(r"\b(?:quit|resume|return|back|exit|leave)\b", re.IGNORECASE)
 _ANSWER_WORDS = re.compile(r"\b(?:answer|submit|confirm)\b", re.IGNORECASE)
+_NUMBERED_CHOICE = re.compile(r"^\s*(?P<key>[1-9])\)\s*(?P<label>\S.*?)\s*$")
+_WORD_CHOICE_PROMPT = re.compile(
+    r"\btype\s+(?:\[\s*)?(?P<choices>[A-Z][A-Z0-9_-]*"
+    r"(?:\s*,\s*[A-Z][A-Z0-9_-]*)*\s+or\s+[A-Z][A-Z0-9_-]*)",
+    re.IGNORECASE,
+)
+_ARROW_NAVIGATION = re.compile(
+    r"(?:↑.*↓|\bup\b.*\bdown\b).{0,80}\b(?:key|keys|arrow|arrows)\b|"
+    r"\b(?:key|keys|arrow|arrows)\b.{0,80}(?:↑.*↓|\bup\b.*\bdown\b)",
+    re.IGNORECASE,
+)
+_RETURN_SELECTION = re.compile(
+    r"(?:type|press)\s*\[?(?:return|enter)\]?\s+(?:to\s+)?(?:continue|select|choose|confirm)",
+    re.IGNORECASE,
+)
 
 
 def _normalize_key(value: str) -> str:
@@ -299,6 +314,288 @@ def controls_with_deterministic_operations(
         }
         for item in controls
     ]
+
+
+def _requested_input_kind(presentation: Mapping[str, Any]) -> str | None:
+    requests = presentation.get("input_requests")
+    if not isinstance(requests, list):
+        return None
+    kinds = {
+        item.get("type") for item in requests
+        if isinstance(item, Mapping) and item.get("type") in {"line", "char"}
+    }
+    return next(iter(kinds)) if len(kinds) == 1 else None
+
+
+def _numbered_choice_controls(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    buffer_rows = [item for item in rows if item.get("source") == "buffer"]
+    if len(buffer_rows) < 2:
+        return []
+    suffix: list[tuple[Mapping[str, Any], re.Match[str]]] = []
+    for row in reversed(buffer_rows):
+        match = _NUMBERED_CHOICE.match(str(row.get("text") or ""))
+        if match:
+            suffix.append((row, match))
+        elif suffix:
+            break
+    suffix.reverse()
+    if not 2 <= len(suffix) <= 9:
+        return []
+    keys = [int(match.group("key")) for _, match in suffix]
+    if keys != list(range(keys[0], keys[0] + len(keys))):
+        return []
+    return [
+        {
+            "control_id": f"C{index}",
+            "key": match.group("key"),
+            "input_kind": "line",
+            "action_text": f"select {match.group('label')}",
+            "operation": "select",
+            "authority": "explicit_terminal_numbered_choice_block",
+            "source_row_id": row.get("source_row_id"),
+        }
+        for index, (row, match) in enumerate(suffix, start=1)
+    ]
+
+
+def _word_choice_controls(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    buffer_rows = [row for row in rows if row.get("source") == "buffer"]
+    # A permitted-input prompt must be the terminal buffer row. This excludes
+    # incidental prose such as "Type HELP or ABOUT" in an opening description.
+    for row in buffer_rows[-1:]:
+        match = _WORD_CHOICE_PROMPT.search(str(row.get("text") or ""))
+        if match:
+            choices = [
+                item.upper()
+                for item in re.findall(r"[A-Za-z][A-Za-z0-9_-]*", match.group("choices"))
+                if item.casefold() != "or"
+            ]
+        else:
+            choices = []
+        if not 2 <= len(choices) <= 6 or len(set(choices)) != len(choices):
+            continue
+        return [
+            {
+                "control_id": f"C{index}",
+                "key": choice,
+                "input_kind": "line",
+                "action_text": f"submit {choice}",
+                "operation": "select",
+                "authority": "explicit_enumerated_word_choice_prompt",
+                "source_row_id": row.get("source_row_id"),
+            }
+            for index, choice in enumerate(choices, start=1)
+        ]
+    return []
+
+
+def _styled_selection(presentation: Mapping[str, Any]) -> list[dict[str, Any]]:
+    selected: list[dict[str, Any]] = []
+    for window in presentation.get("windows", []):
+        if not isinstance(window, Mapping) or window.get("type") != "grid":
+            continue
+        nonempty_lines = 0
+        styled: list[dict[str, Any]] = []
+        for line in window.get("lines", []):
+            if not isinstance(line, Mapping):
+                continue
+            content = [item for item in line.get("content", []) if isinstance(item, Mapping)]
+            full_text = "".join(str(item.get("text") or "") for item in content).strip()
+            if full_text:
+                nonempty_lines += 1
+            alert_text = " ".join(
+                str(item.get("text") or "").strip()
+                for item in content
+                if item.get("style") == "alert" and str(item.get("text") or "").strip()
+            ).strip()
+            if alert_text:
+                styled.append({
+                    "source_row_id": f"W{window.get('id')}R{int(line.get('line', 0)) + 1}",
+                    "text": alert_text,
+                    "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+                })
+        if nonempty_lines >= 3:
+            selected.extend(styled)
+    return selected if len(selected) == 1 else []
+
+
+def _has_alert_style(presentation: Mapping[str, Any]) -> bool:
+    return any(
+        part.get("style") == "alert" and str(part.get("text") or "").strip()
+        for window in presentation.get("windows", []) if isinstance(window, Mapping)
+        for line in window.get("lines", []) if isinstance(line, Mapping)
+        for part in line.get("content", []) if isinstance(part, Mapping)
+    )
+
+
+def _arrow_controls(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    texts = [(item, str(item.get("text") or "")) for item in rows]
+    navigation = next(((item, text) for item, text in texts if _ARROW_NAVIGATION.search(text)), None)
+    selection = next(((item, text) for item, text in texts if _RETURN_SELECTION.search(text)), None)
+    if navigation is None or selection is None:
+        return []
+    return [
+        {
+            "control_id": "C1", "key": "UP", "input_kind": "key",
+            "action_text": "move the highlight up", "operation": "move_selection",
+            "authority": "explicit_arrow_navigation_instruction",
+            "source_row_id": navigation[0].get("source_row_id"),
+        },
+        {
+            "control_id": "C2", "key": "DOWN", "input_kind": "key",
+            "action_text": "move the highlight down", "operation": "move_selection",
+            "authority": "explicit_arrow_navigation_instruction",
+            "source_row_id": navigation[0].get("source_row_id"),
+        },
+        {
+            "control_id": "C3", "key": "ENTER", "input_kind": "key",
+            "action_text": "select the highlighted item", "operation": "select",
+            "authority": "explicit_return_selection_instruction",
+            "source_row_id": selection[0].get("source_row_id"),
+        },
+    ]
+
+
+def adapt_interface_intake(
+    buffer_output: str,
+    presentation: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Conservatively adapt explicit current display controls without choosing one."""
+    input_kind = _requested_input_kind(presentation)
+    # Delay the unlabeled SPACE fallback until richer current-interface evidence
+    # has been ruled out. Otherwise an arrow menu whose selection is expressed
+    # only through style looks like an empty continuation screen.
+    extracted = extract_interface_controls(
+        buffer_output, presentation, allow_protocol_continuation=False,
+    )
+    base = {
+        "rows": extracted["rows"],
+        "selected_items": extracted["selected_items"],
+        "required_input_kind": input_kind,
+        "controls": [],
+        "deterministic_control_id": None,
+    }
+    if input_kind is None:
+        return {**base, "status": "declined", "family": None,
+                "decline_reasons": ["no_unique_line_or_character_input_request"]}
+    if input_kind == "char" and extracted["readiness"] == "ready":
+        controls = controls_with_deterministic_operations(extracted["controls"])
+        controls = [{**item, "input_kind": "key"} for item in controls]
+        deterministic_id = extracted["deterministic_control_id"]
+        return {
+            **base,
+            "status": "deterministic" if deterministic_id else "ready",
+            "family": (
+                "character_continuation" if deterministic_id
+                else "explicit_character_bindings"
+            ),
+            "controls": controls,
+            "deterministic_control_id": deterministic_id,
+            "decline_reasons": [],
+        }
+    if input_kind == "line":
+        controls = _numbered_choice_controls(extracted["rows"])
+        family = "terminal_numbered_line_choices"
+        if not controls:
+            controls = _word_choice_controls(extracted["rows"])
+            family = "enumerated_word_line_choices"
+        if controls:
+            return {
+                **base, "status": "ready", "family": family,
+                "controls": controls, "decline_reasons": [],
+            }
+        return {
+            **base, "status": "declined", "family": None,
+            "decline_reasons": ["no_conservative_line_choice_pattern"],
+        }
+    selected = _styled_selection(presentation)
+    controls = _arrow_controls(extracted["rows"])
+    if controls and selected:
+        return {
+            **base, "status": "ready", "family": "styled_arrow_character_menu",
+            "controls": controls, "selected_items": selected, "decline_reasons": [],
+        }
+    if (
+        not controls
+        and not selected
+        and not _has_alert_style(presentation)
+        and extracted["readiness"] == "no_bindings"
+    ):
+        continuation = extract_interface_controls(
+            buffer_output, presentation, allow_protocol_continuation=True,
+        )
+        if continuation["deterministic_control_id"]:
+            continuation_controls = controls_with_deterministic_operations(
+                continuation["controls"]
+            )
+            continuation_controls = [
+                {**item, "input_kind": "key"} for item in continuation_controls
+            ]
+            return {
+                **base,
+                "status": "deterministic",
+                "family": "character_continuation",
+                "controls": continuation_controls,
+                "deterministic_control_id": continuation["deterministic_control_id"],
+                "decline_reasons": [],
+            }
+    reasons = []
+    if extracted["readiness"] == "partial_bindings":
+        reasons.append("partial_explicit_bindings")
+    if controls and not selected:
+        reasons.append("arrow_controls_without_unique_styled_selection")
+    elif selected and not controls:
+        reasons.append("styled_row_without_explicit_arrow_and_selection_controls")
+    if not reasons:
+        reasons.append("no_conservative_character_interface_pattern")
+    return {**base, "status": "declined", "family": None, "decline_reasons": reasons}
+
+
+def _presentation_structure(presentation: Mapping[str, Any]) -> tuple[Any, ...]:
+    windows = []
+    for item in presentation.get("windows", []):
+        if not isinstance(item, Mapping):
+            continue
+        windows.append(tuple(item.get(key) for key in (
+            "type", "rock", "left", "top", "width", "height", "gridwidth", "gridheight",
+        )))
+    return (_requested_input_kind(presentation), tuple(windows))
+
+
+class InterfaceIntakeTracker:
+    """Retain explicit arrow bindings across updates of the same structural menu."""
+
+    def __init__(self) -> None:
+        self._arrow_structure: tuple[Any, ...] | None = None
+        self._arrow_controls: list[dict[str, Any]] | None = None
+
+    def observe(self, buffer_output: str, presentation: Mapping[str, Any]) -> dict[str, Any]:
+        result = adapt_interface_intake(buffer_output, presentation)
+        structure = _presentation_structure(presentation)
+        if result["family"] == "styled_arrow_character_menu" and result["status"] == "ready":
+            self._arrow_structure = structure
+            self._arrow_controls = [dict(item) for item in result["controls"]]
+            return result
+        if (
+            result["status"] == "declined"
+            and self._arrow_structure == structure
+            and self._arrow_controls
+        ):
+            selected = _styled_selection(presentation)
+            if selected:
+                return {
+                    **result,
+                    "status": "ready",
+                    "family": "styled_arrow_character_menu",
+                    "controls": [dict(item) for item in self._arrow_controls],
+                    "selected_items": selected,
+                    "decline_reasons": [],
+                    "retained_binding_evidence": True,
+                }
+        if _requested_input_kind(presentation) != "char" or structure != self._arrow_structure:
+            self._arrow_structure = None
+            self._arrow_controls = None
+        return result
 
 
 def interface_response_schema_v12(controls: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

@@ -1,0 +1,1653 @@
+{
+  "decline_reason_counts": {
+    "no_conservative_character_interface_pattern": 1,
+    "no_conservative_line_choice_pattern": 278,
+    "partial_explicit_bindings": 2,
+    "styled_row_without_explicit_arrow_and_selection_controls": 2
+  },
+  "presentation_count": 326,
+  "recognized": [
+    {
+      "controls": [
+        {
+          "action_text": "Continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B16",
+          "source_text": "[Press Space To Continue]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line. Muddy whispers, \"Don't fret none, Rick! You done goo",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/hoosegow-20260902T160816391788Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B16",
+          "source_text": "[Press Space To Continue]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line. Muddy whispers, \"Don't fret none, Rick! You done goo",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/hoosegow-20260902T163731370261Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B16",
+          "source_text": "[Press Space To Continue]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line. Muddy whispers, \"Don't fret none, Rick! You done goo",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/hoosegow-20260902T164218760112Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "0",
+      "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/violet-20260903T172451162493Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "37",
+      "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "runs/violet-20260903T172451162493Z/events.jsonl",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "restore",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "R",
+          "operation": "other",
+          "source_row_id": "B4",
+          "source_text": "[Press 'R' to restore; any other key to begin]"
+        },
+        {
+          "action_text": "begin",
+          "authority": "explicit_any_key_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B4",
+          "source_text": "[Press 'R' to restore; any other key to begin]"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "anchor-startup-and-help-menu/opening",
+      "output_excerpt": "A N C H O R H E A D [Press 'R' to restore; any other key to begin]",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "anchor-startup-and-help-menu/startup_1",
+      "output_excerpt": "November, 1997. You take a deep breath of salty air as the first raindrops begin to spatter the pavement, and the swollen, slate-colored clouds that blanket the sky mutter ominous portents amongst themselves over the little coastal town of Anchorhead. Squinting up into the glowering storm, you wonde",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "savoir-faire-help-menu/enter_help",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W20R6",
+          "text": "About This Game"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R2",
+          "source_text": "N = next subject Instructions for Savoir-Faire P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "savoir-faire-help-menu/navigate",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W20R7",
+          "text": "Basic Instructions on How to Play Savoir-Faire"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B16",
+          "source_text": "[Press Space To Continue]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "hoosegow-help-menu/opening",
+      "output_excerpt": "As the sun sets on the plains, Sheriff Cheney angrily snaps on the cuffs. You are shoved into the coach and land on top of Muddy Charlie and a pile of silver dollars, which until recently had been the property of the Missouri, Kansas & Texas Line. Muddy whispers, \"Don't fret none, Rick! You done goo",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous SPACE = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous SPACE = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "hoosegow-help-menu/enter_help",
+      "output_excerpt": "> What the Sam Hill is this? How do it work? Gettin' stuff done Stuff you do a lot Talking with folk Reading & Writing Dang. I is in a fix. Critters Thanks License",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B1",
+          "text": "What the Sam Hill is this?"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous SPACE = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous SPACE = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "hoosegow-help-menu/navigate",
+      "output_excerpt": "What the Sam Hill is this? > How do it work? Gettin' stuff done Stuff you do a lot Talking with folk Reading & Writing Dang. I is in a fix. Critters Thanks License",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B2",
+          "text": "How do it work?"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "stew-help-menu/enter_help",
+      "output_excerpt": "> Introduction to You've Got A Stew Going! Instructions for Play",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B1",
+          "text": "Introduction to You've Got A Stew Going!"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "stew-help-menu/navigate",
+      "output_excerpt": "Introduction to You've Got A Stew Going! > Instructions for Play",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B2",
+          "text": "Instructions for Play"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "rover-help-menu/opening",
+      "output_excerpt": "\"There ought not to be anything in the whole universe that man can't poke his nose into - that's the way we're built and I assume that there's some reason for that.\" - Robert Heinlein",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "rover-help-menu/startup_1",
+      "output_excerpt": "Rover's Day Out An Interactive Fiction by Jack Welch and Ben Collins-Sussman Release 12 / Serial number 091116 / Inform 7 build 5Z71 (I6/v6.31 lib 6/12N) Type \"help\" for instructions, credits, and license or just blaze on impetuously. Janet: David, are you hooked in? David: Ready to go. Is this the ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "rover-help-menu/enter_help",
+      "output_excerpt": "> What is this? How does this work? Help! I'm stuck! Entomology Acknowledgements License",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B1",
+          "text": "What is this?"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W20R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W20R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "rover-help-menu/navigate",
+      "output_excerpt": "What is this? > How does this work? Help! I'm stuck! Entomology Acknowledgements License",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B2",
+          "text": "How does this work?"
+        }
+      ],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "violet-inline-help/opening",
+      "output_excerpt": "Calm down. All you have to do is write a thousand words and everything will be fine. And you have all day, except it's already noon.",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/presentation-menu-survey/locked-survey.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "lostpig-help-menu/enter_help",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W32R6",
+          "text": "About this game"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "lostpig-help-menu/navigate",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W32R7",
+          "text": "How to play Interactive Fiction"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "begin",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B4",
+          "source_text": "[Please press SPACE to begin.]"
+        }
+      ],
+      "family": "character_continuation",
+      "label": "curses-help-menu/opening",
+      "output_excerpt": "Welcome to CURSES [Please press SPACE to begin.]",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "curses-help-menu/enter_help",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W32R7",
+          "text": "Instructions giving some basic information"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "next subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R2",
+          "source_text": "N = next subject P = previous"
+        },
+        {
+          "action_text": "read subject",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        },
+        {
+          "action_text": "resume game",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "RETURN = read subject Q = resume game"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "curses-help-menu/navigate",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "W32R8",
+          "text": "Commands detailing some common commands"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B13",
+          "source_text": "Please press SPACE to continue."
+        }
+      ],
+      "family": "character_continuation",
+      "label": "when-in-rome-2-help-menu/opening",
+      "output_excerpt": "When in Rome 2: Far from Home A Puzzle Game in Five Brief Episodes by Emily Short Please press SPACE to continue.",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": "B6",
+          "source_text": "Please press SPACE to continue."
+        }
+      ],
+      "family": "character_continuation",
+      "label": "when-in-rome-2-help-menu/startup_1",
+      "output_excerpt": "Weeks go by; the weather turns hot. Communist spies are investigated, Alan Turing commits suicide, Britain ends food rationing. The Yankees win nine games in a row. You, you spend many hours within the grey walls of the Office of Alien Protocol. Your blood is tested for alien pathogens. You take mem",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "when-in-rome-2-help-menu/enter_help",
+      "output_excerpt": "> Introduction to When in Rome 2: Far from Home Instructions for Play Credits Contacting the Author Hints",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B1",
+          "text": "Introduction to When in Rome 2: Far from Home"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "Next",
+          "authority": "explicit_display_binding",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "N",
+          "operation": "move_selection",
+          "source_row_id": "W32R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Quit Menu",
+          "authority": "explicit_display_binding",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "Q",
+          "operation": "exit",
+          "source_row_id": "W32R3",
+          "source_text": "N = Next Q = Quit Menu"
+        },
+        {
+          "action_text": "Previous",
+          "authority": "explicit_display_binding",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "P",
+          "operation": "move_selection",
+          "source_row_id": "W32R4",
+          "source_text": "P = Previous ENTER = Select"
+        },
+        {
+          "action_text": "Select",
+          "authority": "explicit_display_binding",
+          "control_id": "C4",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "W32R4",
+          "source_text": "P = Previous ENTER = Select"
+        }
+      ],
+      "family": "explicit_character_bindings",
+      "label": "when-in-rome-2-help-menu/navigate",
+      "output_excerpt": "Introduction to When in Rome 2: Far from Home > Instructions for Play Credits Contacting the Author Hints",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "source_row_id": "B2",
+          "text": "Instructions for Play"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-expanded-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Ab-so-lute-ly!",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B9"
+        },
+        {
+          "action_text": "select No thanks, Hazel.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B10"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "zozzled-numbered-opening/opening",
+      "output_excerpt": "Zozzled A Spirited Game by Steph Cherrywell Release 1 / Serial number 191014 / Inform 7 build 6M62 (I6/v6.33 lib 6/12N) Hiya, fish! My name is Hazel Greene, and your name is You Lucky Devil, because you're about to do what about a million jealous dames only wish they could - be ME for a night! Befor",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "zozzled-numbered-opening/choose_instructions",
+      "output_excerpt": "[Ab-so-lute-ly!] Sure thing! If this is the first time you've ever played a game like this, you might wanna aim your peepers at, ahem... A Beginner's Guide to Interactive Fiction (located at http://brasslantern.org/beginners/beginnersguide.html) before you play. It could save you a whole lotta frust",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "zozzled-numbered-opening/continue_instructions_1",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "zozzled-numbered-opening/continue_instructions_2",
+      "output_excerpt": "-------------------- Now let's get to it already! Starting now, you're me, Hazel Greene, the swellest sheba ever to grace a gin joint. You're parked in the lounge of the prestigious Grand Poseidon Hotel with a gullet full of giggle water, and you've been making the bedroom eyes across the room at a ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Toss it out and beat feet for the doors.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B11"
+        },
+        {
+          "action_text": "select Hide under the table and gulp it down.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B12"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "zozzled-numbered-opening/continue_instructions_3",
+      "output_excerpt": "-------------------- \"RAID!\" Oh, phooey. The lounge erupts into the kind of chaos you haven't seen since Komodo's last two-for-one stocking sale. Shrieks ring out. Patrons in various degrees of spliffication are fighting each other to get to the exits. The bartender bowls over some sheba in a mink o",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Enlighten me, Crispin! How should I proceed?",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B11"
+        },
+        {
+          "action_text": "select I have no need of your instruction.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B12"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "brain-guzzlers-numbered-opening/opening",
+      "output_excerpt": "Brain Guzzlers from Beyond! Presented in glorious bi-chromatic TEXT-O-RAMA by Steph Cherrywell Release 1 / Serial number 160123 / Inform 7 build 6L38 (I6/v6.33 lib 6/12N) CRISPIN PREDICTS! My friends, it is I, the Extra-Ordinary Crispin, psychic to the Hollywood stars. We are all interested in the f",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "brain-guzzlers-numbered-opening/choose_instructions",
+      "output_excerpt": "[Enlighten me, Crispin! How should I proceed?] Very well. If you are an utter newcomer to this type of game, may I suggest perusing A Beginner's Guide to Interactive Fiction (http://brasslantern.org/beginners/beginnersguide.html) You will make use of the following commands in this game: Directional ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "select Blonde.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "1",
+          "operation": "select",
+          "source_row_id": "B7"
+        },
+        {
+          "action_text": "select Black.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "2",
+          "operation": "select",
+          "source_row_id": "B8"
+        },
+        {
+          "action_text": "select Red.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C3",
+          "input_kind": "line",
+          "key": "3",
+          "operation": "select",
+          "source_row_id": "B9"
+        },
+        {
+          "action_text": "select Brown.",
+          "authority": "explicit_terminal_numbered_choice_block",
+          "control_id": "C4",
+          "input_kind": "line",
+          "key": "4",
+          "operation": "select",
+          "source_row_id": "B10"
+        }
+      ],
+      "family": "terminal_numbered_line_choices",
+      "label": "brain-guzzlers-numbered-opening/continue_instructions",
+      "output_excerpt": "HIP or DRIP? Are you a keen gal, or a dull dame? This ten-question Quiz-O-Matric info-matrix--designed with the latest science in mind--will tell you if you're on track for a fairy-tale ending, or if you need to make some changes to keep your Prince Charming from riding right on by! Question 1: Most",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "submit YES",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "YES",
+          "operation": "select",
+          "source_row_id": "B3"
+        },
+        {
+          "action_text": "submit NO",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "NO",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "enumerated_word_line_choices",
+      "label": "beyond-zork-character-setup/opening",
+      "output_excerpt": "Is this a VT220? [Please type YES or NO.] >",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "submit BEGIN",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C1",
+          "input_kind": "line",
+          "key": "BEGIN",
+          "operation": "select",
+          "source_row_id": "B5"
+        },
+        {
+          "action_text": "submit RESTORE",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C2",
+          "input_kind": "line",
+          "key": "RESTORE",
+          "operation": "select",
+          "source_row_id": "B5"
+        },
+        {
+          "action_text": "submit QUIT",
+          "authority": "explicit_enumerated_word_choice_prompt",
+          "control_id": "C3",
+          "input_kind": "line",
+          "key": "QUIT",
+          "operation": "select",
+          "source_row_id": "B5"
+        }
+      ],
+      "family": "enumerated_word_line_choices",
+      "label": "beyond-zork-character-setup/startup_1",
+      "output_excerpt": "Copyright (C)1987 Infocom, Inc. All rights reserved. Do you want to begin a new game, restore a saved game, or quit? [Type BEGIN, RESTORE or QUIT.] >",
+      "required_input_kind": "line",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "beyond-zork-character-setup/startup_2",
+      "output_excerpt": "\"Our doom is sealed.\" Y'Gael turned away from the window overlooking the Great Sea. \"The Guildmaster nears the end of his final quest,\" she said softly. \"When he succeeds, for succeed he will, our powers shall cease to be.\" The silence was unbroken for a long minute. Then a tiny voice near the door ",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "continue from an otherwise unlabeled character-input screen",
+          "authority": "protocol_continuation_fallback",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "SPACE",
+          "operation": "start_or_continue",
+          "source_row_id": null,
+          "source_text": null
+        }
+      ],
+      "family": "character_continuation",
+      "label": "beyond-zork-character-setup/startup_3",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "deterministic"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "beyond-zork-character-setup/startup_4",
+      "output_excerpt": "Use the ↑ and ↓ keys to highlight your selection. Type [RETURN] to continue. >",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W32R7",
+          "text": "Begin using a preset character"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "beyond-zork-character-setup/down_1",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W32R8",
+          "text": "Select a preset character"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "beyond-zork-character-setup/down_2",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W32R9",
+          "text": "Randomly generate a new character"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "beyond-zork-character-setup/down_3",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W32R10",
+          "text": "Create your own character"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    },
+    {
+      "controls": [
+        {
+          "action_text": "move the highlight up",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C1",
+          "input_kind": "key",
+          "key": "UP",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "move the highlight down",
+          "authority": "explicit_arrow_navigation_instruction",
+          "control_id": "C2",
+          "input_kind": "key",
+          "key": "DOWN",
+          "operation": "move_selection",
+          "source_row_id": "B1"
+        },
+        {
+          "action_text": "select the highlighted item",
+          "authority": "explicit_return_selection_instruction",
+          "control_id": "C3",
+          "input_kind": "key",
+          "key": "ENTER",
+          "operation": "select",
+          "source_row_id": "B3"
+        }
+      ],
+      "family": "styled_arrow_character_menu",
+      "label": "beyond-zork-character-setup/down_4",
+      "output_excerpt": "",
+      "required_input_kind": "char",
+      "selected_items": [
+        {
+          "selection_evidence": "unique_remglk_alert_style_in_menu_block",
+          "source_row_id": "W32R11",
+          "text": "Quit"
+        }
+      ],
+      "source": "fixtures/interface-player/locked-unusual-survey-v1.json",
+      "status": "ready"
+    }
+  ],
+  "recognized_count": 45,
+  "source_count": 45,
+  "status_counts": {
+    "declined": 281,
+    "deterministic": 19,
+    "ready": 26
+  }
+}

@@ -7,7 +7,9 @@ import unittest
 
 from hegelplayer.interface_player import (
     ApplicationInterfaceObjectiveTracker,
+    InterfaceIntakeTracker,
     InterfaceObjectiveTracker,
+    adapt_interface_intake,
     classify_interface_control_operation,
     controls_with_deterministic_operations,
     extract_interface_controls,
@@ -36,6 +38,14 @@ def _presentation(text: str, *, char: bool = True) -> dict:
 
 
 class InterfacePlayerTests(unittest.TestCase):
+    @staticmethod
+    def _unusual_exchange(scenario_name: str, phase: str) -> dict:
+        survey = json.loads(
+            (FIXTURE_ROOT / "locked-unusual-survey-v1.json").read_text(encoding="utf-8")
+        )
+        scenario = next(item for item in survey["scenarios"] if item["name"] == scenario_name)
+        return next(item for item in scenario["exchanges"] if item["phase"] == phase)
+
     def test_extracts_split_explicit_controls_and_normalizes_return(self) -> None:
         result = extract_interface_controls(
             " > About\n   Instructions",
@@ -69,6 +79,19 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertEqual("partial_bindings", partial["readiness"])
         self.assertIsNone(partial["deterministic_control_id"])
         self.assertEqual(["BACKSPACE"], [item["key"] for item in partial["controls"]])
+
+    def test_word_choice_prompt_accepts_lowercase_but_requires_terminal_row(self) -> None:
+        active = adapt_interface_intake(
+            "Is this compatible?\nPlease type yes or no.",
+            _presentation("", char=False),
+        )
+        self.assertEqual("ready", active["status"])
+        self.assertEqual(["YES", "NO"], [item["key"] for item in active["controls"]])
+        incidental = adapt_interface_intake(
+            "Type HELP or ABOUT for details.\nYou are standing in a cellar.",
+            _presentation("", char=False),
+        )
+        self.assertEqual("declined", incidental["status"])
 
     def test_dynamic_schema_and_translation_prevent_invented_keys(self) -> None:
         controls = extract_interface_controls(
@@ -179,6 +202,50 @@ class InterfacePlayerTests(unittest.TestCase):
                 "unlabeled", authority="protocol_continuation_fallback",
             ),
         )
+
+    def test_intake_adapter_recognizes_terminal_numbered_line_choices(self) -> None:
+        exchange = self._unusual_exchange("zozzled-numbered-opening", "opening")
+        result = adapt_interface_intake(exchange["buffer_output"], exchange["presentation"])
+        self.assertEqual("ready", result["status"])
+        self.assertEqual("terminal_numbered_line_choices", result["family"])
+        self.assertEqual(["1", "2"], [item["key"] for item in result["controls"]])
+        self.assertTrue(all(item["input_kind"] == "line" for item in result["controls"]))
+
+    def test_intake_adapter_recognizes_enumerated_words(self) -> None:
+        exchange = self._unusual_exchange("beyond-zork-character-setup", "startup_1")
+        result = adapt_interface_intake(exchange["buffer_output"], exchange["presentation"])
+        self.assertEqual("enumerated_word_line_choices", result["family"])
+        self.assertEqual(
+            ["BEGIN", "RESTORE", "QUIT"],
+            [item["key"] for item in result["controls"]],
+        )
+
+    def test_intake_tracker_retains_arrow_bindings_and_updates_styled_selection(self) -> None:
+        initial = self._unusual_exchange("beyond-zork-character-setup", "startup_4")
+        moved = self._unusual_exchange("beyond-zork-character-setup", "down_1")
+        tracker = InterfaceIntakeTracker()
+        first = tracker.observe(initial["buffer_output"], initial["presentation"])
+        self.assertEqual("styled_arrow_character_menu", first["family"])
+        self.assertEqual("Begin using a preset character", first["selected_items"][0]["text"])
+        second = tracker.observe(moved["buffer_output"], moved["presentation"])
+        self.assertEqual("styled_arrow_character_menu", second["family"])
+        self.assertTrue(second["retained_binding_evidence"])
+        self.assertEqual("Select a preset character", second["selected_items"][0]["text"])
+        self.assertEqual(["UP", "DOWN", "ENTER"], [item["key"] for item in second["controls"]])
+
+    def test_intake_adapter_declines_ordinary_line_input_and_unanchored_style(self) -> None:
+        ordinary = _presentation("Kitchen\nScore: 0", char=False)
+        result = adapt_interface_intake("A plain room.", ordinary)
+        self.assertEqual("declined", result["status"])
+        self.assertEqual(["no_conservative_line_choice_pattern"], result["decline_reasons"])
+        styled = _presentation("Choice A\nChoice B")
+        styled["windows"][0]["lines"] = [{
+            "line": 0,
+            "content": [{"style": "alert", "text": "Choice A"}],
+        }]
+        result = adapt_interface_intake("", styled)
+        self.assertEqual("declined", result["status"])
+        self.assertFalse(result["controls"])
 
     def test_v12_schema_exposes_only_control_and_effect(self) -> None:
         controls = controls_with_deterministic_operations([

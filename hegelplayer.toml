@@ -56,3 +56,7 @@ use_annotations = true
 [presentation]
 player_context_mode = "off"
 current_max_characters = 1000
+
+[interface_player]
+intake_adapter_mode = "off"
+max_consecutive_operations = 12
