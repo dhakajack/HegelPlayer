@@ -4,8 +4,11 @@
   "identical_context_controls": 6,
   "interface_lane_fixtures": 17,
   "locked_corpus_sha256": "33242da96a503a3f57558d052e431ae0a233d5efe02305f0c27b0cbd4a7e55d9",
-  "model_calls_made": false,
+  "model_calls_made": true,
   "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
-  "review_status": "awaiting_prompt_review",
+  "result_initial_sha256": "4315e57c160e5679a32bbaa76343be8eea60045026c8f0ba77217ed82ae03a28",
+  "result_repeat_1_sha256": "1c4240d998de41da85b44828373e23a226a0fff2895e11929caea6f12b96287c",
+  "result_repeat_2_sha256": "56046cc660d62b0d3ac54adbf7bb41dca3ff8a13f81f0e83ec6a6f96299cf5bd",
+  "review_status": "complete_gate_failed",
   "treatment_applied_fixtures": 12
 }

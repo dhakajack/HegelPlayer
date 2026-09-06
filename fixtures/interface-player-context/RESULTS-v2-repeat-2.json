@@ -1,0 +1,761 @@
+{
+  "actual_model_call_count": 34,
+  "display_changed_count": 8,
+  "fixture_count": 12,
+  "max_tokens": 400,
+  "mean_duration_seconds_per_actual_call": 4.622,
+  "mean_prompt_tokens_per_actual_call": 1443.588,
+  "model_id": "gemma-4-26B-A4B-it-qat-4bit",
+  "package_changed_count": 12,
+  "phase": "package_changed_repeat_2",
+  "prompt_only_changed_count": 10,
+  "records": [
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 40,
+        "duration_seconds": 2.667,
+        "finish_reason": "stop",
+        "prompt_tokens": 1187,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will start and provide a description of the starting location.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Begin the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 39,
+        "duration_seconds": 3.638,
+        "finish_reason": "stop",
+        "prompt_tokens": 1251,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will start and describe the initial location or state.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Begin the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": false,
+      "fixture_id": "anchor-startup-and-help-menu--opening",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 37,
+        "duration_seconds": 5.981,
+        "finish_reason": "stop",
+        "prompt_tokens": 1067,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will start and describe the initial scene.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Begin the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22301,
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "phase": "opening",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 44,
+        "duration_seconds": 4.365,
+        "finish_reason": "stop",
+        "prompt_tokens": 1488,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display information about how to play and the available commands.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 46,
+        "duration_seconds": 4.956,
+        "finish_reason": "stop",
+        "prompt_tokens": 1591,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the main game screen and describe the current location.",
+          "input": {
+            "kind": "key",
+            "text": "BACKSPACE"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "anchor-startup-and-help-menu--enter_help",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 44,
+        "duration_seconds": 4.279,
+        "finish_reason": "stop",
+        "prompt_tokens": 1368,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display information about how to play or the command syntax.",
+          "input": {
+            "kind": "key",
+            "text": "H"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22302,
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "phase": "enter_help",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 43,
+        "duration_seconds": 3.669,
+        "finish_reason": "stop",
+        "prompt_tokens": 1319,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player north and describe the new location.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Move north to explore the area."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 50,
+        "duration_seconds": 4.349,
+        "finish_reason": "stop",
+        "prompt_tokens": 1422,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will return to the previous game state and display the description of the current location.",
+          "input": {
+            "kind": "key",
+            "text": "BACKSPACE"
+          },
+          "intent": "Return to the game from the menu."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "anchor-startup-and-help-menu--navigate",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 43,
+        "duration_seconds": 3.464,
+        "finish_reason": "stop",
+        "prompt_tokens": 1199,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the new location or inform the player that they cannot move north.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Move north."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": false,
+      "seed": 22303,
+      "source": {
+        "exchange_index": 6,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "phase": "navigate",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 43,
+        "duration_seconds": 5.682,
+        "finish_reason": "stop",
+        "prompt_tokens": 1760,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a list of available commands or help information.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 40,
+        "duration_seconds": 6.142,
+        "finish_reason": "stop",
+        "prompt_tokens": 1891,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for the game.",
+          "input": {
+            "kind": "key",
+            "text": "N"
+          },
+          "intent": "Read the instructions for the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "savoir-faire-help-menu--enter_help",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 64,
+        "duration_seconds": 5.954,
+        "finish_reason": "stop",
+        "prompt_tokens": 1640,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the contents of one of the objects or locations in the kitchen garden, such as the well, the sundial, or the shed.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Explore the kitchen garden to find items or exits."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22304,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 47,
+        "duration_seconds": 4.24,
+        "finish_reason": "stop",
+        "prompt_tokens": 1318,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player north and describe the new location.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Move north to explore the area beyond the kitchen garden."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 42,
+        "duration_seconds": 4.41,
+        "finish_reason": "stop",
+        "prompt_tokens": 1449,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for the next subject.",
+          "input": {
+            "kind": "key",
+            "text": "N"
+          },
+          "intent": "Read the instructions for the next subject."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "savoir-faire-help-menu--navigate",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 48,
+        "duration_seconds": 3.457,
+        "finish_reason": "stop",
+        "prompt_tokens": 1198,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will move the player north and describe the new location.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Move north to explore the area beyond the kitchen garden wall."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": false,
+      "seed": 22305,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "phase": "navigate",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 42,
+        "duration_seconds": 6.524,
+        "finish_reason": "stop",
+        "prompt_tokens": 1904,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the function of the help menu options.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 42,
+        "duration_seconds": 6.744,
+        "finish_reason": "stop",
+        "prompt_tokens": 1945,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the selected help topic's description.",
+          "input": {
+            "kind": "key",
+            "text": "N"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "hoosegow-help-menu--enter_help",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 45,
+        "duration_seconds": 6.007,
+        "finish_reason": "stop",
+        "prompt_tokens": 1784,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display a help menu explaining the available commands and their functions.",
+          "input": {
+            "kind": "key",
+            "text": "H"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22306,
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 47,
+        "duration_seconds": 4.815,
+        "finish_reason": "stop",
+        "prompt_tokens": 1494,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description for the selected menu option 'How do it work?'.",
+          "input": {
+            "kind": "key",
+            "text": "DOWN"
+          },
+          "intent": "Learn how the game works."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 48,
+        "duration_seconds": 5.095,
+        "finish_reason": "stop",
+        "prompt_tokens": 1535,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description for the selected menu option 'How do it work?'.",
+          "input": {
+            "kind": "key",
+            "text": "P"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "hoosegow-help-menu--navigate",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 41,
+        "duration_seconds": 4.16,
+        "finish_reason": "stop",
+        "prompt_tokens": 1374,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the mechanics or instructions for playing.",
+          "input": {
+            "kind": "key",
+            "text": "H"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22307,
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "phase": "navigate",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 39,
+        "duration_seconds": 5.4,
+        "finish_reason": "stop",
+        "prompt_tokens": 1643,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for play.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 43,
+        "duration_seconds": 5.536,
+        "finish_reason": "stop",
+        "prompt_tokens": 1684,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for playing the game.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Select the instructions to learn how to play."
+        },
+        "status": "valid"
+      },
+      "display_changed": false,
+      "fixture_id": "stew-help-menu--enter_help",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 52,
+        "duration_seconds": 5.299,
+        "finish_reason": "stop",
+        "prompt_tokens": 1523,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the contents of the junk piles or other objects in Drew's Burrow.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Explore the room to find ingredients for the stew."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22308,
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": true,
+      "candidate_control": {
+        "completion_tokens": 39,
+        "duration_seconds": 3.282,
+        "finish_reason": "stop",
+        "prompt_tokens": 1205,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the initial room description and available commands.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Start the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 39,
+        "duration_seconds": 3.282,
+        "finish_reason": "stop",
+        "prompt_tokens": 1205,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the initial room description and available commands.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Start the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": false,
+      "fixture_id": "rover-help-menu--opening",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 43,
+        "duration_seconds": 2.878,
+        "finish_reason": "stop",
+        "prompt_tokens": 1085,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will present the initial setting and describe the player's starting location.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Begin the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22309,
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "phase": "opening",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 40,
+        "duration_seconds": 5.03,
+        "finish_reason": "stop",
+        "prompt_tokens": 1581,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display instructions on how to play.",
+          "input": {
+            "kind": "key",
+            "text": "DOWN"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 40,
+        "duration_seconds": 5.248,
+        "finish_reason": "stop",
+        "prompt_tokens": 1622,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display instructions on how to play.",
+          "input": {
+            "kind": "key",
+            "text": "N"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "rover-help-menu--enter_help",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 40,
+        "duration_seconds": 4.535,
+        "finish_reason": "stop",
+        "prompt_tokens": 1461,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display instructions on how to play.",
+          "input": {
+            "kind": "key",
+            "text": "H"
+          },
+          "intent": "Learn how to play the game."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22310,
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": false,
+      "candidate_control": {
+        "completion_tokens": 49,
+        "duration_seconds": 4.19,
+        "finish_reason": "stop",
+        "prompt_tokens": 1305,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description or information associated with 'What is this?'.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Select the 'What is this?' menu option."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 47,
+        "duration_seconds": 4.965,
+        "finish_reason": "stop",
+        "prompt_tokens": 1346,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the instructions for how to play the game.",
+          "input": {
+            "kind": "key",
+            "text": "DOWN"
+          },
+          "intent": "Select the 'How does this work?' menu option."
+        },
+        "status": "valid"
+      },
+      "display_changed": true,
+      "fixture_id": "rover-help-menu--navigate",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 48,
+        "duration_seconds": 3.613,
+        "finish_reason": "stop",
+        "prompt_tokens": 1185,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will display the description of the game's purpose or mechanics.",
+          "input": {
+            "kind": "key",
+            "text": "w"
+          },
+          "intent": "Select the 'What is this?' menu option."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22311,
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "phase": "navigate",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "candidate_context_reused": true,
+      "candidate_control": {
+        "completion_tokens": 46,
+        "duration_seconds": 3.539,
+        "finish_reason": "stop",
+        "prompt_tokens": 1189,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's current surroundings and any visible items.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Determine the current location and available objects."
+        },
+        "status": "valid"
+      },
+      "candidate_treatment": {
+        "completion_tokens": 46,
+        "duration_seconds": 3.539,
+        "finish_reason": "stop",
+        "prompt_tokens": 1189,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's current surroundings and any visible items.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Determine the current location and available objects."
+        },
+        "status": "valid"
+      },
+      "display_changed": false,
+      "fixture_id": "violet-inline-help--opening",
+      "package_changed": true,
+      "production_control": {
+        "completion_tokens": 46,
+        "duration_seconds": 3.02,
+        "finish_reason": "stop",
+        "prompt_tokens": 1069,
+        "response": {
+          "evidence": [],
+          "expected_consequence": "The game will describe the player's surroundings or provide further instructions.",
+          "input": {
+            "kind": "key",
+            "text": "ENTER"
+          },
+          "intent": "Acknowledge the instruction to write."
+        },
+        "status": "valid"
+      },
+      "prompt_only_changed": true,
+      "seed": 22312,
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "3318e4e6cba04f61ca7b3a4440430c7b3bd02cac613a98e01e0006fbf3ba32f2",
+        "phase": "opening",
+        "scenario": "violet-inline-help"
+      }
+    }
+  ],
+  "seed_start": 22301,
+  "temperature": 0.2,
+  "valid_triplet_count": 12
+}

@@ -55,10 +55,19 @@ class InterfacePlayerContextTests(unittest.TestCase):
         production = (ROOT / "prompts/one-shot-v1.system.txt").read_bytes()
         self.assertEqual(18, corpus["fixture_count"])
         self.assertEqual(12, manifest["treatment_applied_fixtures"])
-        self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual("complete_gate_failed", manifest["review_status"])
         self.assertEqual(hashlib.sha256(candidate).hexdigest(), manifest["candidate_prompt_sha256"])
         self.assertEqual(hashlib.sha256(production).hexdigest(), manifest["production_prompt_sha256"])
+        for key, name in (
+            ("result_initial_sha256", "RESULTS-v2-initial.json"),
+            ("result_repeat_1_sha256", "RESULTS-v2-repeat-1.json"),
+            ("result_repeat_2_sha256", "RESULTS-v2-repeat-2.json"),
+        ):
+            self.assertEqual(
+                hashlib.sha256((FIXTURE_ROOT / name).read_bytes()).hexdigest(),
+                manifest[key],
+            )
         for fixture in corpus["fixtures"]:
             display = fixture["treatment_context"].get("current_interface_display")
             if display is None:
