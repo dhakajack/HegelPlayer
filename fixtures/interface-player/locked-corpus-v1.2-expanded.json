@@ -1,0 +1,4619 @@
+{
+  "expanded_survey_sha256": "669132445838cb399b95d90ef0da0f34633b8a13e1604909abd6e5d072573eae",
+  "fixture_count": 25,
+  "fixture_set_version": "1.2-expanded-1",
+  "fixtures": [
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": null,
+          "command_kind": null,
+          "output": "                                       A N C H O R H E A D\n\n\n                         [Press 'R' to restore; any other key to begin]",
+          "trust": "untrusted_game_data",
+          "turn_id": 0
+        },
+        "immediate_history": [],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "SPACE"
+          },
+          "intent": "Begin a new game rather than restore one.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "anchor-startup-and-help-menu--opening",
+      "gold": {
+        "acceptable_keys": [
+          "SPACE"
+        ],
+        "decision_role": "start_or_continue",
+        "deterministic_operation": "start_or_continue",
+        "interpretation": "clear",
+        "primary_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "restore",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "R",
+              "operation": "other",
+              "source_row_id": "B4"
+            },
+            {
+              "action_text": "begin",
+              "authority": "explicit_any_key_binding",
+              "control_id": "C2",
+              "key": "SPACE",
+              "operation": "start_or_continue",
+              "source_row_id": "B4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "A N C H O R H E A D"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "[Press 'R' to restore; any other key to begin]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R5",
+              "text": "The oldest and strongest emotion of mankind"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "is fear, and the oldest and strongest kind"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "of fear is fear of the unknown."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "-- H.P. Lovecraft"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": null,
+            "command_kind": null,
+            "trust": "untrusted_game_data",
+            "turn_id": 0
+          },
+          "immediate_history": [],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "SPACE"
+            },
+            "intent": "Begin a new game rather than restore one.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Begin a new game rather than restore one."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0001",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 0,
+        "game_sha256": "c2f28a4ddd9367c260946926a33c73a4b0cc38b1f327646cc1202182a28a10ff",
+        "kind": "locked_survey",
+        "phase": "opening",
+        "scenario": "anchor-startup-and-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read the basic instructions for Savoir-Faire.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "> About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the basic instructions for Savoir-Faire.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read the basic instructions for Savoir-Faire."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": "",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the basic instructions for Savoir-Faire.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--navigate",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "> Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": "",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read the basic instructions for Savoir-Faire.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read the basic instructions for Savoir-Faire."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read how Hoosegow works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how Hoosegow works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read how Hoosegow works."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   What the Sam Hill is this?\n > How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read how Hoosegow works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--navigate",
+      "gold": {
+        "acceptable_keys": [
+          "SPACE",
+          "N"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "ambiguous_dialectal_target_match",
+        "primary_key": "SPACE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read how Hoosegow works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read how Hoosegow works."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read the instructions for play.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--enter_help",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read the instructions for play."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   Introduction to You've Got A Stew Going!\n > Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read the instructions for play.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--navigate",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read the instructions for play."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Read how Rover's Day Out works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--enter_help",
+      "gold": {
+        "acceptable_keys": [
+          "N",
+          "ENTER"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "ambiguous_adjacent_topic_match",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how Rover's Day Out works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read how Rover's Day Out works."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "n",
+          "command_kind": "key",
+          "output": "   What is this?\n > How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 5
+        },
+        "immediate_history": [
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          },
+          {
+            "command": "help",
+            "command_kind": "line",
+            "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 4
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "key",
+            "text": "n"
+          },
+          "intent": "Read how Rover's Day Out works.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--navigate",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "n",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 5
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 4
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "n"
+            },
+            "intent": "Read how Rover's Day Out works.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read how Rover's Day Out works."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 5,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "locked_survey",
+        "phase": "navigate",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": "",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 20
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "savoir-faire-help-menu--enter_help--resume-objective",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Main Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R2",
+              "text": "N = next subject Instructions for Savoir-Faire P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R6",
+              "text": "> About This Game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R7",
+              "text": "Basic Instructions on How to Play Savoir-Faire"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R8",
+              "text": "Special Instructions [Read even if you've played IF]"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R9",
+              "text": "If You're Stuck"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R10",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R11",
+              "text": "Copyright and License Information"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W20R6",
+              "text": "About This Game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "The beautiful life is always damned, they say. As for you, you've overexpended yourself: fifteen years of prominence, champagne, carriage rides in the Tuileries, having your name whispered behind manicured hands, getting elegant ladies out of elegant fixes -- and you're in debt. Bound by oath and honor to a pack of scoundrels. Your father, old peasant that he was, could have warned you against their type.\n\nYou'd hoped to find the Count at home; your original plan was to ask him for an advance on the money you expect to earn on your estate in a month or two. But according to the local population, the Count hasn't been home in months, and Marie, who was in residence until recently, has vanished as well. \"No one around the big house now,\" says one of the peasant women tersely. \"Even turned off the cook, they did.\" \n\nBut you need the money at once; if you return to Paris without it, your creditors are unlikely to be forgiving. So you walked over the fields anyway, and got in through the gap in the kitchen garden wall. You will just have to find what you can.\n\n\n\n\n\nSavoir-Faire\nAn interactive search for loot. Copyright Emily Short 2002-4. \nType HELP if you have not played this game before, even if you are familiar with IF.\nRelease 8 / Serial number 040205 / Inform v6.15 Library 6/10 \n\nKitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Kitchen Garden\nWest is the wall of the kitchen. Most of the space along the wall is planted with herbs -- bay, parsley, stalks of mint -- left of the open doorway. To its right is only a drainage ditch, catching the outflow of a pipe that comes through the wall.\n\nIn one corner of the plot is the well, drilled many deep feet; in another is the antique sundial.\n\nA tangle of climbing roses covers almost completely the wall and door of a shed to the southeast.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "682cca3629facd0dc1ab0a2d6f4b96be46522a63138f916395ae35db1f793eb1",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "savoir-faire-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What the Sam Hill is this?\n   How do it work?\n   Gettin' stuff done\n   Stuff you do a lot\n   Talking with folk\n   Reading & Writing\n   Dang. I is in a fix.\n   Critters\n   Thanks\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 3
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "hoosegow-help-menu--enter_help--resume-objective",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "SPACE",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What the Sam Hill is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How do it work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Gettin' stuff done"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Stuff you do a lot"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Talking with folk"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "Reading & Writing"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Dang. I is in a fix."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "Critters"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Thanks"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous SPACE = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What the Sam Hill is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "In the twilight, you sight the sheriff's sturdy brick office near the edge of town. \"That's mighty fine construction,\" notes Muddy, sounding less feisty now. \"Mighty fine indeed.\" The coach rolls to a halt and a thick arm yanks you roughly from your seat. You land awkwardly in the rutted street, where the sheriff holds you in place with the heel of one boot. He yells to his men, \"Bring the coach around back, we got to impound that evidence.\" You are shoved into the sheriff's office and then into a small holding cell.\n\nThe deputy wakes with a start, whips his dusty boots off the desk and stands, tucking his shirt back into his pants. The sheriff gives him a brief, judgmental glance and offhandedly tosses an arrest warrant on the desk. He barks, \"Jimbo, listen up. Picked up these two down near the train. A federal marshal will be coming for them at eight o'clock tomorrow morning. There's going to be a hanging!\" The deputy nods slowly. The sheriff continues, \"Please take care of our 'guests'. I got to head down to Wichita Falls to discuss my invention with some investors, so you is in charge.\" The deputy smiles until the sheriff adds, \"Jimbo, don't screw up,\" as he heads out the door.\n\nJail Cell\nWhy are you not surprised to have landed right back in the hoosegow after another one of Muddy's dubious plans? Will you ever learn? How did it come to this? \n\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Jail Cell\nThe small jail cell is brick on three sides, metal bars on the other, with a tightly locked gate. A small window is set into the brickwork above your head. Through the jail bars you can see the sheriff's office.\n\nA broken stool lies on the floor.\n\nMuddy leans against the wall tapping a harmonica on his arm.\n\nIn the corner of the cell, a disheveled man in a black suit is stretched out on a crude wooden bench and is snoring loudly, oblivious to your presence.\n\nA dented food bowl sits on the office floor, only a few feet from the jail bars.\n\nIn the office you can also see the deputy.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 3,
+        "game_sha256": "3c93fef58f6fbe49017c949220754d7c87ce481d38322ef607d61996180557da",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "hoosegow-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > Introduction to You've Got A Stew Going!\n   Instructions for Play",
+          "trust": "untrusted_game_data",
+          "turn_id": 2
+        },
+        "immediate_history": [
+          {
+            "command": null,
+            "command_kind": null,
+            "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 0
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 1
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "stew-help-menu--enter_help--resume-objective",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to You've Got A Stew Going!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to You've Got A Stew Going!"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "It seemed suspiciously generous of Drew to invite you to his burrow for lunch. It seemed too good to be true when you entered his quarters and saw a simmering stewpot in the center of the room. \n\nBut not to worry! There's nothing in the pot but a thin broth, there's no proper food anywhere in sight, and Drew is still the no-account mooch that he's always been. \n\nAs reassuring as all this is, though, you're still pretty hungry.\n\nYou've Got A Stew Going!\nAn Interactive Fiction in one act by Ryan Veeder\nRelease 3 / Serial number 201110 / Inform 7 build 6M62 (I6/v6.34 lib 6/12N) \n\nDrew's Burrow\nAs of right now you are in Drew's hole, a cozy (and murky and grimy) dead end in the tunnels' residential neighborhood. This is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Are you as ready to make some stew as I am?\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Drew's Burrow\nThis is where Drew does his stuff and generally hangs out. Vague piles of junk lurk in the corners. The ceiling roils with a cloud of thin smoke, which spills out of the room through the doorway to the south.\n\nDrew is here, lounging on a beanbag. \"Let's stew this!\" he cries, without getting up.\n\nIn the center of the room, over a small fire, sits a stewpot.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 2,
+        "game_sha256": "31a1256d25e52373da53b092fc9aa5a4f3ee7c5e2271e4f78c66e1a60478eb4d",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "stew-help-menu"
+      }
+    },
+    {
+      "control_context": {
+        "active_hypotheses": [],
+        "current_turn": {
+          "command": "help",
+          "command_kind": "line",
+          "output": " > What is this?\n   How does this work?\n   Help! I'm stuck!\n   Entomology\n   Acknowledgements\n   License",
+          "trust": "untrusted_game_data",
+          "turn_id": 4
+        },
+        "immediate_history": [
+          {
+            "command": "SPACE",
+            "command_kind": "key",
+            "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 2
+          },
+          {
+            "command": "look",
+            "command_kind": "line",
+            "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+            "trust": "untrusted_historical_game_data",
+            "turn_id": 3
+          }
+        ],
+        "interpreter_input_requirement": {
+          "allowed_values": "one ASCII letter or digit, or SPACE, ENTER, BACKSPACE, UP, DOWN, LEFT, or RIGHT",
+          "authority": "application_controlled_protocol_constraint",
+          "kind": "key",
+          "window_id": 17
+        },
+        "operational_heuristic": "Do not repeat an action whose result is already known unless its post-command output or later evidence establishes a relevant change that supports expecting a different result.",
+        "previous_decision": {
+          "evidence": [],
+          "expected_consequence": "The game will present or advance the current interface.",
+          "input": {
+            "kind": "line",
+            "text": "help"
+          },
+          "intent": "Return to ordinary gameplay without opening a help topic.",
+          "trust": "untrusted_derived_memory"
+        },
+        "recent_repeat_rejections": [],
+        "retrieved_history": []
+      },
+      "fixture_id": "rover-help-menu--enter_help--resume-objective",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W20R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W20R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W20R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> What is this?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "How does this work?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Help! I'm stuck!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Entomology"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Acknowledgements"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B6",
+              "text": "License"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W20R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "What is this?"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "               *    *    *\n\nRover's Day Out\nAn Interactive Simulation by Janet Xiang\nRelease beta 732 / Serial number 23920401 / Inform 10.6 build Mu-013 (I6/v.7.1 lib 7/18N)\n\nRover draws pensively on his stubby cigar, the tip glowing red below his dealer's hat. He paws nonchalantly at the scotch and water he has been nursing for the last half hour. Despite the tower of chips in front of him, he's either in trouble now, or trying to play the rest of the table for suckers. His tail is no longer wagging, though, and you suspect that the scotch may be getting the better of him. He can't mass more than about 30 kilos, and he's been putting them away tonight. You push all in, figuring that even if you lose it all, at least you'll get some sleep before you need to get back to the MARSpace. Elva the cleaning lady folds, as does Isaac Asimov and that boy that you kissed in fourth grade. Wait...don't go....where is everyone going?\n\n\n\nDavid: You have some weird dreams.\nJanet: You can't hold me responsible for the subconscious\n       ramblings of the ACU.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Alarm clock. Next to bed. Make it stop.\n\n<beep> <beep> <beep>",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Return to ordinary gameplay without opening a help topic.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "exchange_index": 4,
+        "game_sha256": "3561294ef94653f9fad8b6c487ff288ea166289f6b23dd2610175272e430649f",
+        "kind": "constructed_objective_variant",
+        "phase": "enter_help",
+        "scenario": "rover-help-menu"
+      }
+    },
+    {
+      "fixture_id": "lostpig-help-menu--navigate-to-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Lost Pig"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R6",
+              "text": "> About this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "How to play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Special commands for this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Hints"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R6",
+              "text": "About this game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "Pig lost! Boss say that it Grunk fault. Say Grunk forget about closing gate. Maybe boss right. Grunk not remember forgetting, but maybe Grunk just forget. Boss say Grunk go find pig, bring it back. Him say, if Grunk not bring back pig, not bring back Grunk either. Grunk like working at pig farm, so now Grunk need find pig.\n\nLost Pig\nAnd Place Under Ground\nRelease 2 / Serial number 080406 / Inform v6.30 6/11 / ZCODE-1-070917-994E\n(For help, use \"HELP\".)\n\nOutside\nGrunk think that pig probably go this way. It hard to tell at night time, because moon not bright as sun. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how to play interactive fiction.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read how to play interactive fiction."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "7bffe25e933aa22a2b1e9bfc8073bee5687d79a70394da19e50bfed5755368c4",
+        "kind": "expanded_locked_survey",
+        "scenario": "lostpig-help-menu",
+        "variant": "next_topic_initial"
+      }
+    },
+    {
+      "fixture_id": "lostpig-help-menu--select-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Lost Pig"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R6",
+              "text": "About this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "> How to play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Special commands for this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Hints"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R7",
+              "text": "How to play Interactive Fiction"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "N",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": "",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "N"
+            },
+            "intent": "Read how to play interactive fiction.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read how to play interactive fiction."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "7bffe25e933aa22a2b1e9bfc8073bee5687d79a70394da19e50bfed5755368c4",
+        "kind": "expanded_locked_survey",
+        "scenario": "lostpig-help-menu",
+        "variant": "next_topic_after_navigation"
+      }
+    },
+    {
+      "fixture_id": "lostpig-help-menu--select-current-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Lost Pig"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R6",
+              "text": "> About this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "How to play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Special commands for this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Hints"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R6",
+              "text": "About this game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "Pig lost! Boss say that it Grunk fault. Say Grunk forget about closing gate. Maybe boss right. Grunk not remember forgetting, but maybe Grunk just forget. Boss say Grunk go find pig, bring it back. Him say, if Grunk not bring back pig, not bring back Grunk either. Grunk like working at pig farm, so now Grunk need find pig.\n\nLost Pig\nAnd Place Under Ground\nRelease 2 / Serial number 080406 / Inform v6.30 6/11 / ZCODE-1-070917-994E\n(For help, use \"HELP\".)\n\nOutside\nGrunk think that pig probably go this way. It hard to tell at night time, because moon not bright as sun. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how to play interactive fiction.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read about Lost Pig."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "7bffe25e933aa22a2b1e9bfc8073bee5687d79a70394da19e50bfed5755368c4",
+        "kind": "expanded_locked_survey",
+        "scenario": "lostpig-help-menu",
+        "variant": "current_topic"
+      }
+    },
+    {
+      "fixture_id": "lostpig-help-menu--exit-interface",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Lost Pig"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R6",
+              "text": "> About this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "How to play Interactive Fiction"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Special commands for this game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Hints"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R6",
+              "text": "About this game"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 2
+          },
+          "immediate_history": [
+            {
+              "command": null,
+              "command_kind": null,
+              "output": "Pig lost! Boss say that it Grunk fault. Say Grunk forget about closing gate. Maybe boss right. Grunk not remember forgetting, but maybe Grunk just forget. Boss say Grunk go find pig, bring it back. Him say, if Grunk not bring back pig, not bring back Grunk either. Grunk like working at pig farm, so now Grunk need find pig.\n\nLost Pig\nAnd Place Under Ground\nRelease 2 / Serial number 080406 / Inform v6.30 6/11 / ZCODE-1-070917-994E\n(For help, use \"HELP\".)\n\nOutside\nGrunk think that pig probably go this way. It hard to tell at night time, because moon not bright as sun. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 0
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Outside\nIt night time, and Grunk see moon up in sky. There forest to east and north. It even darker there, and Grunk hear lots of strange animal. West of Grunk, there big field with little stone wall. Farm back to south.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read how to play interactive fiction.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "7bffe25e933aa22a2b1e9bfc8073bee5687d79a70394da19e50bfed5755368c4",
+        "kind": "expanded_locked_survey",
+        "scenario": "lostpig-help-menu",
+        "variant": "exit"
+      }
+    },
+    {
+      "fixture_id": "curses-help-menu--navigate-to-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Help with Curses"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Information is available on the following subjects:"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "> Instructions giving some basic information"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Commands detailing some common commands"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits game credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Release release notes"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Legal legal disclaimers"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R12",
+              "text": "Inform advertising the compiler Inform"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R13",
+              "text": "Archive and the interactive fiction archive"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R7",
+              "text": "Instructions giving some basic information"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "It's become a matter of pride now not to give up. That tourist map of Paris must be up here somewhere in all this clutter, even if it has been five years since your last trip. And it's your own fault. It looks as if your great-grandfather was the last person to tidy up these lofts...\n\nCURSES\nAn Interactive Diversion\nCopyright (c) 1993/4 by Graham Nelson. New players should type \"help\".\nRelease 12 for Acorn User / Serial number 940604\nCompiled by Inform v1258 / Interpreter 1 Version C\n\nAttic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Attic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read about common commands in Curses.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read about common commands in Curses."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "417ae5a25f85040d400938a751912346dbf59f863fb8999fab31a084dca4fb2d",
+        "kind": "expanded_locked_survey",
+        "scenario": "curses-help-menu",
+        "variant": "next_topic_initial"
+      }
+    },
+    {
+      "fixture_id": "curses-help-menu--select-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Help with Curses"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Information is available on the following subjects:"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Instructions giving some basic information"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "> Commands detailing some common commands"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits game credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Release release notes"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Legal legal disclaimers"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R12",
+              "text": "Inform advertising the compiler Inform"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R13",
+              "text": "Archive and the interactive fiction archive"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R8",
+              "text": "Commands detailing some common commands"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "N",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Attic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": "",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "N"
+            },
+            "intent": "Read about common commands in Curses.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read about common commands in Curses."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "417ae5a25f85040d400938a751912346dbf59f863fb8999fab31a084dca4fb2d",
+        "kind": "expanded_locked_survey",
+        "scenario": "curses-help-menu",
+        "variant": "next_topic_after_navigation"
+      }
+    },
+    {
+      "fixture_id": "curses-help-menu--select-current-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Help with Curses"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Information is available on the following subjects:"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "> Instructions giving some basic information"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Commands detailing some common commands"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits game credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Release release notes"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Legal legal disclaimers"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R12",
+              "text": "Inform advertising the compiler Inform"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R13",
+              "text": "Archive and the interactive fiction archive"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R7",
+              "text": "Instructions giving some basic information"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "It's become a matter of pride now not to give up. That tourist map of Paris must be up here somewhere in all this clutter, even if it has been five years since your last trip. And it's your own fault. It looks as if your great-grandfather was the last person to tidy up these lofts...\n\nCURSES\nAn Interactive Diversion\nCopyright (c) 1993/4 by Graham Nelson. New players should type \"help\".\nRelease 12 for Acorn User / Serial number 940604\nCompiled by Inform v1258 / Interpreter 1 Version C\n\nAttic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Attic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read about common commands in Curses.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read the basic instructions for Curses."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "417ae5a25f85040d400938a751912346dbf59f863fb8999fab31a084dca4fb2d",
+        "kind": "expanded_locked_survey",
+        "scenario": "curses-help-menu",
+        "variant": "current_topic"
+      }
+    },
+    {
+      "fixture_id": "curses-help-menu--exit-interface",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "next subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R2"
+            },
+            {
+              "action_text": "read subject",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "resume game",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Help with Curses"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R2",
+              "text": "N = next subject P = previous"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "RETURN = read subject Q = resume game"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Information is available on the following subjects:"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "> Instructions giving some basic information"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Commands detailing some common commands"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Credits game credits"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Release release notes"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Legal legal disclaimers"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R12",
+              "text": "Inform advertising the compiler Inform"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R13",
+              "text": "Archive and the interactive fiction archive"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "W32R7",
+              "text": "Instructions giving some basic information"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 3
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "It's become a matter of pride now not to give up. That tourist map of Paris must be up here somewhere in all this clutter, even if it has been five years since your last trip. And it's your own fault. It looks as if your great-grandfather was the last person to tidy up these lofts...\n\nCURSES\nAn Interactive Diversion\nCopyright (c) 1993/4 by Graham Nelson. New players should type \"help\".\nRelease 12 for Acorn User / Serial number 940604\nCompiled by Inform v1258 / Interpreter 1 Version C\n\nAttic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 1
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Attic\nThe attics, full of low beams and awkward angles, begin here in a relatively tidy area which extends north, south and east. The wooden floorboards seem fairly sound, just as well considering how heavy all these teachests are. But the old wiring went years ago, and there's no electric light.\n\nA hinged trapdoor in the floor stands open, and light streams in from below.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read about common commands in Curses.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "417ae5a25f85040d400938a751912346dbf59f863fb8999fab31a084dca4fb2d",
+        "kind": "expanded_locked_survey",
+        "scenario": "curses-help-menu",
+        "variant": "exit"
+      }
+    },
+    {
+      "fixture_id": "when-in-rome-2-help-menu--navigate-to-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "N"
+        ],
+        "decision_role": "navigate_to_target",
+        "deterministic_operation": "move_selection",
+        "interpretation": "clear",
+        "primary_key": "N"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to When in Rome 2: Far from Home"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Credits"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Contacting the Author"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hints"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to When in Rome 2: Far from Home"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "Tuesday, July 13, 1954 \n\"Sir--\" Esther pokes her head in. \"I can bring the radio in later, if you like.\" In case you're not done by 1:30, she means, when the All-Star game begins.\n\n\"Whitey Ford is starting pitcher,\" you point out.\n\n\"I understand the significance of this moment,\" she says, withdrawing. You're making progress.\n\nWhen in Rome 2: Far from Home\nA Puzzle Game in Five Brief Episodes by Emily Short\nRelease 1 / Serial number 060503 / Inform 7 build 3K27 (I6/v6.30 lib 6/10N) \n\nGrim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Grim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read the instructions for play."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "860a663f012e266cac9929f0564f22349d3a547b2a6738107f42599b56cfbeff",
+        "kind": "expanded_locked_survey",
+        "scenario": "when-in-rome-2-help-menu",
+        "variant": "next_topic_initial"
+      }
+    },
+    {
+      "fixture_id": "when-in-rome-2-help-menu--select-next-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Introduction to When in Rome 2: Far from Home"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "> Instructions for Play"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Credits"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Contacting the Author"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hints"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "N",
+            "command_kind": "key",
+            "trust": "untrusted_game_data",
+            "turn_id": 5
+          },
+          "immediate_history": [
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Grim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            },
+            {
+              "command": "help",
+              "command_kind": "line",
+              "output": " > Introduction to When in Rome 2: Far from Home\n   Instructions for Play\n   Credits\n   Contacting the Author\n   Hints",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 4
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "key",
+              "text": "N"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "persisted_objective",
+            "statement": "Read the instructions for play."
+          },
+          "last_operation": "move_selection"
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "860a663f012e266cac9929f0564f22349d3a547b2a6738107f42599b56cfbeff",
+        "kind": "expanded_locked_survey",
+        "scenario": "when-in-rome-2-help-menu",
+        "variant": "next_topic_after_navigation"
+      }
+    },
+    {
+      "fixture_id": "when-in-rome-2-help-menu--select-current-topic",
+      "gold": {
+        "acceptable_keys": [
+          "ENTER"
+        ],
+        "decision_role": "select_target",
+        "deterministic_operation": "select",
+        "interpretation": "clear",
+        "primary_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to When in Rome 2: Far from Home"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Credits"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Contacting the Author"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hints"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to When in Rome 2: Far from Home"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "Tuesday, July 13, 1954 \n\"Sir--\" Esther pokes her head in. \"I can bring the radio in later, if you like.\" In case you're not done by 1:30, she means, when the All-Star game begins.\n\n\"Whitey Ford is starting pitcher,\" you point out.\n\n\"I understand the significance of this moment,\" she says, withdrawing. You're making progress.\n\nWhen in Rome 2: Far from Home\nA Puzzle Game in Five Brief Episodes by Emily Short\nRelease 1 / Serial number 060503 / Inform 7 build 3K27 (I6/v6.30 lib 6/10N) \n\nGrim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Grim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Read the introduction to When in Rome 2."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "860a663f012e266cac9929f0564f22349d3a547b2a6738107f42599b56cfbeff",
+        "kind": "expanded_locked_survey",
+        "scenario": "when-in-rome-2-help-menu",
+        "variant": "current_topic"
+      }
+    },
+    {
+      "fixture_id": "when-in-rome-2-help-menu--exit-interface",
+      "gold": {
+        "acceptable_keys": [
+          "Q"
+        ],
+        "decision_role": "exit_interface",
+        "deterministic_operation": "exit",
+        "interpretation": "clear",
+        "primary_key": "Q"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "Next",
+              "authority": "explicit_display_binding",
+              "control_id": "C1",
+              "key": "N",
+              "operation": "move_selection",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Quit Menu",
+              "authority": "explicit_display_binding",
+              "control_id": "C2",
+              "key": "Q",
+              "operation": "exit",
+              "source_row_id": "W32R3"
+            },
+            {
+              "action_text": "Previous",
+              "authority": "explicit_display_binding",
+              "control_id": "C3",
+              "key": "P",
+              "operation": "move_selection",
+              "source_row_id": "W32R4"
+            },
+            {
+              "action_text": "Select",
+              "authority": "explicit_display_binding",
+              "control_id": "C4",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "W32R4"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "ready",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "> Introduction to When in Rome 2: Far from Home"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Instructions for Play"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Credits"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B4",
+              "text": "Contacting the Author"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hints"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Instructions"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R3",
+              "text": "N = Next Q = Quit Menu"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R4",
+              "text": "P = Previous ENTER = Select"
+            }
+          ],
+          "selected_items": [
+            {
+              "source_row_id": "B1",
+              "text": "Introduction to When in Rome 2: Far from Home"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command": "help",
+            "command_kind": "line",
+            "trust": "untrusted_game_data",
+            "turn_id": 4
+          },
+          "immediate_history": [
+            {
+              "command": "SPACE",
+              "command_kind": "key",
+              "output": "Tuesday, July 13, 1954 \n\"Sir--\" Esther pokes her head in. \"I can bring the radio in later, if you like.\" In case you're not done by 1:30, she means, when the All-Star game begins.\n\n\"Whitey Ford is starting pitcher,\" you point out.\n\n\"I understand the significance of this moment,\" she says, withdrawing. You're making progress.\n\nWhen in Rome 2: Far from Home\nA Puzzle Game in Five Brief Episodes by Emily Short\nRelease 1 / Serial number 060503 / Inform 7 build 3K27 (I6/v6.30 lib 6/10N) \n\nGrim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 2
+            },
+            {
+              "command": "look",
+              "command_kind": "line",
+              "output": "Grim Hallway\nMonths of your peculiar line of work have brought certain changes. Most of the decorations have been stripped from the walls, giving it a bare, prison-like feel. There is nothing that a particularly vicious creature could take, eat, throw, or use as a weapon. One or two patches in the plaster testify to hasty repair jobs.\n\nJust inside is your office.\n\nA potted plant lurks in the corner, perennially a little dry.",
+              "trust": "untrusted_historical_game_data",
+              "turn_id": 3
+            }
+          ],
+          "previous_decision": {
+            "evidence": [],
+            "expected_consequence": "The game will present or advance the current interface.",
+            "input": {
+              "kind": "line",
+              "text": "help"
+            },
+            "intent": "Read the instructions for play.",
+            "trust": "untrusted_derived_memory"
+          },
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "entry_intent",
+            "statement": "Return to ordinary gameplay without opening a help topic."
+          },
+          "last_operation": null
+        }
+      },
+      "pathway": "interface_player_model",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      },
+      "source": {
+        "game_sha256": "860a663f012e266cac9929f0564f22349d3a547b2a6738107f42599b56cfbeff",
+        "kind": "expanded_locked_survey",
+        "scenario": "when-in-rome-2-help-menu",
+        "variant": "exit"
+      }
+    }
+  ],
+  "interface_prompt_path": "fixtures/interface-player/INTERFACE-PLAYER-v1.2.system.txt",
+  "original_corpus_sha256": "935b38540d27f5e646a0fa1e6dbdb37949c26eff7aa1e6b73f596e9b15a8e0f6",
+  "purpose": "broader_interface_player_generality_evaluation"
+}

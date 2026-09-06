@@ -1,0 +1,16 @@
+{
+  "ambiguous_fixture_count": 2,
+  "completed_repetitions": 3,
+  "fixture_count": 25,
+  "game_count": 8,
+  "interface_prompt_sha256": "7057fc7ec94d9a0b0f0d3f0165f12fd7f00b49524f2dcd7b7459ccfc86685c70",
+  "locked_corpus_sha256": "1b94df4f8561e6b736bb69886a582fe846f872e5aa6684ffb69e1e0fb537c2c3",
+  "model_calls_made": true,
+  "new_fixture_count": 12,
+  "original_fixture_count": 13,
+  "planned_repetitions": 3,
+  "result_repeat_1_sha256": "bc66ec83e02167792b3b263c1dad9bd8b4134264fd15d5ff9933eb17e2a62efd",
+  "result_repeat_2_sha256": "ffbb1e1bf1d9f7f25486fb4f0cdfd1e6c3e8d84cf4ff1ff7f5f48e4966646594",
+  "result_repeat_3_sha256": "3263703c7c429e976caefddb9d91671cab4fc5a13ea1dde0a4e8fe71c62f2c9e",
+  "review_status": "complete_exploratory"
+}

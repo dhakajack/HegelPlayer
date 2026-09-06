@@ -254,6 +254,46 @@ class InterfacePlayerTests(unittest.TestCase):
                     selected[0]["operation"],
                 )
 
+    def test_v12_expanded_corpus_adds_games_and_marks_ambiguous_choices(self) -> None:
+        corpus = json.loads(
+            (FIXTURE_ROOT / "locked-corpus-v1.2-expanded.json").read_text(encoding="utf-8")
+        )
+        manifest = json.loads(
+            (FIXTURE_ROOT / "manifest-v1.2-expanded.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(25, corpus["fixture_count"])
+        self.assertEqual(8, manifest["game_count"])
+        self.assertEqual(13, manifest["original_fixture_count"])
+        self.assertEqual(12, manifest["new_fixture_count"])
+        self.assertEqual(2, manifest["ambiguous_fixture_count"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual(3, manifest["completed_repetitions"])
+        self.assertEqual("complete_exploratory", manifest["review_status"])
+        for index, expected in enumerate((
+            "bc66ec83e02167792b3b263c1dad9bd8b4134264fd15d5ff9933eb17e2a62efd",
+            "ffbb1e1bf1d9f7f25486fb4f0cdfd1e6c3e8d84cf4ff1ff7f5f48e4966646594",
+            "3263703c7c429e976caefddb9d91671cab4fc5a13ea1dde0a4e8fe71c62f2c9e",
+        ), start=1):
+            result = (FIXTURE_ROOT / f"RESULTS-v1.2-expanded-repeat-{index}.json").read_bytes()
+            self.assertEqual(expected, hashlib.sha256(result).hexdigest())
+            self.assertEqual(expected, manifest[f"result_repeat_{index}_sha256"])
+        ambiguous = [
+            item for item in corpus["fixtures"]
+            if item["gold"]["interpretation"] != "clear"
+        ]
+        self.assertEqual(
+            {
+                "hoosegow-help-menu--navigate",
+                "rover-help-menu--enter_help",
+            },
+            {item["fixture_id"] for item in ambiguous},
+        )
+        for fixture in corpus["fixtures"]:
+            controls = fixture["interface_context"]["current_interface"]["controls"]
+            keys = {item["key"] for item in controls}
+            self.assertIn(fixture["gold"]["primary_key"], keys)
+            self.assertTrue(set(fixture["gold"]["acceptable_keys"]).issubset(keys))
+
 
 if __name__ == "__main__":
     unittest.main()
