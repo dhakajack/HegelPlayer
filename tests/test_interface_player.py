@@ -294,6 +294,46 @@ class InterfacePlayerTests(unittest.TestCase):
             self.assertIn(fixture["gold"]["primary_key"], keys)
             self.assertTrue(set(fixture["gold"]["acceptable_keys"]).issubset(keys))
 
+    def test_unusual_interface_corpus_separates_adapter_from_current_routing(self) -> None:
+        corpus = json.loads(
+            (FIXTURE_ROOT / "locked-corpus-v1.2-unusual.json").read_text(encoding="utf-8")
+        )
+        manifest = json.loads(
+            (FIXTURE_ROOT / "manifest-v1.2-unusual.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(21, corpus["fixture_count"])
+        self.assertEqual(10, manifest["line_choice_fixture_count"])
+        self.assertEqual(11, manifest["styled_arrow_fixture_count"])
+        self.assertEqual(2, manifest["deterministic_continuation_count"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual(3, manifest["completed_repetitions"])
+        self.assertEqual("complete_adapter_supported", manifest["review_status"])
+        for index, expected in enumerate((
+            "5f9b56a356ad7013c708a4a48f6dc84f28cd4772b3e752190eaea5f00f1f176f",
+            "9c754f0b4ea90869229173a96e64b9ae71f91bed7edebd65569cefa9d3f5dbfd",
+            "1d5ddf610ce0c09549ef05eef1449b6f4f80f2be94c1a999baa323875ff67eaf",
+        ), start=1):
+            result = (FIXTURE_ROOT / f"RESULTS-v1.2-unusual-repeat-{index}.json").read_bytes()
+            self.assertEqual(expected, hashlib.sha256(result).hexdigest())
+            self.assertEqual(expected, manifest[f"result_repeat_{index}_sha256"])
+        self.assertEqual(len(corpus["fixtures"]), len(corpus["current_system_baseline"]))
+        self.assertTrue(all(
+            item["current_route"] == "ordinary_player_fallback"
+            for item in corpus["current_system_baseline"]
+        ))
+        self.assertEqual(
+            ["SPACE", "SPACE"],
+            [item["key"] for item in corpus["deterministic_continuations"]],
+        )
+        for fixture in corpus["fixtures"]:
+            controls = fixture["interface_context"]["current_interface"]["controls"]
+            self.assertIn(fixture["gold"]["selected_key"], {item["key"] for item in controls})
+            if fixture["source"]["interface_family"] == "styled_arrow_character_menu":
+                self.assertEqual(
+                    1,
+                    len(fixture["interface_context"]["current_interface"]["selected_items"]),
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

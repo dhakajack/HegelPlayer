@@ -1,0 +1,16 @@
+{
+  "deterministic_continuation_count": 2,
+  "completed_repetitions": 3,
+  "fixture_count": 21,
+  "game_count": 3,
+  "line_choice_fixture_count": 10,
+  "locked_corpus_sha256": "3a555c069dcb56d823a4727d13c64d3f9330582d0e60ab6f3df8f5a05d515bc0",
+  "model_calls_made": true,
+  "planned_repetitions": 3,
+  "prompt_sha256": "7057fc7ec94d9a0b0f0d3f0165f12fd7f00b49524f2dcd7b7459ccfc86685c70",
+  "result_repeat_1_sha256": "5f9b56a356ad7013c708a4a48f6dc84f28cd4772b3e752190eaea5f00f1f176f",
+  "result_repeat_2_sha256": "9c754f0b4ea90869229173a96e64b9ae71f91bed7edebd65569cefa9d3f5dbfd",
+  "result_repeat_3_sha256": "1d5ddf610ce0c09549ef05eef1449b6f4f80f2be94c1a999baa323875ff67eaf",
+  "review_status": "complete_adapter_supported",
+  "styled_arrow_fixture_count": 11
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "name": "zozzled-numbered-opening",
+      "game": "games/Zozzled.gblorb",
+      "startup_inputs": [],
+      "steps": [
+        {"phase": "choose_instructions", "kind": "line", "text": "1", "expected_ready": "char_input"},
+        {"phase": "continue_instructions_1", "kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"phase": "continue_instructions_2", "kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"phase": "continue_instructions_3", "kind": "key", "text": "SPACE", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "brain-guzzlers-numbered-opening",
+      "game": "games/Brain_Guzzlers_from_Beyond!.gblorb",
+      "startup_inputs": [],
+      "steps": [
+        {"phase": "choose_instructions", "kind": "line", "text": "1", "expected_ready": "char_input"},
+        {"phase": "continue_instructions", "kind": "key", "text": "SPACE", "expected_ready": "line_input"}
+      ]
+    },
+    {
+      "name": "beyond-zork-character-setup",
+      "game": "games/beyondzork-r57-s871221.z5",
+      "startup_inputs": [
+        {"kind": "line", "text": "yes", "expected_ready": "line_input"},
+        {"kind": "line", "text": "begin", "expected_ready": "char_input"},
+        {"kind": "key", "text": "SPACE", "expected_ready": "char_input"},
+        {"kind": "key", "text": "SPACE", "expected_ready": "char_input"}
+      ],
+      "steps": [
+        {"phase": "down_1", "kind": "key", "text": "DOWN", "expected_ready": "char_input"},
+        {"phase": "down_2", "kind": "key", "text": "DOWN", "expected_ready": "char_input"},
+        {"phase": "down_3", "kind": "key", "text": "DOWN", "expected_ready": "char_input"},
+        {"phase": "down_4", "kind": "key", "text": "DOWN", "expected_ready": "char_input"}
+      ]
+    }
+  ]
+}

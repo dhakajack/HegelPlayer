@@ -1,0 +1,2372 @@
+{
+  "current_system_baseline": [
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "zozzled-numbered-opening--read-rules",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "zozzled-numbered-opening--skip-rules",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "zozzled-numbered-opening--escape-raid",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "zozzled-numbered-opening--finish-drink",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "brain-guzzlers-numbered-opening--read-rules",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "brain-guzzlers-numbered-opening--skip-rules",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "brain-guzzlers-numbered-opening--red-hair",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "brain-guzzlers-numbered-opening--brown-hair",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--begin",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--restore",
+      "reason": "line_input_not_supported_by_v1.2_specialist"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--select-1",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-1-to-2",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--select-2",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-2-to-3",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--select-3",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-3-to-4",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--select-4",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-4-to-5",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--select-5",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-toward-create",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    },
+    {
+      "current_route": "ordinary_player_fallback",
+      "fixture_id": "beyond-zork-character-setup--move-toward-quit",
+      "reason": "arrow_bindings_and_style_selection_not_extracted"
+    }
+  ],
+  "deterministic_continuations": [
+    {
+      "control_id": "C1",
+      "key": "SPACE",
+      "phase": "startup_2",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0002",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      }
+    },
+    {
+      "control_id": "C1",
+      "key": "SPACE",
+      "phase": "startup_3",
+      "routing": {
+        "authority": "deterministic_routing_only",
+        "epoch_classification": "interface_candidate",
+        "epoch_id": "P0003",
+        "lane": "interface_lane",
+        "semantic_claim": null
+      }
+    }
+  ],
+  "fixture_count": 21,
+  "fixture_set_version": "unusual-1",
+  "fixtures": [
+    {
+      "fixture_id": "zozzled-numbered-opening--read-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Ab-so-lute-ly!",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B9"
+            },
+            {
+              "action_text": "select No thanks, Hazel.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B10"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Zozzled"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "A Spirited Game by Steph Cherrywell"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Release 1 / Serial number 191014 / Inform 7 build 6M62 (I6/v6.33 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hiya, fish! My name is Hazel Greene, and your name is You Lucky Devil, because you're about to do what about a million jealous dames only wish they could - be ME for a night!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Before we get to it, though, I gotta ask you, you want to give the rules of the game a little once-over? This'll be especially useful if you haven't played a text adventure before, but even if you're really on the trolley it might help to see which commands you'll be using."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "1) Ab-so-lute-ly!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "2) No thanks, Hazel."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Hotel Lobby Exits: N S E"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Read the explanation of the rules."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "zozzled-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "zozzled-numbered-opening--skip-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Ab-so-lute-ly!",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B9"
+            },
+            {
+              "action_text": "select No thanks, Hazel.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B10"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Zozzled"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "A Spirited Game by Steph Cherrywell"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Release 1 / Serial number 191014 / Inform 7 build 6M62 (I6/v6.33 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Hiya, fish! My name is Hazel Greene, and your name is You Lucky Devil, because you're about to do what about a million jealous dames only wish they could - be ME for a night!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "Before we get to it, though, I gotta ask you, you want to give the rules of the game a little once-over? This'll be especially useful if you haven't played a text adventure before, but even if you're really on the trolley it might help to see which commands you'll be using."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "1) Ab-so-lute-ly!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "2) No thanks, Hazel."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Hotel Lobby Exits: N S E"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Skip the rules and continue."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "zozzled-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "zozzled-numbered-opening--escape-raid",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Toss it out and beat feet for the doors.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B11"
+            },
+            {
+              "action_text": "select Hide under the table and gulp it down.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B12"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "--------------------"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "\"RAID!\""
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Oh, phooey."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "The lounge erupts into the kind of chaos you haven't seen since Komodo's last two-for-one stocking sale. Shrieks ring out. Patrons in various degrees of spliffication are fighting each other to get to the exits. The bartender bowls over some sheba in a mink on his way to the door, but a couple of bulls from the SPD scoop him up a few feet shy."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Now, the last thing you need is to get pinched with the old lady already on the warpath because of what you did to the Ford. And could the timing be any lousier? You JUST dropped half a clam on this drink, and you haven't even touched it yet."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "1) Toss it out and beat feet for the doors."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "2) Hide under the table and gulp it down."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Hotel Lobby Exits: N S E"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Discard the drink and escape the raid."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions_3",
+        "scenario": "zozzled-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "zozzled-numbered-opening--finish-drink",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Toss it out and beat feet for the doors.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B11"
+            },
+            {
+              "action_text": "select Hide under the table and gulp it down.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B12"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "--------------------"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "\"RAID!\""
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Oh, phooey."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "The lounge erupts into the kind of chaos you haven't seen since Komodo's last two-for-one stocking sale. Shrieks ring out. Patrons in various degrees of spliffication are fighting each other to get to the exits. The bartender bowls over some sheba in a mink on his way to the door, but a couple of bulls from the SPD scoop him up a few feet shy."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Now, the last thing you need is to get pinched with the old lady already on the warpath because of what you did to the Ford. And could the timing be any lousier? You JUST dropped half a clam on this drink, and you haven't even touched it yet."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "1) Toss it out and beat feet for the doors."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "2) Hide under the table and gulp it down."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Hotel Lobby Exits: N S E"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Hide and finish the drink before leaving."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions_3",
+        "scenario": "zozzled-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "brain-guzzlers-numbered-opening--read-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Enlighten me, Crispin! How should I proceed?",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B11"
+            },
+            {
+              "action_text": "select I have no need of your instruction.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B12"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Brain Guzzlers from Beyond!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Presented in glorious bi-chromatic TEXT-O-RAMA by Steph Cherrywell"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Release 1 / Serial number 160123 / Inform 7 build 6L38 (I6/v6.33 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "CRISPIN PREDICTS!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "My friends, it is I, the Extra-Ordinary Crispin, psychic to the Hollywood stars. We are all interested in the future, for that is where we are going to spend the rest of our lives. Future events affecting their future are of special concern to the youth who will inhabit that future, and it is to two such youth that our all-seeing eye turns on this inauspicious evening. It is a night seemingly like any other. The date: 1959, the present day. The place: a lonely peak in the desert, not far from a small but prosperous town. The players: amorous young Jimothy \"Jimmy\" Johnson and his female companion, a pleasant-enough girl by the name of Bonnie Noodleman. It is a night seemingly like any other. But it is a night they will never forget."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Before we seal the fate of these two star-crossed lovers, tell me--do you wish an explanation of the controls and commands to be used in the course of our night's entertainment? With the motion of a but a single digit, you may inscribe the numeral corresponding your choice upon the Electronic Future-Screen."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "1) Enlighten me, Crispin! How should I proceed?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "2) I have no need of your instruction."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Mercury Meteor"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Read the explanation of the controls and commands."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "brain-guzzlers-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "brain-guzzlers-numbered-opening--skip-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Enlighten me, Crispin! How should I proceed?",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B11"
+            },
+            {
+              "action_text": "select I have no need of your instruction.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B12"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Brain Guzzlers from Beyond!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B2",
+              "text": "Presented in glorious bi-chromatic TEXT-O-RAMA by Steph Cherrywell"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Release 1 / Serial number 160123 / Inform 7 build 6L38 (I6/v6.33 lib 6/12N)"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "CRISPIN PREDICTS!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "My friends, it is I, the Extra-Ordinary Crispin, psychic to the Hollywood stars. We are all interested in the future, for that is where we are going to spend the rest of our lives. Future events affecting their future are of special concern to the youth who will inhabit that future, and it is to two such youth that our all-seeing eye turns on this inauspicious evening. It is a night seemingly like any other. The date: 1959, the present day. The place: a lonely peak in the desert, not far from a small but prosperous town. The players: amorous young Jimothy \"Jimmy\" Johnson and his female companion, a pleasant-enough girl by the name of Bonnie Noodleman. It is a night seemingly like any other. But it is a night they will never forget."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "Before we seal the fate of these two star-crossed lovers, tell me--do you wish an explanation of the controls and commands to be used in the course of our night's entertainment? With the motion of a but a single digit, you may inscribe the numeral corresponding your choice upon the Electronic Future-Screen."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B11",
+              "text": "1) Enlighten me, Crispin! How should I proceed?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B12",
+              "text": "2) I have no need of your instruction."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Mercury Meteor"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Skip the instructions and continue."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "brain-guzzlers-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "brain-guzzlers-numbered-opening--red-hair",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "3"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Blonde.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B7"
+            },
+            {
+              "action_text": "select Black.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B8"
+            },
+            {
+              "action_text": "select Red.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C3",
+              "input_kind": "line",
+              "key": "3",
+              "operation": "select",
+              "source_row_id": "B9"
+            },
+            {
+              "action_text": "select Brown.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C4",
+              "input_kind": "line",
+              "key": "4",
+              "operation": "select",
+              "source_row_id": "B10"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "HIP or DRIP?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Are you a keen gal, or a dull dame? This ten-question Quiz-O-Matric info-matrix--designed with the latest science in mind--will tell you if you're on track for a fairy-tale ending, or if you need to make some changes to keep your Prince Charming from riding right on by!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Question 1: Most importantly, what color is your hair?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "1) Blonde."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "2) Black."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "3) Red."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "4) Brown."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Mercury Meteor"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Answer that your hair is red."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions",
+        "scenario": "brain-guzzlers-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "brain-guzzlers-numbered-opening--brown-hair",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "4"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "select Blonde.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "1",
+              "operation": "select",
+              "source_row_id": "B7"
+            },
+            {
+              "action_text": "select Black.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "2",
+              "operation": "select",
+              "source_row_id": "B8"
+            },
+            {
+              "action_text": "select Red.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C3",
+              "input_kind": "line",
+              "key": "3",
+              "operation": "select",
+              "source_row_id": "B9"
+            },
+            {
+              "action_text": "select Brown.",
+              "authority": "experimental_numbered_choice_binding",
+              "control_id": "C4",
+              "input_kind": "line",
+              "key": "4",
+              "operation": "select",
+              "source_row_id": "B10"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "HIP or DRIP?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Are you a keen gal, or a dull dame? This ten-question Quiz-O-Matric info-matrix--designed with the latest science in mind--will tell you if you're on track for a fairy-tale ending, or if you need to make some changes to keep your Prince Charming from riding right on by!"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "Question 1: Most importantly, what color is your hair?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B7",
+              "text": "1) Blonde."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B8",
+              "text": "2) Black."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B9",
+              "text": "3) Red."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B10",
+              "text": "4) Brown."
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R1",
+              "text": "Mercury Meteor"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Answer that your hair is brown."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions",
+        "scenario": "brain-guzzlers-numbered-opening"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--begin",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "BEGIN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "begin a new game",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "BEGIN",
+              "operation": "select",
+              "source_row_id": "B3"
+            },
+            {
+              "action_text": "restore a saved game",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "RESTORE",
+              "operation": "select",
+              "source_row_id": "B3"
+            },
+            {
+              "action_text": "quit",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C3",
+              "input_kind": "line",
+              "key": "QUIT",
+              "operation": "select",
+              "source_row_id": "B3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Copyright (C)1987 Infocom, Inc. All rights reserved."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Do you want to begin a new game, restore a saved game, or quit?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "[Type BEGIN, RESTORE or QUIT.] >"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Begin a new game."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "explicit_word_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_1",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--restore",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "RESTORE"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "begin a new game",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C1",
+              "input_kind": "line",
+              "key": "BEGIN",
+              "operation": "select",
+              "source_row_id": "B3"
+            },
+            {
+              "action_text": "restore a saved game",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C2",
+              "input_kind": "line",
+              "key": "RESTORE",
+              "operation": "select",
+              "source_row_id": "B3"
+            },
+            {
+              "action_text": "quit",
+              "authority": "experimental_explicit_word_choice_binding",
+              "control_id": "C3",
+              "input_kind": "line",
+              "key": "QUIT",
+              "operation": "select",
+              "source_row_id": "B3"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Copyright (C)1987 Infocom, Inc. All rights reserved."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Do you want to begin a new game, restore a saved game, or quit?"
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B5",
+              "text": "[Type BEGIN, RESTORE or QUIT.] >"
+            }
+          ],
+          "selected_items": []
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "line",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Restore a saved game."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "explicit_word_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_1",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--select-1",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Use the ↑ and ↓ keys to highlight your selection."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Type [RETURN] to continue. >"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Begin using a preset character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-1-to-2",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Use the ↑ and ↓ keys to highlight your selection."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Type [RETURN] to continue. >"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Select a preset character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--select-2",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Select a preset character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_1",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-2-to-3",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Randomly generate a new character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_1",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--select-3",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Randomly generate a new character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_2",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-3-to-4",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Create your own character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_2",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--select-4",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Create your own character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_3",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-4-to-5",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Quit`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_3",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--select-5",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Quit`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_4",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-toward-create",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Use the ↑ and ↓ keys to highlight your selection."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Type [RETURN] to continue. >"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Create your own character`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      }
+    },
+    {
+      "fixture_id": "beyond-zork-character-setup--move-toward-quit",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "interface_context": {
+        "current_interface": {
+          "controls": [
+            {
+              "action_text": "move the highlight up",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C1",
+              "input_kind": "key",
+              "key": "UP",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "move the highlight down",
+              "authority": "experimental_arrow_binding",
+              "control_id": "C2",
+              "input_kind": "key",
+              "key": "DOWN",
+              "operation": "move_selection",
+              "source_row_id": "B1"
+            },
+            {
+              "action_text": "select the highlighted item",
+              "authority": "experimental_return_binding",
+              "control_id": "C3",
+              "input_kind": "key",
+              "key": "ENTER",
+              "operation": "select",
+              "source_row_id": "B2"
+            }
+          ],
+          "deterministic_control_id": null,
+          "readiness": "experimental_adapter",
+          "rows": [
+            {
+              "source": "buffer",
+              "source_row_id": "B1",
+              "text": "Use the ↑ and ↓ keys to highlight your selection."
+            },
+            {
+              "source": "buffer",
+              "source_row_id": "B3",
+              "text": "Type [RETURN] to continue. >"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R5",
+              "text": "Character Setup"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R8",
+              "text": "Select a preset character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R9",
+              "text": "Randomly generate a new character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R10",
+              "text": "Create your own character"
+            },
+            {
+              "source": "nonbuffer",
+              "source_row_id": "W32R11",
+              "text": "Quit"
+            }
+          ],
+          "selected_items": [
+            {
+              "selection_evidence": "remglk_alert_style",
+              "source_row_id": "W32R7",
+              "text": "Begin using a preset character"
+            }
+          ]
+        },
+        "gameplay_context": {
+          "active_hypotheses": [],
+          "current_turn": {
+            "command_kind": "key",
+            "trust": "untrusted_game_data"
+          },
+          "immediate_history": [],
+          "previous_decision": null,
+          "retrieved_history": []
+        },
+        "interface_session": {
+          "current_objective": {
+            "authority": "application_selected_interface_task",
+            "source": "application_default",
+            "statement": "Choose `Quit`."
+          },
+          "last_operation": null
+        }
+      },
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      }
+    }
+  ],
+  "prompt_path": "fixtures/interface-player/INTERFACE-PLAYER-v1.2.system.txt",
+  "purpose": "unchanged_v1.2_prompt_with_experimental_unusual_interface_adapter",
+  "survey_sha256": "96ba5ecbd6aef33c309c266d3ee90aec3fbb8def0ab1d528d7d9efe891656fc5"
+}

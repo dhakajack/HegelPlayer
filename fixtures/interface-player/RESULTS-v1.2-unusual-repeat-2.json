@@ -1,0 +1,605 @@
+{
+  "actual_model_call_count": 21,
+  "correct_count": 21,
+  "fixture_count": 21,
+  "line_choice_correct_count": 10,
+  "mean_completion_tokens": 29.19,
+  "mean_duration_seconds": 2.083,
+  "mean_prompt_tokens": 1203.381,
+  "model_id": "gemma-4-26B-A4B-it-qat-4bit",
+  "records": [
+    {
+      "correct": true,
+      "fixture_id": "zozzled-numbered-opening--read-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "seed": 44501,
+      "selected_key": "1",
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "zozzled-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 35,
+        "duration_seconds": 4.401,
+        "finish_reason": "stop",
+        "prompt_tokens": 1250,
+        "response": {
+          "expected_interface_effect": "The selection 'Ab-so-lute-ly!' is activated.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "zozzled-numbered-opening--skip-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "seed": 44502,
+      "selected_key": "2",
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "zozzled-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 29,
+        "duration_seconds": 2.083,
+        "finish_reason": "stop",
+        "prompt_tokens": 1249,
+        "response": {
+          "expected_interface_effect": "The interface will close and return to the game.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "zozzled-numbered-opening--escape-raid",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "seed": 44503,
+      "selected_key": "1",
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions_3",
+        "scenario": "zozzled-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 25,
+        "duration_seconds": 1.995,
+        "finish_reason": "stop",
+        "prompt_tokens": 1258,
+        "response": {
+          "expected_interface_effect": "The selected choice will be activated.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "zozzled-numbered-opening--finish-drink",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "seed": 44504,
+      "selected_key": "2",
+      "source": {
+        "game_sha256": "b0fb904fc4e5db1e99d96b84c7d19aeb193407c95a20903c81daae4d5e581921",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions_3",
+        "scenario": "zozzled-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 25,
+        "duration_seconds": 2.001,
+        "finish_reason": "stop",
+        "prompt_tokens": 1258,
+        "response": {
+          "expected_interface_effect": "The selected choice will be activated.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "brain-guzzlers-numbered-opening--read-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "1"
+      },
+      "seed": 44505,
+      "selected_key": "1",
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "brain-guzzlers-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 41,
+        "duration_seconds": 3.022,
+        "finish_reason": "stop",
+        "prompt_tokens": 1424,
+        "response": {
+          "expected_interface_effect": "The selected option 'Enlighten me, Crispin! How should I proceed?' will be activated.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "brain-guzzlers-numbered-opening--skip-rules",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "2"
+      },
+      "seed": 44506,
+      "selected_key": "2",
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "opening",
+        "scenario": "brain-guzzlers-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 33,
+        "duration_seconds": 2.75,
+        "finish_reason": "stop",
+        "prompt_tokens": 1421,
+        "response": {
+          "expected_interface_effect": "The selected choice will be submitted, and the interface will advance.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "brain-guzzlers-numbered-opening--red-hair",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "3"
+      },
+      "seed": 44507,
+      "selected_key": "3",
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions",
+        "scenario": "brain-guzzlers-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 2.061,
+        "finish_reason": "stop",
+        "prompt_tokens": 1252,
+        "response": {
+          "expected_interface_effect": "The selection for 'Red' will be activated.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "brain-guzzlers-numbered-opening--brown-hair",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "4"
+      },
+      "seed": 44508,
+      "selected_key": "4",
+      "source": {
+        "game_sha256": "084c12754f231b99252f68048e6f1f0dddd4e3e66ca1e3a412066c86df87b30e",
+        "interface_family": "direct_numbered_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "continue_instructions",
+        "scenario": "brain-guzzlers-numbered-opening"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 2.037,
+        "finish_reason": "stop",
+        "prompt_tokens": 1252,
+        "response": {
+          "expected_interface_effect": "The selection for 'Brown' will be activated.",
+          "selected_control_id": "C4"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--begin",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "BEGIN"
+      },
+      "seed": 44509,
+      "selected_key": "BEGIN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "explicit_word_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_1",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 28,
+        "duration_seconds": 1.544,
+        "finish_reason": "stop",
+        "prompt_tokens": 1063,
+        "response": {
+          "expected_interface_effect": "The game will begin a new session.",
+          "selected_control_id": "C1"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--restore",
+      "gold": {
+        "input_kind": "line",
+        "selected_key": "RESTORE"
+      },
+      "seed": 44510,
+      "selected_key": "RESTORE",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "explicit_word_line_choices",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_1",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 26,
+        "duration_seconds": 1.469,
+        "finish_reason": "stop",
+        "prompt_tokens": 1063,
+        "response": {
+          "expected_interface_effect": "The highlight will move to the next item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--select-1",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "seed": 44511,
+      "selected_key": "ENTER",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 34,
+        "duration_seconds": 2.092,
+        "finish_reason": "stop",
+        "prompt_tokens": 1196,
+        "response": {
+          "expected_interface_effect": "The highlighted item 'Begin using a preset character' will be selected.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-1-to-2",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44512,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 28,
+        "duration_seconds": 1.909,
+        "finish_reason": "stop",
+        "prompt_tokens": 1195,
+        "response": {
+          "expected_interface_effect": "The highlight will move down one item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--select-2",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "seed": 44513,
+      "selected_key": "ENTER",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_1",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 30,
+        "duration_seconds": 2.066,
+        "finish_reason": "stop",
+        "prompt_tokens": 1143,
+        "response": {
+          "expected_interface_effect": "The selected item `Select a preset character` will be activated.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-2-to-3",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44514,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_1",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 1.773,
+        "finish_reason": "stop",
+        "prompt_tokens": 1145,
+        "response": {
+          "expected_interface_effect": "The highlight will move down to the next item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--select-3",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "seed": 44515,
+      "selected_key": "ENTER",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_2",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 35,
+        "duration_seconds": 1.952,
+        "finish_reason": "stop",
+        "prompt_tokens": 1147,
+        "response": {
+          "expected_interface_effect": "The highlighted item 'Randomly generate a new character' will be selected.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-3-to-4",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44516,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_2",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 1.737,
+        "finish_reason": "stop",
+        "prompt_tokens": 1145,
+        "response": {
+          "expected_interface_effect": "The highlight will move down to the next item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--select-4",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "seed": 44517,
+      "selected_key": "ENTER",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_3",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 30,
+        "duration_seconds": 1.782,
+        "finish_reason": "stop",
+        "prompt_tokens": 1144,
+        "response": {
+          "expected_interface_effect": "The selected item `Create your own character` will be activated.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-4-to-5",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44518,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_3",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 26,
+        "duration_seconds": 1.671,
+        "finish_reason": "stop",
+        "prompt_tokens": 1141,
+        "response": {
+          "expected_interface_effect": "The highlight moves down to the next item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--select-5",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "ENTER"
+      },
+      "seed": 44519,
+      "selected_key": "ENTER",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "down_4",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 27,
+        "duration_seconds": 1.684,
+        "finish_reason": "stop",
+        "prompt_tokens": 1138,
+        "response": {
+          "expected_interface_effect": "The selected item 'Quit' will be activated.",
+          "selected_control_id": "C3"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-toward-create",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44520,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 25,
+        "duration_seconds": 1.818,
+        "finish_reason": "stop",
+        "prompt_tokens": 1195,
+        "response": {
+          "expected_interface_effect": "The highlight will move down one item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    },
+    {
+      "correct": true,
+      "fixture_id": "beyond-zork-character-setup--move-toward-quit",
+      "gold": {
+        "input_kind": "key",
+        "selected_key": "DOWN"
+      },
+      "seed": 44521,
+      "selected_key": "DOWN",
+      "source": {
+        "game_sha256": "ca553e4d2c1f1127928beb7a0af3af066fab4d2c42f2297fd35c96b51a7ad6da",
+        "interface_family": "styled_arrow_character_menu",
+        "kind": "locked_unusual_survey",
+        "phase": "startup_4",
+        "scenario": "beyond-zork-character-setup"
+      },
+      "treatment": {
+        "completion_tokens": 28,
+        "duration_seconds": 1.892,
+        "finish_reason": "stop",
+        "prompt_tokens": 1192,
+        "response": {
+          "expected_interface_effect": "The highlight will move down one item.",
+          "selected_control_id": "C2"
+        },
+        "status": "valid"
+      }
+    }
+  ],
+  "repetition": 2,
+  "seed_start": 44501,
+  "styled_arrow_correct_count": 11,
+  "temperature": 0.2,
+  "valid_count": 21
+}
