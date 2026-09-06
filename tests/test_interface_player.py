@@ -108,7 +108,7 @@ class InterfacePlayerTests(unittest.TestCase):
         self.assertEqual(3, manifest["ordinary_fallbacks"])
         self.assertEqual(4, manifest["constructed_objective_variants"])
         self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        self.assertEqual("approved_for_model_calls", manifest["review_status"])
         prompt = (FIXTURE_ROOT / "INTERFACE-PLAYER-v1.system.txt").read_bytes()
         self.assertEqual(hashlib.sha256(prompt).hexdigest(), manifest["interface_prompt_sha256"])
         for fixture in corpus["fixtures"]:

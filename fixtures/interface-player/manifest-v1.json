@@ -8,5 +8,5 @@
   "model_path_fixtures": 13,
   "ordinary_fallbacks": 3,
   "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
-  "review_status": "awaiting_prompt_review"
+  "review_status": "approved_for_model_calls"
 }
