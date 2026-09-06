@@ -11,15 +11,22 @@ FIXTURE_ROOT = ROOT / "fixtures" / "interface-player-context"
 
 
 class InterfacePlayerContextTests(unittest.TestCase):
-    def test_corpus_is_locked_before_calls_and_treatment_is_interface_only(self) -> None:
+    def test_locked_corpus_and_completed_results_are_interface_only(self) -> None:
         corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v1.json").read_text(encoding="utf-8"))
         manifest = json.loads((FIXTURE_ROOT / "manifest-v1.json").read_text(encoding="utf-8"))
         self.assertEqual(18, corpus["fixture_count"])
         self.assertEqual(17, manifest["interface_lane_fixtures"])
         self.assertEqual(12, manifest["treatment_applied_fixtures"])
         self.assertEqual(6, manifest["identical_context_controls"])
-        self.assertFalse(manifest["model_calls_made"])
-        self.assertEqual("approved_for_model_calls", manifest["review_status"])
+        self.assertTrue(manifest["model_calls_made"])
+        self.assertEqual("complete_gate_failed", manifest["review_status"])
+        for key, name in (
+            ("result_initial_sha256", "RESULTS-initial.json"),
+            ("result_repeat_1_sha256", "RESULTS-repeat-1.json"),
+            ("result_repeat_2_sha256", "RESULTS-repeat-2.json"),
+        ):
+            result = (FIXTURE_ROOT / name).read_bytes()
+            self.assertEqual(hashlib.sha256(result).hexdigest(), manifest[key])
         for fixture in corpus["fixtures"]:
             display = fixture["treatment_context"].get("current_interface_display")
             self.assertEqual(display is not None, fixture["treatment_applied"])
