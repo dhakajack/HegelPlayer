@@ -142,3 +142,25 @@ def compact_interface_display(
         "truncated": projection["truncated"],
         "omitted_rows": projection["omitted_rows"],
     }
+
+
+def compact_interface_text_block(
+    presentation: Mapping[str, Any], *, max_characters: int = 600
+) -> str | None:
+    """Return exact interface rows in a token-light, provenance-bearing text block."""
+    projection = bounded_nonbuffer_projection(
+        presentation,
+        max_characters=max_characters,
+    )
+    lines = [
+        f"{row.get('row_id')} | {row.get('text')}"
+        for window in projection["windows"]
+        if isinstance(window, Mapping)
+        for row in window.get("rows", [])
+        if isinstance(row, Mapping) and str(row.get("text") or "").strip()
+    ]
+    omitted = int(projection["omitted_rows"])
+    if omitted:
+        noun = "row" if omitted == 1 else "rows"
+        lines.append(f"[application omitted {omitted} additional {noun}]")
+    return "\n".join(lines) if lines else None

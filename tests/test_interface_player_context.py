@@ -48,6 +48,27 @@ class InterfacePlayerContextTests(unittest.TestCase):
         )["prompt_path"])
         self.assertNotIn("current_interface_display", prompt)
 
+    def test_v2_is_locked_for_prompt_review_with_compact_text_blocks(self) -> None:
+        corpus = json.loads((FIXTURE_ROOT / "locked-corpus-v2.json").read_text(encoding="utf-8"))
+        manifest = json.loads((FIXTURE_ROOT / "manifest-v2.json").read_text(encoding="utf-8"))
+        candidate = (FIXTURE_ROOT / "prompt-v2.system.txt").read_bytes()
+        production = (ROOT / "prompts/one-shot-v1.system.txt").read_bytes()
+        self.assertEqual(18, corpus["fixture_count"])
+        self.assertEqual(12, manifest["treatment_applied_fixtures"])
+        self.assertFalse(manifest["model_calls_made"])
+        self.assertEqual("awaiting_prompt_review", manifest["review_status"])
+        self.assertEqual(hashlib.sha256(candidate).hexdigest(), manifest["candidate_prompt_sha256"])
+        self.assertEqual(hashlib.sha256(production).hexdigest(), manifest["production_prompt_sha256"])
+        for fixture in corpus["fixtures"]:
+            display = fixture["treatment_context"].get("current_interface_display")
+            if display is None:
+                self.assertEqual(fixture["control_context"], fixture["treatment_context"])
+                continue
+            self.assertIsInstance(display, str)
+            self.assertNotIn("window_id", display)
+            self.assertNotIn("row_id", display)
+            self.assertTrue(all(" | " in line for line in display.splitlines()))
+
 
 if __name__ == "__main__":
     unittest.main()

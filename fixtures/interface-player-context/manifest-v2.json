@@ -1,0 +1,11 @@
+{
+  "candidate_prompt_sha256": "fc6a93e13069e3d6ddfaf310f1f024e5a0a10e319f9dcd4829867aa00e073ccc",
+  "fixture_count": 18,
+  "identical_context_controls": 6,
+  "interface_lane_fixtures": 17,
+  "locked_corpus_sha256": "33242da96a503a3f57558d052e431ae0a233d5efe02305f0c27b0cbd4a7e55d9",
+  "model_calls_made": false,
+  "production_prompt_sha256": "750044752a6a5b7bcc7c92f8264b1900a82e6ece831626841247b658ae963585",
+  "review_status": "awaiting_prompt_review",
+  "treatment_applied_fixtures": 12
+}
