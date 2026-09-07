@@ -231,7 +231,8 @@ def _event_groups(events: Sequence[Mapping[str, Any]]) -> list[tuple[str, list[M
     current: list[Mapping[str, Any]] = []
     current_turn: int | None = None
     cleanup_types = {
-        "run_failed", "run_interrupted", "interpreter_terminated", "interpreter_cleanup_failed",
+        "run_failed", "run_interrupted", "interpreter_closed", "interpreter_terminated",
+        "interpreter_cleanup_failed",
         "model_unloaded", "model_unload_failed", "run_ended",
     }
     for event in events:
@@ -658,7 +659,8 @@ def _render_event(event: Mapping[str, Any], turns: Mapping[int, Mapping[str, Any
         lines.extend([f"Command flow: {_inline(data)}.", ""])
     elif event_type in {
         "run_started", "model_preflight_passed", "model_loaded", "interpreter_started", "run_failed",
-        "run_interrupted", "human_quit_requested", "interpreter_terminated", "interpreter_cleanup_failed", "model_unloaded",
+        "run_interrupted", "human_quit_requested", "interpreter_closed", "interpreter_terminated",
+        "interpreter_cleanup_failed", "model_unloaded",
         "model_unload_failed", "run_ended",
     }:
         consumed.update(data)

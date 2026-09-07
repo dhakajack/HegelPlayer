@@ -4,11 +4,11 @@ HegelPlayer is a greenfield, transcript-first local-model player for parser-base
 
 Concise adopted and deferred annotation rules are kept in [`ANNOTATION_DOCTRINE.md`](ANNOTATION_DOCTRINE.md); architectural history and experimental evidence remain in `PROJECTLOG.md`. [`HANDOVER.md`](HANDOVER.md) is the current pasteable orientation to the production baseline and paused annotator work.
 
-The initial baseline supports one-shot, critique/revise, and Full Hegel decision modes over one loaded OpenAI-compatible local model. A tmux-backed `dfrotz` session is the first interpreter implementation. Model output can only become validated literal interpreter input; it is never executed by a shell.
+The initial baseline supports one-shot, critique/revise, and Full Hegel decision modes over one loaded OpenAI-compatible local model. Bocfel and Glulxe use RemGlk as the sole structured interpreter boundary. Model output can only become validated literal interpreter input; it is never executed by a shell.
 
 ## Status
 
-The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. RemGlk is now a supported opt-in backend providing one structured transport for Bocfel (Z-machine) and Glulxe (Glulx), while the checked-in default remains tmux/dfrotz. See [`REMGLK_PROTOTYPE.md`](REMGLK_PROTOTYPE.md) for its exact scope, evidence, and known limitations. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
+The initial baseline is implemented. Annotator development is paused at the documented production baseline after the September 2026 experiments; the rejected and deferred treatments remain available for later reconsideration. RemGlk is the sole production transport, using Bocfel for Z-machine games and Glulxe for Glulx games. See [`REMGLK_PROTOTYPE.md`](REMGLK_PROTOTYPE.md) for its exact scope, evidence, and known limitations. Per-run reflection is deliberately omitted: planned reflection will primarily compare evidence across runs rather than create a mandatory retrospective for each run.
 
 ## Intended usage
 
@@ -16,6 +16,7 @@ Install in editable mode and update `hegelplayer.toml` if the configured Gemma m
 
 ```sh
 python3 -m pip install -e .
+scripts/bootstrap_remglk.sh
 omlx start
 hegel-play path/to/game.z8
 ```
@@ -30,23 +31,23 @@ hegel-play path/to/game.z8 --no-checkpoint --max-turns 20
 
 Other feature switches and budgets live in `hegelplayer.toml`. The production defaults keep hypotheses off and conditional candidate-change verification on. `features.hypotheses`, `features.candidate_change_verification`, `run.immediate_context_turns`, and `retrieval.use_annotations` remain explicit switches for focused comparisons.
 
-For a local configuration whose interpreter backend is already `remglk`, interface intake can be observed or enabled from the CLI:
+Interface intake can be observed or enabled from the CLI:
 
 ```sh
-hegel-play path/to/game.z8 --config local-remglk.toml --interface-intake shadow
-hegel-play path/to/game.z8 --config local-remglk.toml --interface-intake enabled
+hegel-play path/to/game.z8 --interface-intake shadow
+hegel-play path/to/game.z8 --interface-intake enabled
 ```
 
-The equivalent `[interface_player]` settings are `intake_adapter_mode = "off" | "shadow" | "enabled"` and `max_consecutive_operations = 12`. Non-off modes are rejected with dfrotz. `events.jsonl`, `mechanics.md`, and `hegel-metrics` expose recognition, specialist decisions, deterministic continuations, and fail-open degradation separately.
+The equivalent `[interface_player]` settings are `intake_adapter_mode = "off" | "shadow" | "enabled"` and `max_consecutive_operations = 12`. `events.jsonl`, `mechanics.md`, and `hegel-metrics` expose recognition, specialist decisions, deterministic continuations, and fail-open degradation separately.
 
-To use the structured interpreter backend without changing the checked-in default, first build the pinned local stack and smoke-test a story without loading a model:
+Build the pinned interpreter stack and smoke-test a story without loading a model:
 
 ```sh
 scripts/bootstrap_remglk.sh
 PYTHONPATH=src python3 scripts/smoke_remglk.py path/to/game.z8 --input line:look
 ```
 
-Then set `interpreter.backend = "remglk"` in a local configuration. `.z1` through `.z8` and `.zblorb` route to Bocfel; `.ulx` and `.gblorb` route to Glulxe. Generic `.blorb` is rejected because its VM is ambiguous. Structured window updates are retained alongside the ordinary flat turn text. `features.window_context_annotation` is separately opt-in and false by default.
+`.z1` through `.z8` and `.zblorb` route to Bocfel; `.ulx` and `.gblorb` route to Glulxe. Generic `.blorb` is rejected because its VM is ambiguous. There is no backend selector: configurations containing the removed `interpreter.backend`, `interpreter.dfrotz_path`, or `interpreter.quiet_period_seconds` fields fail with a migration message. Structured window updates are retained alongside the ordinary flat turn text. `features.window_context_annotation` is separately opt-in and false by default.
 
 RemGlk's current line/character request is supplied to decision-making as an application-controlled constraint. If a model or checkpoint nevertheless returns a locally invalid or wrong-kind input, HegelPlayer records the original and a deterministic pre-dispatch replacement in `interpreter_input_recovered` and continues. Transport failures after dispatch remain fatal because automatic retry could duplicate an input in uncertain interpreter state.
 
@@ -54,7 +55,7 @@ Structured presentations retain exact compact outbound RemGlk JSON alongside par
 
 For human review, RemGlk turns are rendered in screen order using window geometry: a conventional top grid therefore appears before its narrative buffer, followed by the current input request. Grid rows retain their order while incidental spacing is collapsed; this is a textual view, not a reconstructed screen image. Terminal rendering is bounded with an explicit truncation notice, while `mechanics.md` adds the readable view without removing the complete structured JSON or exact raw buffer output.
 
-The bootstrap also writes `build/remglk-stack/build-manifest.json`. Run manifests use it to report Glulxe or Bocfel separately from RemGlk only when its executable hash identifies the selected binary exactly. A reproducible model-free Z-machine comparison is available as `scripts/compare_zmachine_transports.py`; its fixed cases and latest checked interpretation are in `fixtures/transport-differential/`.
+The bootstrap also writes `build/remglk-stack/build-manifest.json`. Run manifests use it to report Glulxe or Bocfel separately from RemGlk only when its executable hash identifies the selected binary exactly. The completed model-free dfrotz/Bocfel comparison remains as historical evidence in `fixtures/transport-differential/`; the executable comparison utility was retired with the dfrotz runtime.
 
 Model-free help/menu reconnaissance is reproducible with `scripts/survey_remglk_interfaces.py`. Its six-game protocol, locked exact presentations, clearly labeled synthetic new-window-ID case, and findings are in `fixtures/presentation-menu-survey/`. The deterministic Stage 2 tracker now segments structural presentation epochs and records shadow-only location calibration in `presentation_epoch_observed` events. Its signatures combine game identity, expected-stable rocks, window type, approximate geometry/position, input relationship, and coarse content shape without treating process-local window IDs as durable identity. Modal interface epochs suspend calibration; returning gameplay signatures resume it, with a fresh agreement required after equivalent windows return under new IDs. The Gate 2 review is in `fixtures/presentation-epochs/RESULTS.md`.
 
@@ -149,19 +150,7 @@ If every configured round fails, HegelPlayer no longer dispatches the rejected p
 
 There is no general action ledger. The decision context contains at most the ten most recent distinct commands rejected as unjustified repeats. This small risk view is replayed from canonical events and resolves the latest actual outcome from canonical turns each time. An accepted justified repeat supersedes its prior rejection. The ordinary immediate context remains the current turn plus two previous exchanges.
 
-The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. At interpreter startup HegelPlayer also prints the tmux session name and an attach command, so the live play surface can be viewed from another terminal:
-
-If startup does not reach the normal `>` prompt within ten seconds, HegelPlayer sends one `SPACE` continuation (followed by `ENTER`, as required by dfrotz's line-buffered dumb terminal) to dismiss a possible title, quotation, or splash screen. It then continues waiting within the configured interpreter timeout. If no prompt appears, the run fails with an error stating that the startup-space fallback was attempted. This fallback is startup-only and does not guess at later menus or prompts.
-
-```sh
-tmux attach -f ignore-size -t <printed-session-name>
-```
-
-Do not attach with `-r`. In current tmux, a read-only client attached to the game session causes external `send-keys` commands to fail too. The printed viewer command uses `ignore-size` without read-only mode, so it does not resize the game pane but can technically send input; use it only for viewing and detach with `Ctrl-B`, then `D`.
-
-If a read-only client is nevertheless attached when HegelPlayer dispatches a command, the run records the blocked dispatch, pauses without discarding the model proposal or human override, and asks you to detach the viewer before retrying the same literal input.
-
-Controller subprocesses also discard inherited `TMUX` and `TMUX_PANE` client identities while preserving `TMUX_TMPDIR`. This handles the separate case where HegelPlayer itself was launched from tmux.
+The opening and every subsequent game response are echoed to the controlling terminal immediately, before annotation or decision calls. Each turn shows the deterministic screen-ordered presentation: visible non-buffer windows, current buffer prose, and the input request. RemGlk's explicit request replaces terminal prompt detection and startup-screen guessing; character-input openings are handled as character input rather than line-buffered text.
 
 With hypotheses enabled, each nonterminal decision turn first makes one separate hypothesis-maintenance call. One-shot then normally makes one command-selection call. Critique/revise normally makes a proposal and one combined critique/revision call. Full Hegel normally makes thesis, antithesis, and synthesis calls. Unjustified final exact repeats may add multiple calls to that mode's dedicated repair role, up to `max_repeat_repair_rounds`; thesis, proposal, antithesis, and the broader reasoning cycle are never restarted. Recursive recycling remains rejected by configuration.
 
@@ -175,13 +164,13 @@ Hypothesis maintenance has its own short prompt and response schema rather than 
 
 Only active hypotheses reach annotation, retrieval, and the player. Their bounded projection contains ID, statement, disproof condition, decision relevance, status, and recent evidence IDs; only statement terms contribute to retrieval queries. Lifecycle evidence remains in canonical hypothesis events and the chronicle, but it is not converted into ordinary observations or a separate fact store. `mechanics.md` also derives non-authoritative offline quality signals for human review, including conjunction/disjunction, player-action prescription, creation-turn location reuse, disproof language based on player task completion or parser/absence evidence, and rapid or non-decisive retirement. These deterministic diagnostics never reject, alter, or rank a hypothesis. Formal goals, experimental-command generation, confidence scores, and accumulated support remain out of scope.
 
-FTS5 retrieval returns complete old command/output turns. Query construction selects at most 32 distinct terms in source priority order: mentioned objects/NPCs, location, command, observations/apparent changes, hypotheses, then cleaned game output. Each source has its own cap, and known dfrotz startup lines such as formatting mode and loaded story paths are suppressed only from query construction; canonical output and FTS indexing remain exact. Ranking combines BM25 rank with bounded location, object/NPC, information-bearing outcome, apparent-change, and recency bonuses. Every query source, suppressed line, candidate, score component, exclusion, selected turn, and consumed budget is logged. With `retrieval.use_annotations = false`, query construction and lexical matching use only raw command/output text.
+FTS5 retrieval returns complete old command/output turns. Query construction selects at most 32 distinct terms in source priority order: mentioned objects/NPCs, location, command, observations/apparent changes, hypotheses, then cleaned game output. Each source has its own cap. Known dfrotz startup lines are still suppressed when rebuilding retrieval context for historical runs; canonical output and FTS indexing remain exact. Ranking combines BM25 rank with bounded location, object/NPC, information-bearing outcome, apparent-change, and recency bonuses. Every query source, suppressed line, candidate, score component, exclusion, selected turn, and consumed budget is logged. With `retrieval.use_annotations = false`, query construction and lexical matching use only raw command/output text.
 
 ## Safety boundary
 
 Game and historical text is serialized as JSON data in a user message, separate from static versioned system prompts that identify it as untrusted. Retrieved turns retain the same label. Strict schemas bound model responses, and rejected raw responses are preserved for diagnosis.
 
-Ordinary interpreter inputs must be one printable line of at most 200 characters. Single-key input accepts one ASCII letter or digit, or the named keys `SPACE`, `ENTER`, `BACKSPACE`, `UP`, `DOWN`, `LEFT`, and `RIGHT`. `BACKSPACE` maps to Glk's Delete keycode and tmux's backspace key. Letter case is preserved. Model text is sent with literal tmux arguments and is never used as a shell command, path, SQL fragment, or executable configuration.
+Ordinary interpreter inputs must be one printable line of at most 200 characters. Single-key input accepts one ASCII letter or digit, or the named keys `SPACE`, `ENTER`, `BACKSPACE`, `UP`, `DOWN`, `LEFT`, and `RIGHT`. `BACKSPACE` maps to Glk's Delete keycode. Letter case is preserved. Model text is serialized as RemGlk protocol data and is never used as a shell command, path, SQL fragment, or executable configuration.
 
 At a checkpoint, bracket syntax selects a human key override—for example `[q]`, `[A]`, `[SPACE]`, or `[LEFT]`. Comments are preserved exactly. Model proposal, optional comment, optional override, and actual input remain separate event fields.
 
@@ -190,8 +179,8 @@ Entering `quit` as the human command override ends the HegelPlayer run immediate
 ## Main modules
 
 - `store.py` — append-only events, hashed raw outputs, transcript, atomic manifest
-- `interpreter.py` — narrow session API and tmux/dfrotz backend
-- `remglk.py` — framed protocol reducer and Bocfel/Glulxe subprocess backend
+- `interpreter.py` — narrow interpreter input/output/session contract
+- `remglk.py` — framed protocol reducer and sole Bocfel/Glulxe subprocess backend
 - `model.py` — OpenAI-compatible structured calls and optional oMLX lifecycle
 - `annotation.py` / `hypotheses.py` — sparse evidence and event-sourced hypotheses
 - `retrieval.py` / `context.py` — rebuildable FTS5 memory and bounded context
@@ -215,15 +204,15 @@ Entering `quit` as the human command override ends the HegelPlayer run immediate
 
 ## Development
 
-The implementation uses the Python standard library and `unittest`. The default transport requires `tmux` and `dfrotz`; the opt-in structured transport uses locally built Bocfel, Glulxe, and RemGlk binaries. oMLX is optional for managed model loading.
+The implementation uses the Python standard library and `unittest`. The interpreter transport uses locally built Bocfel, Glulxe, and RemGlk binaries. oMLX is optional for managed model loading.
 
 ```sh
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 -m compileall -q src tests scripts
 git diff --check
 ```
 
-The fake-model/fake-interpreter suite exercises complete runs without requiring a server. A real Lost Pig dfrotz transport smoke requires permission to access the host tmux socket. The RemGlk smoke utility needs only a story and the locally built interpreters. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.
+The fake-model/fake-interpreter suite exercises complete runs without requiring a server. The RemGlk smoke utility needs only a story and the locally built interpreters. A complete local-model gameplay smoke additionally requires the configured oMLX server and model to be available.
 
 To replay a retained failed one-shot context across the structured-output ablations used during development:
 

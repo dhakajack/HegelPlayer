@@ -103,18 +103,17 @@ class ConfigSchemaTests(unittest.TestCase):
 
     def test_interface_intake_command_line_override_is_validated(self) -> None:
         config = load_config(ROOT / "hegelplayer.toml")
-        with self.assertRaisesRegex(ConfigError, "requires interpreter.backend = remglk"):
-            config.with_overrides(interface_intake="enabled")
+        self.assertEqual("enabled", config.with_overrides(interface_intake="enabled").interface_player.intake_adapter_mode)
 
-    def test_remglk_backend_is_opt_in_and_validated(self) -> None:
+    def test_removed_backend_fields_get_a_clear_migration_error(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
-            path = Path(temporary) / "remglk.toml"
-            path.write_text(source.replace('backend = "tmux-dfrotz"', 'backend = "remglk"'), encoding="utf-8")
-            self.assertEqual("remglk", load_config(path).interpreter.backend)
-            path.write_text(source.replace('backend = "tmux-dfrotz"', 'backend = "unknown"'), encoding="utf-8")
-            with self.assertRaisesRegex(ConfigError, "tmux-dfrotz or remglk"):
-                load_config(path)
+            for setting in ('backend = "tmux-dfrotz"', 'dfrotz_path = "dfrotz"', 'quiet_period_seconds = 0.25'):
+                with self.subTest(setting=setting):
+                    path = Path(temporary) / "legacy.toml"
+                    path.write_text(source.replace("[interpreter]", f"[interpreter]\n{setting}"), encoding="utf-8")
+                    with self.assertRaisesRegex(ConfigError, "removed; RemGlk is now the sole"):
+                        load_config(path)
 
     def test_current_presentation_context_is_opt_in_and_validated(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -138,14 +137,12 @@ class ConfigSchemaTests(unittest.TestCase):
             with self.assertRaisesRegex(ConfigError, "must be positive"):
                 load_config(path)
 
-    def test_interface_intake_adapter_is_default_off_and_remglk_only(self) -> None:
+    def test_interface_intake_adapter_is_default_off_and_validated(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             source = (ROOT / "hegelplayer.toml").read_text(encoding="utf-8")
             path = Path(temporary) / "interface.toml"
             path.write_text(
-                source.replace(
-                    'backend = "tmux-dfrotz"', 'backend = "remglk"', 1,
-                ).replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "shadow"'),
+                source.replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "shadow"'),
                 encoding="utf-8",
             )
             self.assertEqual("shadow", load_config(path).interface_player.intake_adapter_mode)
@@ -153,8 +150,7 @@ class ConfigSchemaTests(unittest.TestCase):
                 source.replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "enabled"'),
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(ConfigError, "requires interpreter.backend = remglk"):
-                load_config(path)
+            self.assertEqual("enabled", load_config(path).interface_player.intake_adapter_mode)
             path.write_text(
                 source.replace('intake_adapter_mode = "off"', 'intake_adapter_mode = "invalid"'),
                 encoding="utf-8",

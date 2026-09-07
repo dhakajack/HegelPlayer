@@ -15,7 +15,7 @@ from hegelplayer.config import (
     AppConfig, FeatureConfig, GenerationConfig, InterpreterConfig, ModelConfig,
     InterfacePlayerConfig, PresentationConfig, RunConfig,
 )
-from hegelplayer.interpreter import InterpreterInput, InterpreterOutput, ReadOnlyTmuxClientError
+from hegelplayer.interpreter import InterpreterInput, InterpreterOutput
 from hegelplayer.metrics import derive_metrics
 from hegelplayer.model import ModelError, StructuredModelError
 from hegelplayer.runner import (
@@ -37,37 +37,23 @@ DECISION = {
 
 
 class FakeSession:
-    session_name = "fake-game-session"
-
     def __init__(self, response_reason="prompt"):
         self.closed = False
         self.inputs = []
         self.response_reason = response_reason
 
     def start(self, game_path):
-        return InterpreterOutput("Opening text.", "prompt")
+        return InterpreterOutput("Opening text.", "line_input", presentation("Outside", 1))
 
     def submit(self, value):
         self.inputs.append(value)
-        return InterpreterOutput("You have won.", self.response_reason)
+        return InterpreterOutput("You have won.", self.response_reason, presentation("Inside", 2))
 
     def is_alive(self):
         return not self.closed
 
     def close(self):
         self.closed = True
-
-
-class BlockingOnceSession(FakeSession):
-    def __init__(self):
-        super().__init__()
-        self.blocked = False
-
-    def submit(self, value):
-        if not self.blocked:
-            self.blocked = True
-            raise ReadOnlyTmuxClientError(self.session_name, ("/dev/ttys006",))
-        return super().submit(value)
 
 
 def presentation(location, generation, input_type="line"):
@@ -448,7 +434,6 @@ class RunnerTests(unittest.TestCase):
     def _interface_config(self, mode):
         return replace(
             self._config(),
-            interpreter=InterpreterConfig(backend="remglk"),
             interface_player=InterfacePlayerConfig(intake_adapter_mode=mode),
         )
 
@@ -474,8 +459,9 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("Manifest status: terminal", store.mechanics_path.read_text(encoding="utf-8"))
             self.assertEqual("terminal", store.read_manifest()["status"])
             self.assertEqual([], store.verify())
-            self.assertIn("tmux attach -f ignore-size -t fake-game-session", displayed[0])
-            self.assertIn("Do not use attach -r", displayed[0])
+            event_types = [event["type"] for event in store.events()]
+            self.assertIn("interpreter_closed", event_types)
+            self.assertNotIn("interpreter_terminated", event_types)
             self.assertTrue(any("Opening text." in item for item in displayed))
             self.assertTrue(any("You have won." in item for item in displayed))
             self.assertTrue(any("DECISION · D0000 · ONE SHOT" in item for item in displayed))
@@ -919,6 +905,7 @@ class RunnerTests(unittest.TestCase):
             )
             self.assertEqual("interpreter_terminated", runner.run(story))
             self.assertEqual(2, len(store.turns()))
+            self.assertIn("interpreter_closed", [event["type"] for event in store.events()])
 
     def test_exhausted_repeat_repair_warns_and_uses_normal_checkpoint_policy(self) -> None:
         for checkpoint_enabled in (False, True):
@@ -1176,7 +1163,7 @@ class RunnerTests(unittest.TestCase):
             finally:
                 runner.retrieval.close()
 
-    def test_create_run_routes_glulx_to_opt_in_remglk_backend_and_records_provenance(self) -> None:
+    def test_create_run_routes_glulx_to_sole_remglk_backend_and_records_provenance(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             story = root / "story.gblorb"
@@ -1211,7 +1198,6 @@ class RunnerTests(unittest.TestCase):
             config = replace(
                 base,
                 interpreter=InterpreterConfig(
-                    backend="remglk",
                     bocfel_path=str(bocfel),
                     glulxe_path=str(glulxe),
                 ),
@@ -1242,31 +1228,6 @@ class RunnerTests(unittest.TestCase):
                 )
             finally:
                 runner.retrieval.close()
-
-    def test_interactive_run_pauses_and_retries_same_command_after_viewer_detaches(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            story = root / "story.z5"
-            story.write_text("fixture", encoding="utf-8")
-            store = make_store(root / "runs")
-            answers = iter(["", "", ""])
-            checkpoint = ConsoleCheckpoint(True, lambda prompt: next(answers))
-            displayed = []
-            runner = GameRunner(
-                config=replace(self._config(), run=RunConfig(max_turns=5, human_checkpoint=True)),
-                store=store,
-                session=BlockingOnceSession(),
-                roles=FakeRoles(),
-                checkpoint=checkpoint,
-                runtime=None,
-                output_function=displayed.append,
-            )
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual("terminal", runner.run(story))
-            event_types = [event["type"] for event in store.events()]
-            self.assertIn("command_dispatch_blocked", event_types)
-            self.assertEqual(1, event_types.count("command_executed"))
-            self.assertTrue(any("Detach the viewer" in item for item in displayed))
 
     def test_report_failure_warns_without_changing_status_or_masking_error(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

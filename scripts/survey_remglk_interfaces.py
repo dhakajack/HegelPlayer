@@ -82,7 +82,6 @@ def main() -> int:
     output_path = args.output if args.output.is_absolute() else project_root / args.output
     specification = json.loads(scenario_path.read_text(encoding="utf-8"))
     config = InterpreterConfig(
-        backend="remglk",
         bocfel_path=str(project_root / args.bocfel),
         glulxe_path=str(project_root / args.glulxe),
         width=args.width,

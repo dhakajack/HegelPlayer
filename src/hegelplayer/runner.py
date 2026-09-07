@@ -24,8 +24,6 @@ from .interpreter import (
     InterpreterError,
     InterpreterInput,
     InterpreterSession,
-    ReadOnlyTmuxClientError,
-    TmuxDfrotzSession,
 )
 from .interface_player import (
     ApplicationInterfaceObjectiveTracker,
@@ -135,22 +133,14 @@ class GameRunner:
                 self.store.append_event("model_loaded", {"model_id": self.config.model.model_id})
             opening = self.session.start(game_path)
             session_started = True
-            session_name = getattr(self.session, "session_name", None)
             self.store.append_event(
                 "interpreter_started",
                 {
                     "ready_reason": opening.ready_reason,
-                    "session_name": session_name,
                     "vm": getattr(self.session, "vm", None),
                     "executable": getattr(self.session, "executable", None),
                 },
             )
-            if isinstance(session_name, str) and session_name:
-                self.output_function(
-                    f"Interpreter tmux session: {session_name}\n"
-                    f"Optional viewer: tmux attach -f ignore-size -t {session_name}\n"
-                    "Do not use attach -r: tmux read-only clients block automated input."
-                )
             pending_command: InterpreterInput | None = None
             pending_output = opening.text
             pending_presentation = opening.presentation
@@ -161,14 +151,11 @@ class GameRunner:
             while True:
                 turn_id = len(turns)
                 source = "opening" if pending_command is None else f"after {pending_command.kind} input: {pending_command.text}"
-                if pending_presentation is not None:
-                    displayed_output = render_presentation(
-                        pending_presentation,
-                        pending_output,
-                        max_characters=TERMINAL_PRESENTATION_MAX_CHARACTERS,
-                    )
-                else:
-                    displayed_output = pending_output or "<no game output>"
+                displayed_output = render_presentation(
+                    pending_presentation,
+                    pending_output,
+                    max_characters=TERMINAL_PRESENTATION_MAX_CHARACTERS,
+                )
                 self.output_function(
                     f"\n=== GAME OUTPUT · TURN {turn_id} · {source} ===\n{displayed_output}"
                 )
@@ -179,15 +166,10 @@ class GameRunner:
                     output=pending_output,
                     presentation=pending_presentation,
                 )
-                epoch_observation = (
-                    self.presentation_epochs.observe(pending_presentation)
-                    if pending_presentation is not None
-                    else None
-                )
+                epoch_observation = self.presentation_epochs.observe(pending_presentation)
                 intake = None
                 if (
                     self.config.interface_player.intake_adapter_mode != "off"
-                    and isinstance(pending_presentation, Mapping)
                 ):
                     intake = self.interface_intake.observe(
                         pending_output, pending_presentation,
@@ -240,55 +222,45 @@ class GameRunner:
                     raw_annotation,
                     prior_location_label=prior_location_label,
                 )
-                if pending_presentation is not None:
-                    location_label = (
-                        annotation.get("location_label")
-                        if isinstance(annotation, Mapping)
-                        else None
-                    )
-                    calibration = self.presentation_epochs.record_location(
-                        pending_presentation,
-                        location_label,
-                        comparison_id=turn_id,
-                    )
-                    self.store.append_event(
-                        "presentation_epoch_observed",
-                        {
-                            "authority": "shadow_only",
-                            "source_presentation_sha256": event["data"].get("presentation_sha256"),
-                            "epoch": epoch_observation,
-                            "location_calibration": calibration,
-                        },
-                        turn_id=turn_id,
-                    )
-                    comparisons = (
-                        location_window_comparisons(pending_presentation, location_label)
-                        if epoch_observation is not None
-                        and epoch_observation["classification"] == "gameplay_candidate"
-                        else []
-                    )
-                    self.store.append_event(
-                        "window_location_diagnostic",
-                        {
-                            "authority": "shadow_only",
-                            "source_presentation_sha256": event["data"].get("presentation_sha256"),
-                            "location_label": location_label,
-                            "epoch_id": (
-                                epoch_observation.get("epoch_id")
-                                if isinstance(epoch_observation, Mapping)
-                                else None
-                            ),
-                            "epoch_classification": (
-                                epoch_observation.get("classification")
-                                if isinstance(epoch_observation, Mapping)
-                                else None
-                            ),
-                            "grid_windows_compared": len(comparisons),
-                            "matches": sum(item["whole_label_contained"] for item in comparisons),
-                            "comparisons": comparisons,
-                        },
-                        turn_id=turn_id,
-                    )
+                location_label = (
+                    annotation.get("location_label")
+                    if isinstance(annotation, Mapping)
+                    else None
+                )
+                calibration = self.presentation_epochs.record_location(
+                    pending_presentation,
+                    location_label,
+                    comparison_id=turn_id,
+                )
+                self.store.append_event(
+                    "presentation_epoch_observed",
+                    {
+                        "authority": "shadow_only",
+                        "source_presentation_sha256": event["data"].get("presentation_sha256"),
+                        "epoch": epoch_observation,
+                        "location_calibration": calibration,
+                    },
+                    turn_id=turn_id,
+                )
+                comparisons = (
+                    location_window_comparisons(pending_presentation, location_label)
+                    if epoch_observation["classification"] == "gameplay_candidate"
+                    else []
+                )
+                self.store.append_event(
+                    "window_location_diagnostic",
+                    {
+                        "authority": "shadow_only",
+                        "source_presentation_sha256": event["data"].get("presentation_sha256"),
+                        "location_label": location_label,
+                        "epoch_id": epoch_observation.get("epoch_id"),
+                        "epoch_classification": epoch_observation.get("classification"),
+                        "grid_windows_compared": len(comparisons),
+                        "matches": sum(item["whole_label_contained"] for item in comparisons),
+                        "comparisons": comparisons,
+                    },
+                    turn_id=turn_id,
+                )
                 turn = replace(turn, annotation=annotation)
                 turns.append(turn)
                 self.retrieval.index_turn(turn)
@@ -407,23 +379,7 @@ class GameRunner:
                     turn_id=turn_id + 1,
                     decision_id=decision_id,
                 )
-                try:
-                    response = self.session.submit(actual_input)
-                except ReadOnlyTmuxClientError as error:
-                    self.store.append_event(
-                        "command_dispatch_blocked",
-                        {"reason": "read_only_tmux_client", "clients": list(error.clients)},
-                        turn_id=turn_id + 1,
-                        decision_id=decision_id,
-                    )
-                    self.output_function(
-                        f"\nInput is paused: {error}\n"
-                        "Detach the viewer with Ctrl-B then D."
-                    )
-                    self.checkpoint.wait_for_viewer_detach(
-                        "After detaching the read-only viewer, press Enter here to retry: "
-                    )
-                    response = self.session.submit(actual_input)
+                response = self.session.submit(actual_input)
                 self.store.append_event(
                     "command_executed",
                     {
@@ -464,7 +420,7 @@ class GameRunner:
                 alive_before_close = self.session.is_alive()
                 try:
                     self.session.close()
-                    self.store.append_event("interpreter_terminated", {"alive_before_close": alive_before_close})
+                    self.store.append_event("interpreter_closed", {"alive_before_close": alive_before_close})
                 except Exception as close_error:
                     self.store.append_event("interpreter_cleanup_failed", {"error": str(close_error)})
             if model_loaded and self.runtime is not None:
@@ -825,12 +781,7 @@ def create_run(
         require_native_schema_enforcement=config.model.backend == "omlx",
     )
     roles = ModelRoleRunner(client, prompts, store)
-    session_name = f"hegel-{re.sub(r'[^a-z0-9-]', '-', run_id.casefold())[-60:]}"
-    session: InterpreterSession
-    if config.interpreter.backend == "remglk":
-        session = RemGlkSession(config.interpreter)
-    else:
-        session = TmuxDfrotzSession(config.interpreter, session_name)
+    session: InterpreterSession = RemGlkSession(config.interpreter)
     runtime = OMLXRuntime(config.model.base_url, config.model.timeout_seconds) if config.model.backend == "omlx" and config.model.managed else None
     runner = GameRunner(
         config=config,
@@ -878,31 +829,18 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
         for prompt in [prompts.load(role, version)]
     }
     git_commit, git_dirty = _git_state()
-    interpreter_vm = None
-    interpreter_protocol = "terminal"
-    if config.interpreter.backend == "remglk":
-        interpreter_vm = story_vm(game)
-        configured_path = remglk_executable(config.interpreter, game)
-        interpreter_protocol = "remglk"
-    else:
-        configured_path = config.interpreter.dfrotz_path
-        interpreter_vm = "zmachine"
+    interpreter_vm = story_vm(game)
+    configured_path = remglk_executable(config.interpreter, game)
     interpreter_path = shutil.which(configured_path) or configured_path
     executable_file = Path(interpreter_path)
     executable_sha256 = _file_sha256(executable_file) if executable_file.is_file() else None
-    interpreter_version = None
-    version_probe_output = None
-    interpreter_components = None
-    if config.interpreter.backend == "remglk":
-        version_probe_output = _remglk_command_version(interpreter_path)
-        interpreter_version, interpreter_components = _remglk_build_provenance(
-            executable_file,
-            interpreter_vm,
-            executable_sha256,
-            version_probe_output,
-        )
-    else:
-        interpreter_version = _command_version([interpreter_path, "-v"])
+    version_probe_output = _remglk_command_version(interpreter_path)
+    interpreter_version, interpreter_components = _remglk_build_provenance(
+        executable_file,
+        interpreter_vm,
+        executable_sha256,
+        version_probe_output,
+    )
     return {
         "schema_version": 1,
         "run_id": run_id,
@@ -917,14 +855,14 @@ def _manifest(run_id: str, game: Path, config: AppConfig, prompts: PromptReposit
             "identity": None,
         },
         "interpreter": {
-            "backend": config.interpreter.backend,
+            "backend": "remglk",
             "executable": interpreter_path,
             "version": interpreter_version,
             "version_probe_output": version_probe_output,
             "components": interpreter_components,
             "executable_sha256": executable_sha256,
             "vm": interpreter_vm,
-            "protocol": interpreter_protocol,
+            "protocol": "remglk",
             "configuration": asdict(config.interpreter),
         },
         "model": {

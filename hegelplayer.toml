@@ -36,14 +36,11 @@ max_attempts = 2
 enable_thinking = false
 
 [interpreter]
-backend = "tmux-dfrotz"
-dfrotz_path = "dfrotz"
 bocfel_path = "build/remglk-stack/bin/bocfel"
 glulxe_path = "build/remglk-stack/bin/glulxe"
 width = 100
 height = 40
 prompt_timeout_seconds = 30.0
-quiet_period_seconds = 0.25
 
 [retrieval]
 enabled = true

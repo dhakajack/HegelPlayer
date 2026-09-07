@@ -61,7 +61,6 @@ def main() -> int:
     args = parser.parse_args()
 
     session = RemGlkSession(InterpreterConfig(
-        backend="remglk",
         bocfel_path=args.bocfel,
         glulxe_path=args.glulxe,
         width=args.width,

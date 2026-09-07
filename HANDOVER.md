@@ -1,10 +1,10 @@
 # Project handover: HegelPlayer baseline and paused annotator work
 
-Date: 2026-09-02
+Date: 2026-09-07
 
 Paste this note into a fresh session to continue the project. Work from the repository root at `/Users/jack03/Documents/Projects/HegelPlayer`.
 
-Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. RemGlk is a supported opt-in backend, using Bocfel for Z-machine stories and Glulxe for Glulx stories. tmux/dfrotz remains the checked-in default. Read `REMGLK_PROTOTYPE.md` for the evidence, exact support boundary, and known limitations before extending it.
+Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. RemGlk is the sole interpreter transport, using Bocfel for Z-machine stories and Glulxe for Glulx stories. Read `REMGLK_PROTOTYPE.md` for the evidence, exact support boundary, and known limitations before extending it.
 
 ## First orientation
 
@@ -21,7 +21,7 @@ The current commit is intended to be a clean checkpoint. Run `git status` before
 
 ## Project purpose and architectural intent
 
-HegelPlayer is a local-model player for parser-based interactive fiction. It drives `dfrotz` through a narrow tmux-backed interpreter interface and uses one resident OpenAI-compatible local model, currently configured as Gemma through oMLX, for versioned logical roles.
+HegelPlayer is a local-model player for parser-based interactive fiction. It drives Bocfel and Glulxe through a structured RemGlk interface and uses one resident OpenAI-compatible local model, currently configured as Gemma through oMLX, for versioned logical roles.
 
 The architecture is transcript-first:
 

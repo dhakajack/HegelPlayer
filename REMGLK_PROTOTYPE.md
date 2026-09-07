@@ -2,9 +2,9 @@
 
 Introduced: 2026-09-02
 Promoted: 2026-09-04
-Status: supported, opt-in; `tmux-dfrotz` remains the checked-in default
+Status: sole production interpreter transport since 2026-09-07
 
-HegelPlayer supports one structured interpreter boundary for the predominant Z-machine and Glulx formats while preserving display provenance that dfrotz's flat stream loses. The backend was promoted after model-free smoke tests, four completed longer model runs across both VMs, and a fixed-command Z-machine differential check. Promotion means the backend is maintained production code, not that it is the default.
+HegelPlayer uses one structured interpreter boundary for the predominant Z-machine and Glulx formats while preserving display provenance that dfrotz's flat stream lost. After model-free smoke tests, longer runs across both VMs, a fixed-command Z-machine differential check, and interface-focused live trials, RemGlk replaced the tmux/dfrotz runtime entirely.
 
 ## What is implemented
 
@@ -13,7 +13,7 @@ HegelPlayer supports one structured interpreter boundary for the predominant Z-m
 - Both interpreters use RemGlk's blank-line-delimited JSON protocol through direct subprocess pipes.
 - The reducer retains window identity, type, geometry, grid rows and styles, turn-local buffer changes, input requests, raw protocol updates, generation, disable, special-input, and exit state.
 - The compatibility `InterpreterOutput.text` contains only new buffer prose for the exchange. Status/grid text is not silently mixed into it.
-- Line and character commands are sent only when and where the game requests that input. Named character keys remain `SPACE`, `ENTER`, `UP`, `DOWN`, `LEFT`, and `RIGHT` at HegelPlayer's boundary.
+- Line and character commands are sent only when and where the game requests that input. Named character keys remain `SPACE`, `ENTER`, `BACKSPACE`, `UP`, `DOWN`, `LEFT`, and `RIGHT` at HegelPlayer's boundary.
 - The current protocol input requirement is exposed separately to decision-making. A locally invalid or line/key-incompatible proposal is reconciled before dispatch and recorded as `interpreter_input_recovered`; no rejected value is sent to the game. Recognizable forms such as a blank line or `space` at a character prompt become `key: SPACE`, `yes`/`no` become `y`/`n`, and single characters retain their value. Unrecognized character responses use `SPACE`; invalid line responses use `look`, preserving run continuity with an explicit diagnostic event.
 - Structured presentations are stored additively in `game_output` events and integrity-hashed. Each exchange retains both parsed inbound updates and the exact compact outbound JSON plus its parsed event; for example, symbolic `key: SPACE` is directly auditable as a wire-level character event whose `value` is `" "`. Old event logs without these additive fields still replay and verify.
 - Run manifests record VM routing and executable provenance. Mechanics reports and metrics expose the structured data.
@@ -36,7 +36,6 @@ The bootstrap pins RemGlk `remglk-0.3.2`, Bocfel `2.5` with a checked SHA-256 ar
 
 ```toml
 [interpreter]
-backend = "remglk"
 bocfel_path = "build/remglk-stack/bin/bocfel"
 glulxe_path = "build/remglk-stack/bin/glulxe"
 
@@ -90,18 +89,12 @@ The local pinned binaries successfully reached and handled input in:
 
 These are transport smokes, not gameplay-quality or location-signal evaluations. They show that both VM paths and the important input modes work with real stories. The automated suite covers framing, reducer semantics, unsupported states, event integrity, reports, metrics, configuration, runner integration, and manifest provenance.
 
-## Promotion evidence and remaining limits
+## Cutover evidence and remaining limits
 
 The completed longer RemGlk runs were Bronze, Violet, Hoosegow, and Stew. Together they covered Z-code, Z-Blorb, Glulx, ordinary line requests, an opening character request, and varied window layouts without a transport failure. The location/grid comparison remained a useful shadow signal in conventional layouts and correctly remained non-authoritative for Violet's interface grid.
 
 The fixed-command check in `fixtures/transport-differential/` ran two Z-machine games through both dfrotz and Bocfel/RemGlk without a model. Both transports completed all 12 opening/command exchanges. Eleven normalized RemGlk responses were wholly contained in dfrotz's flattened output; the remaining Bronze response retained the shared room description while the independently started processes selected different ambient game events. Exact output is preserved for audit, and semantic overlap is reported without pretending independent processes must be text-identical.
 
-Before considering a default switch, rather than the supported opt-in status adopted here:
+Later work supplied the missing operational evidence: more Z-machine and Glulx runs, model-free menu surveys, structured interface experiments, and live trials in Zozzled, Beyond Zork, Curses, and Savoir-Faire. Exact non-buffer evidence is useful for rendering, diagnostics, deterministic extraction, and narrowly routed interface handling. Unconditional grid evidence in the general player context did not pass its evaluation, so transport adoption does not assign semantic authority to every displayed window.
 
-1. Run longer opt-in games and compare transcript continuity and failure rate against dfrotz.
-2. Measure grid/location agreement by game and window identity. Do not set a threshold until enough observations exist, and preserve mismatches for review.
-3. Evaluate whether opt-in window context improves annotation utility without prompt interference or unacceptable token cost.
-4. Decide how much optional Glk behavior future target games actually require; do not advertise capabilities merely to make a title start.
-5. Compare installation and runtime reliability on the machines that will actually run HegelPlayer.
-
-The important present limitations are unsupported optional Glk capabilities, a larger installation surface than system dfrotz, and the fact that failures after dispatch cannot be retried safely. `features.window_context_annotation` remains experimental and off. These constrain which stories should use RemGlk and argue for retaining the established default; they are not blockers to maintaining RemGlk as an explicit supported backend.
+The important present limitations remain unsupported optional Glk capabilities, a larger installation surface than a system interpreter, and the fact that failures after dispatch cannot be retried safely. `features.window_context_annotation` and general current-presentation context remain experimental and off. These constrain which stories HegelPlayer can play, but no longer justify maintaining a structurally weaker second production transport.
