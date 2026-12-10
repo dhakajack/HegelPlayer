@@ -129,4 +129,4 @@ Results depend on the model, prompts, domain-specific corpora, inference softwar
 
 HegelPlayer is an independent research project developed by Jack Welch, MD, PhD, a physician-scientist with a background in experimental therapeutics, computational biology and clinical research methodology. AI-assisted software development is combined with investigator-directed architecture, experimental planning, evaluation and interpretation, emphasizing provenance, reproducibility, and the distinction between structural reliability and semantic validity.
 
-No software license is currently included; public availability alone does not grant an open-source license.
+HegelPlayer's original software and documentation are licensed under the [MIT License](LICENSE), copyright © 2026 Jack Welch. Third-party game excerpts, interpreters and models retain their own rights and terms; see [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -1,6 +1,6 @@
 # Public-release review and documentation change map
 
-Review date: 2026-12-10. Scope: working-tree documentation, current tracked files, relevant source/tests, committed experimental records and selected locally retained artifacts. This is not a comprehensive Git-history security or copyright audit. No runtime, prompt, schema, gold label, result, test, repository setting, or CI workflow was changed. No additional run artifact was published and no license was selected.
+Review date: 2026-12-10. Scope: working-tree documentation, current tracked files, relevant source/tests, committed experimental records and selected locally retained artifacts. This is not a comprehensive Git-history security or copyright audit. No runtime, prompt, schema, gold label, result, test, repository setting, or CI workflow was changed. No additional run artifact was published and no license was selected during that restructuring. The subsequent MIT licensing update is recorded below.
 
 ## README structure and information preservation
 
@@ -41,7 +41,7 @@ Created: `docs/ARCHITECTURE.md`, `docs/RESEARCH.md`, `docs/BENCHMARKING.md`, `do
 
 ## Public availability and publication concerns
 
-- **Licensing:** no tracked LICENSE/COPYING file was found. Public availability is not an open-source license. The README states this; the author must decide whether and how to license the code. Third-party story/build dependencies have separate terms.
+- **Licensing:** the initial review found no LICENSE/COPYING file. Following explicit author approval, the project now includes the [MIT License](../LICENSE) for original software and documentation, with [separate third-party notices](../THIRD_PARTY_NOTICES.md). Third-party story/build dependencies retain their own rights and terms.
 - **Local paths:** removed the absolute checkout path from HANDOVER. Startup output retained in several annotation, parser-validation, prospective and taxonomy fixtures includes an author-local path; `tests/test_memory.py` contains a local-path example. These were not rewritten because tests and historical evidence are outside scope. They are publication hygiene concerns, not a credential finding.
 - **Sensitive material:** a targeted scan of tracked text found no obvious quoted credential assignments. This heuristic does not establish absence of secrets. No secret values are reproduced here. A full history/secret audit would be a separate task.
 - **Third-party content:** no tracked story binaries were found. Tracked fixtures do contain substantial exact game text and presentation/protocol excerpts, including from Beyond Zork and other third-party works. Review redistribution rights and attribution separately; ignoring binaries does not settle rights in excerpts. No legal conclusion is inferred and no historical content was removed.
@@ -51,11 +51,11 @@ Created: `docs/ARCHITECTURE.md`, `docs/RESEARCH.md`, `docs/BENCHMARKING.md`, `do
 
 ## Recommendations deliberately outside this change
 
-Repository description: **Experimental framework for evidence-grounded agentic AI using interactive fiction.** The package metadata currently says “Transcript-first local-model player for parser interactive fiction,” which accurately describes gameplay but omits the research emphasis. The live GitHub description is “Experimental Interactive Fiction Learning Framework,” with no topics or detected license. It conveys the experimental domain, but “learning” may suggest training that this repository does not implement. The recommended description is more specific about evidence grounding and avoids that ambiguity. Remote repository settings were read only and were not changed.
+Repository description: **Experimental framework for evidence-grounded agentic AI using interactive fiction.** The package metadata currently says “Transcript-first local-model player for parser interactive fiction,” which accurately describes gameplay but omits the research emphasis. The live GitHub description is “Experimental Interactive Fiction Learning Framework,” with no topics or detected license at the time of the initial review. It conveys the experimental domain, but “learning” may suggest training that this repository does not implement. The recommended description is more specific about evidence grounding and avoids that ambiguity. Remote repository settings were read only and were not changed.
 
 Suggested GitHub topics: `agentic-ai`, `interactive-fiction`, `large-language-models`, `local-llm`, `retrieval`, `reproducible-research`, `python`, `remglk`.
 
-1. Decide on licensing and review attribution/redistribution terms for retained story excerpts.
+1. MIT licensing has been adopted; review attribution/redistribution terms for retained story excerpts separately.
 2. Review local-path retention and run a dedicated tracked-file/history secret audit if desired; sanitizing evidence requires an explicit provenance policy.
 3. Consider a small curated example mechanics report and a compact raw-result package with model/server provenance, after content/rights review. An example would make observability more accessible, but none was published here.
 4. The 267 model-free standard-library tests are a practical CI candidate. Add CI separately if desired; interpreter builds and model benchmarks should have separate dependency/cost gates.
@@ -64,3 +64,12 @@ Suggested GitHub topics: `agentic-ai`, `interactive-fiction`, `large-language-mo
 ## Validation
 
 The model-free suite passed all 267 tests. CLI examples were checked against argument parsing/configuration and transport routing; 24 Python script command examples also passed static path/option checks. The diagram was reviewed against runner/decision flow: ordinary repeat handling precedes checkpoint review; the enabled specialist replaces ordinary selection, while final kind validation/recovery still applies. Reports and metrics are derived and do not enter decision memory. Numerical headline claims were checked against primary fixture/result documents and the available local raw JSON. All 99 relative documentation links/fragments passed a local existence/heading check; referenced tracked paths were checked; the README preservation check found only the explicitly explained tense/wording corrections. Compilation and `git diff --check` were also run. No model benchmark or interpreter rebuild was required.
+
+
+## Subsequent MIT licensing update — 2026-12-10
+
+After the documentation restructuring was pushed, the author approved MIT licensing. Added the standard root `LICENSE` with `Copyright (c) 2026 Jack Welch`, linked it from README, and added `THIRD_PARTY_NOTICES.md` to clarify that third-party game content and dependencies are not relicensed. Package metadata now declares the SPDX expression `MIT` and includes both notice files in distributions. The setuptools build requirement is raised to 77.0.3 to support these PEP 639 fields; runtime dependencies and Python requirements are unchanged. The earlier README word count above describes the completed restructuring before this licensing addition.
+
+This update does not settle third-party excerpt redistribution rights or constitute a complete attribution audit. No fixture, historical result, repository setting or Git history was changed, and no commit or push was made by the agent.
+
+Licensing validation passed TOML/relative-path checks and `git diff --check`. An isolated wheel build using local setuptools 84.0.0 confirmed the MIT license expression and inclusion of both exact notice files. No package installation or inference was required.
