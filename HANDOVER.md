@@ -2,9 +2,13 @@
 
 Date: 2026-09-07
 
-Paste this note into a fresh session to continue the project. Work from the repository root at `/Users/jack03/Documents/Projects/HegelPlayer`.
+Paste this note into a fresh session to continue the project. Work from the repository root.
 
 Annotator development is paused at this checkpoint. Production remains on the approved hypothesis-free annotator plus conditional candidate-change verifier; none of the later actor-identity or input-resolution treatments was adopted. RemGlk is the sole interpreter transport, using Bocfel for Z-machine stories and Glulxe for Glulx stories. Read `REMGLK_PROTOTYPE.md` for the evidence, exact support boundary, and known limitations before extending it.
+
+## Documentation update — 2026-12-10
+
+The public [README](README.md) now provides an overview; detailed runtime contracts, commands and experiments moved to [architecture](docs/ARCHITECTURE.md), [usage](docs/USAGE.md), [research](docs/RESEARCH.md), [benchmarking](docs/BENCHMARKING.md), and [safety](docs/SAFETY.md). This handover retains its earlier annotator checkpoint; later interface and transport decisions are in the log and current guides. “Production” in the retained notes means the accepted project baseline, not a commercial deployment. The old 177-test count below is historical; the current model-free suite passed 267 tests on 2026-12-10. No runtime, prompt, schema or experimental evidence changed in this documentation update.
 
 ## First orientation
 

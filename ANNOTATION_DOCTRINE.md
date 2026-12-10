@@ -52,3 +52,7 @@ Production currently retains the `parser_error` outcome. That name does not impl
 The experimental parser diagnostic instead uses `input_resolution` with `resolved`, `unresolved`, and `uncertain`, plus `resolution_kind` values `none`, `action_not_understood`, `referent_unresolved`, `clarification_requested`, and `unspecified`. This language describes what happened to the submitted input without suggesting that the parser behaved incorrectly.
 
 The neutral contract passed its initial matched binary evaluation. Do not migrate the production outcome name until its downstream effect on decision and retrieval contexts is explicitly reviewed; weak experimental subtype accuracy also argues against exposing the finer labels yet.
+
+## Subsequent evaluation and current navigation
+
+The matched neutral input-resolution result above was followed by a [locked prospective evaluation](fixtures/input-resolution-prospective/PROTOCOL.md). Both v3 and v4 [failed the overall zero-false-promotion gate](fixtures/input-resolution-prospective/RESULTS.md), so neither became a general promotion authority. The matched result alone does not establish prospective reliability; the existing runtime terminology remains unchanged. See [research methods and treatment history](docs/RESEARCH.md) and [the current annotation path](docs/ARCHITECTURE.md#annotation-and-hypotheses).

@@ -6,6 +6,8 @@ Status: sole production interpreter transport since 2026-09-07
 
 HegelPlayer uses one structured interpreter boundary for the predominant Z-machine and Glulx formats while preserving display provenance that dfrotz's flat stream lost. After model-free smoke tests, longer runs across both VMs, a fixed-command Z-machine differential check, and interface-focused live trials, RemGlk replaced the tmux/dfrotz runtime entirely.
 
+This filename is retained for existing links. RemGlk is now the sole supported transport, not an optional prototype. The Stage 3 subsection below preserves the initial v1 result; [later presentation and interface studies](docs/RESEARCH.md#presentation-and-interface-experiments) describe subsequent evaluations and the separately integrated default-off interface adapter. No complete presentation-annotation contract was adopted.
+
 ## What is implemented
 
 - Bocfel handles `.z1`–`.z8` and `.zblorb`; Glulxe handles `.ulx` and `.gblorb`.
